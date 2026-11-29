@@ -1039,3 +1039,8 @@ document.addEventListener("change", (e) => {
         if (bingkai) bingkai.dataset.icBingkai = pilihan.value;
     }
 });
+
+// Kartu pamer skor game (tab Game di Komunitas): modulnya baru diunduh bila tombolnya ada di halaman.
+if (document.querySelector("[data-gk-bagikan]")) {
+    import("./game-bagikan.js");
+}

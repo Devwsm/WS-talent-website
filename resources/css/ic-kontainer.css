@@ -268,34 +268,39 @@
     .ic-replika--halaman .ic-filter__form {
         grid-template-columns: 1fr;
     }
+}
+@container ic-panel (max-width: 600px) {
+    .ic-replika--halaman .ic-tab-daftar {
+        gap: 8px;
+        margin-top: 18px;
+    }
     .ic-replika--halaman .ic-tab {
         flex-direction: column;
-        flex-wrap: nowrap;
         justify-content: flex-start;
-        gap: 4px;
-        min-height: 66px;
-        padding: 9px 4px 8px;
+        gap: 6px;
+        min-height: 74px;
+        padding: 13px 2px 10px;
         font-size: 12px;
-        line-height: 1.2;
-        text-align: center;
-        text-wrap: balance;
-        overflow-wrap: anywhere;
+        border-radius: 18px;
     }
     .ic-replika--halaman .ic-tab .ic-ikon--mini {
-        flex: 0 0 auto;
-        width: 20px;
-        height: 20px;
-        vertical-align: baseline;
+        width: 26px;
+        height: 26px;
+        font-size: 22px;
     }
-    .ic-replika--halaman .ic-tab-daftar {
-        gap: 4px;
-        padding: 4px;
-        border-radius: 20px;
+    .ic-replika--halaman .ic-tab__ekstra {
+        display: none;
+    }
+    .ic-replika--halaman .ic-tab__lencana {
+        top: -8px;
+        right: -14px;
+    }
+    .ic-replika--halaman .ic-judul--komunitas {
+        font-size: clamp(38px, 12.5cqw, 64px);
     }
 }
 @container ic-panel (max-width: 360px) {
     .ic-replika--halaman .ic-tab {
-        padding: 8px 2px 7px;
         font-size: 11px;
     }
 }
@@ -313,20 +318,20 @@
 @container ic-panel (max-width: 780px) {
     .ic-replika--halaman .ic-hero {
         background:
-            radial-gradient(
-                120% 70% at 0% 100%,
-                rgba(255, 255, 255, 0.9) 0%,
-                rgba(255, 255, 255, 0) 55%
-            ),
-            linear-gradient(150deg, #def6ff 0%, #c9eefc 62%, #7fb4d8 100%);
+                radial-gradient(
+                    120% 70% at 0% 100%,
+                    rgba(255, 255, 255, 0.9) 0%,
+                    rgba(255, 255, 255, 0) 55%
+                ),
+                linear-gradient(150deg, #def6ff 0%, #c9eefc 62%, #7fb4d8 100%);
     }
     .ic-replika--halaman .ic-event {
         background: linear-gradient(
-            90deg,
-            #f1fbff 0%,
-            #d6f4ff calc(100% - 84px),
-            #17629a 100%
-        );
+                90deg,
+                #f1fbff 0%,
+                #d6f4ff calc(100% - 84px),
+                #17629a 100%
+            );
     }
     .ic-replika--halaman .ic-event__isi {
         padding-right: 10px;
@@ -369,6 +374,55 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 14px;
+    }
+}
+.ic-replika--halaman .ic-gk__isi {
+    padding: clamp(22px, 4cqw, 40px);
+}
+.ic-replika--halaman .ic-gk__judul {
+    font-size: clamp(32px, 5.4cqw, 56px);
+}
+.ic-replika--halaman .ic-gk__status b {
+    font-size: clamp(18px, 3cqw, 22px);
+}
+@container ic-panel (max-width: 780px) {
+    .ic-replika--halaman .ic-gk__hero {
+        grid-template-columns: minmax(0, 1fr);
+        border-radius: 26px;
+    }
+    .ic-replika--halaman .ic-gk__adegan {
+        order: -1;
+        min-height: 0;
+        aspect-ratio: 4 / 3;
+        max-height: 340px;
+        width: 100%;
+    }
+    .ic-replika--halaman .ic-gk__latar {
+        -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 45%);
+        mask-image: linear-gradient(0deg, transparent 0%, #000 45%);
+    }
+    .ic-replika--halaman .ic-gk__tokoh {
+        width: 26%;
+    }
+    .ic-replika--halaman .ic-gk__logo {
+        width: 30%;
+    }
+    .ic-replika--halaman .ic-gk__isi {
+        padding: 20px 18px 24px;
+    }
+    .ic-replika--halaman .ic-gk__status {
+        max-width: none;
+    }
+    .ic-replika--halaman .ic-tombol.ic-gk__tombol {
+        width: 100%;
+    }
+}
+@container ic-panel (max-width: 360px) {
+    .ic-replika--halaman .ic-gk__status span {
+        font-size: 10px;
+    }
+    .ic-replika--halaman .ic-gk__intro {
+        font-size: 14px;
     }
 }
 @container ic-panel (max-width: 480px) {

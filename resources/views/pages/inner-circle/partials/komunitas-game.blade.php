@@ -3,6 +3,14 @@
 @php
     $bisaMain = $member->email_verified_at !== null && !$member->diblokir();
     $aset = asset('aset/game-mambo');
+
+    // Kartu pamer skor (kanvas di browser, lihat resources/js/game-bagikan.js): hanya untuk yang sudah punya rekor.
+    $rekorSaya = (int) ($ringkasanGame['rekor'] ?? 0);
+    $peringkatSaya = $papan['saya']['peringkat'] ?? null;
+    $teksBagikan = ic_teks(
+        'komunitas.game.bagikan.teks',
+        $teksGame + ['skor' => ic_angka($rekorSaya), 'peringkat' => (string) ($peringkatSaya ?? '')],
+    );
 @endphp
 <div class="ic-gk">
     <section class="ic-gk__hero" aria-labelledby="judul-game-hero">
@@ -34,6 +42,19 @@
                         {{ ic_teks('komunitas.game.habis') }}
                     @endif
                 </p>
+            @endif
+
+            @if ($rekorSaya > 0)
+                <button type="button" class="ic-tombol ic-gk__bagikan" data-ic-modal-buka="modal-bagikan-game"
+                    data-gk-bagikan data-gk-nama="{{ $member->nama }}" data-gk-skor="{{ ic_angka($rekorSaya) }}"
+                    data-gk-peringkat="{{ $peringkatSaya }}"
+                    data-gk-avatar="{{ !empty($member->avatar) ? \Illuminate\Support\Facades\Storage::url($member->avatar) : '' }}"
+                    data-gk-emoji="{{ $member->avatar_emoji ?? '😎' }}" data-gk-tautan="{{ route('ic.undangan') }}"
+                    data-gk-ajakan="{{ ic_teks('komunitas.game.bagikan.kartu') }}" data-gk-teks="{{ $teksBagikan }}"
+                    data-gk-aset="{{ $aset }}"
+                    data-gk-logo="{{ asset('aset/inner-circle/logo/wsic-wordmark.webp') }}">
+                    <i class="bi bi-share-fill" aria-hidden="true"></i>
+                    {{ ic_teks('komunitas.game.bagikan.tombol') }}</button>
             @endif
         </div>
 
@@ -91,7 +112,8 @@
                         <span class="ic-gk__papan-no ic-gk__papan-no--{{ min($baris['peringkat'], 4) }}"><span
                                 class="ic-sr-saja">Peringkat </span>{{ $baris['peringkat'] }}</span>
                         <x-inner-circle.avatar :member="$baris['member']" kelas="ic-avatar--mini" />
-                        <span class="ic-gk__papan-nama">{{ $baris['nama'] }}@if ($baris['saya'])
+                        <span class="ic-gk__papan-nama"><span class="ic-gk__papan-teks">{{ $baris['nama'] }}</span>
+                            @if ($baris['saya'])
                                 <em>kamu</em>
                             @endif
                         </span>
@@ -153,3 +175,37 @@
         </section>
     </div>
 </div>
+
+@if ($rekorSaya > 0)
+    @push('modal')
+        <div class="ic-modal" id="modal-bagikan-game" hidden>
+            <div class="ic-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-bagikan-game-judul"
+                tabindex="-1">
+                <div class="ic-modal__kepala">
+                    <div>
+                        <p class="ic-eyebrow">Pineapple Catcher</p>
+                        <h2 class="ic-modal__judul" id="modal-bagikan-game-judul">
+                            {{ ic_teks('komunitas.game.bagikan.judul') }}</h2>
+                    </div>
+                    <button type="button" class="ic-modal__tutup" data-ic-modal-tutup aria-label="Tutup">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <p class="ic-bantuan">{{ ic_teks('komunitas.game.bagikan.deskripsi') }}</p>
+                <div class="ic-bagikan__bingkai">
+                    <canvas class="ic-bagikan__kanvas" width="1080" height="1920" data-gk-kanvas role="img"
+                        aria-label="Pratinjau kartu skor Pineapple Catcher"></canvas>
+                </div>
+                <p class="ic-bantuan" role="status" aria-live="polite" data-gk-status></p>
+                <div class="ic-aksi-form">
+                    <button type="button" class="ic-tombol ic-tombol--terang" data-gk-aksi-unduh disabled>
+                        <i class="bi bi-download" aria-hidden="true"></i>
+                        {{ ic_teks('komunitas.game.bagikan.unduh') }}</button>
+                    <button type="button" class="ic-tombol" data-gk-aksi-bagikan disabled>
+                        <i class="bi bi-share-fill" aria-hidden="true"></i>
+                        {{ ic_teks('komunitas.game.bagikan.aksi') }}</button>
+                </div>
+            </div>
+        </div>
+    @endpush
+@endif

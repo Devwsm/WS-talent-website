@@ -236,7 +236,7 @@ class GameKomunitasCmsTest extends TestCase
 
         $this->assertStringNotContainsString('Akun Mati', $html);
         $this->assertStringNotContainsString('9.999', $html);
-        $this->assertLessThan(strpos($html, 'Pemain Uji'), strpos($html, 'Si Juara'));
+        $this->assertLessThan(strpos($html, 'ic-gk__papan-teks">Pemain Uji'), strpos($html, 'ic-gk__papan-teks">Si Juara'));
         $this->assertStringContainsString('is-saya', $html);
 
         $papan = app(\App\Services\InnerCircle\GameService::class)->papan($saya);

@@ -207,6 +207,16 @@ return [
             'ikon' => 'bi-stars',
             'kunci' => ['komunitas.game.poin.judul', 'komunitas.game.poin.satu', 'komunitas.game.poin.dua', 'komunitas.game.poin.tiga', 'komunitas.game.poin.empat'],
         ],
+        'bagikan' => [
+            'label' => 'Bagikan skor (kartu story)',
+            'ikon' => 'bi-share',
+            'kunci' => ['komunitas.game.bagikan.tombol', 'komunitas.game.bagikan.judul', 'komunitas.game.bagikan.deskripsi', 'komunitas.game.bagikan.aksi', 'komunitas.game.bagikan.unduh', 'komunitas.game.bagikan.kartu', 'komunitas.game.bagikan.teks'],
+        ],
+        'undangan' => [
+            'label' => 'Halaman undangan (link dibagikan)',
+            'ikon' => 'bi-link-45deg',
+            'kunci' => ['komunitas.game.undangan.stiker', 'komunitas.game.undangan.judul', 'komunitas.game.undangan.deskripsi', 'komunitas.game.undangan.tombol', 'komunitas.game.undangan.masuk'],
+        ],
         'papan' => [
             'label' => 'Papan skor',
             'ikon' => 'bi-trophy',

@@ -1,7 +1,7 @@
-@props(['judul', 'deskripsi' => null])
+@props(['judul', 'deskripsi' => null, 'gambar' => null])
 @php
     // Gambar Open Graph resmi WS Inner Circle (1200x630) dibuat dari aset tim: public/aset/og/og-ws-inner-circle.jpg.
-    $gambarOg = asset('aset/og/og-ws-inner-circle.jpg');
+    $gambarOg = $gambar ?: asset('aset/og/og-ws-inner-circle.jpg');
     $deskripsiOg =
         $deskripsi ?:
         'Komunitas penggemar resmi Whisnu Santika. Datang ke acara, kumpulkan poin, dan buka hadiah eksklusif.';

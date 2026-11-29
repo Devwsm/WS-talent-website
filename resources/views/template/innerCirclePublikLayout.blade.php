@@ -9,7 +9,7 @@
     <title>@yield('title', ic_program()) — Whisnu Santika</title>
     <meta name="description" content="@yield('deskripsi')">
     <link rel="canonical" href="{{ url()->current() }}">
-    <x-inner-circle.meta-sosial :judul="trim($__env->yieldContent('title', ic_program())) . ' — Whisnu Santika'" :deskripsi="trim($__env->yieldContent('deskripsi'))" />
+    <x-inner-circle.meta-sosial :judul="trim($__env->yieldContent('title', ic_program())) . ' — Whisnu Santika'" :deskripsi="trim($__env->yieldContent('deskripsi'))" :gambar="trim($__env->yieldContent('og_gambar')) ?: null" />
     <meta name="theme-color" content="{{ ic_tampilan()->warnaKartu() }}">
 
     @vite(['resources/css/inner-circle.css', 'resources/js/inner-circle.js'])

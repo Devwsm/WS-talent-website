@@ -28,6 +28,7 @@ function jalankan(akar) {
     const judulHasil = q("judul");
     const teksHasil = q("hasil");
     const catatan = q("catatan");
+    const tautBagikan = q("bagikan");
     const tampilSkor = q("skor");
     const tampilRekor = q("rekor");
     const tampilNyawa = q("nyawa");
@@ -190,7 +191,9 @@ function jalankan(akar) {
         info = "",
         tombol = null,
         aktif = true,
+        bagikan = false,
     }) {
+        if (tautBagikan) tautBagikan.hidden = !bagikan;
         hamburan.hidden = false;
         judulHasil.hidden = !judul;
         judulHasil.textContent = judul;
@@ -400,6 +403,7 @@ function jalankan(akar) {
             hasil: baris.join("\n"),
             info: catatan.join(" "),
             tombol: rondeSisa > 0 ? "MAIN LAGI" : null,
+            bagikan: Boolean(hasil.rekor_baru),
         });
         nada(
             hasil.poin > 0 ? 880 : 200,

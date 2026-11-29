@@ -56,6 +56,10 @@
                             <p class="gm-catatan" data-gm-catatan hidden></p>
                             <button class="gm-main" type="button" data-gm-main><span class="gm-main__ikon"
                                     aria-hidden="true"></span><span data-gm-main-label>MULAI MAIN</span></button>
+                            {{-- Muncul hanya saat rekor baru: membuka kartu pamer skor di tab Game (menggantikan "screenshot jadi share"). --}}
+                            <a class="gm-bagikan" data-gm-bagikan hidden
+                                href="{{ route('ic.komunitas', ['tab' => 'game', 'bagikan' => 1]) }}">PAMERIN REKOR
+                                BARUMU</a>
                         </div>
                     </div>
                 </div>

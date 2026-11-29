@@ -29,6 +29,7 @@ use App\Http\Controllers\InnerCircle\memberController;
 use App\Http\Controllers\InnerCircle\pengaduanAdminController;
 use App\Http\Controllers\InnerCircle\pengaduanController;
 use App\Http\Controllers\InnerCircle\tentangController;
+use App\Http\Controllers\InnerCircle\undanganGameController;
 use App\Http\Controllers\logController;
 use App\Http\Controllers\loginController;
 use App\Http\Controllers\profileController;
@@ -86,6 +87,8 @@ Route::get('/inner-circle/{path?}', function (\Illuminate\Http\Request $request,
 Route::prefix('/innercircle')->middleware('icAktif')->name('ic.')->group(function () {
     // Halaman publik yang menjelaskan program untuk calon anggota (tamu yang membuka /innercircle dialihkan ke sini).
     Route::get('/tentang', [tentangController::class, 'index'])->name('tentang');
+    // Tujuan tautan yang dibagikan dari kartu story game: ajakan gabung untuk tamu, anggota diteruskan ke tab Game.
+    Route::get('/main', [undanganGameController::class, 'index'])->name('undangan');
 
     Route::get('/masuk', [authController::class, 'masuk'])->name('masuk');
     Route::post('/masuk', [authController::class, 'prosesMasuk'])->name('masuk.proses')->middleware('throttle:ic-masuk');

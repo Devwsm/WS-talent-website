@@ -32,7 +32,7 @@ class SeoController extends Controller
         $content = "User-agent: *\n" .
             "Disallow: /dashboard\n" .
             "Disallow: /login\n" .
-            (config('inner_circle.aktif') ? "Allow: /innercircle/tentang\n" : '') .
+            (config('inner_circle.aktif') ? "Allow: /innercircle/tentang\nAllow: /innercircle/main\n" : '') .
             "Disallow: /innercircle\n" .
             "Allow: /\n\n" .
             'Sitemap: ' . url('/sitemap.xml') . "\n";

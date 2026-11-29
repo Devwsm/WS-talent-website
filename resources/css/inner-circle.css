@@ -2160,6 +2160,9 @@ a.ic-komentar-pintas {
 }
 
 .ic-metrik {
+    /* Ukuran angka mengikuti lebar kartu (container query), jadi angka ribuan seperti "10.200" tidak mepet atau
+       keluar dari kartu di layar sempit dan tetap besar di layar lebar. */
+    container-type: inline-size;
     padding: 20px;
     background: #fff;
     border: 1px solid var(--ic-garis-kartu);
@@ -2170,9 +2173,11 @@ a.ic-komentar-pintas {
     display: block;
     font-family: var(--ic-font-judul);
     font-weight: 700;
-    font-size: 44px;
+    font-size: 28px;
+    font-size: clamp(16px, 30cqi, 44px);
     line-height: 1;
     letter-spacing: -0.05em;
+    white-space: nowrap;
 }
 
 .ic-metrik small {
@@ -2244,9 +2249,6 @@ a.ic-komentar-pintas {
     .ic-baris-2 {
         grid-template-columns: 1fr;
     }
-    .ic-metrik strong {
-        font-size: 36px;
-    }
 }
 
 @media (max-width: 480px) {
@@ -2289,9 +2291,6 @@ a.ic-komentar-pintas {
     }
     .ic-metrik {
         padding: 14px;
-    }
-    .ic-metrik strong {
-        font-size: 30px;
     }
     .ic-pilihan-daftar {
         grid-template-columns: 1fr;
@@ -2608,9 +2607,14 @@ a.ic-komentar-pintas {
         font-size: clamp(38px, 12.5vw, 64px);
     }
 }
-@media (max-width: 360px) {
+@media (max-width: 380px) {
     .ic-tab {
         font-size: 11px;
+    }
+}
+@media (max-width: 340px) {
+    .ic-tab {
+        font-size: 10.5px;
     }
 }
 
@@ -3732,6 +3736,7 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
 
 .ic-gk__judul {
     margin: 0;
+    text-wrap: balance;
     font-family: var(--ic-font-judul);
     font-style: italic;
     font-weight: 700;
@@ -3919,6 +3924,37 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     }
 }
 
+/* Tombol share (kartu pamer) di hero dan tautan masuk di halaman undangan. */
+.ic-tombol.ic-gk__bagikan {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+.ic-tombol.ic-gk__bagikan:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+.ic-gk__masuk {
+    font-size: 14px;
+    font-weight: 700;
+    color: #8fe0f5;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.ic-bagikan__bingkai {
+    display: grid;
+    place-items: center;
+    margin: 12px 0 8px;
+}
+.ic-bagikan__kanvas {
+    width: auto;
+    max-width: 100%;
+    height: min(56vh, 540px);
+    aspect-ratio: 9 / 16;
+    border-radius: 20px;
+    background: #0b303d;
+    box-shadow: 0 14px 34px rgba(4, 38, 84, 0.28);
+}
+
 /* Papan skor: 10 rekor tertinggi, atau ajakan "jadi yang pertama" bila belum ada yang main. */
 .ic-gk__papan {
     position: relative;
@@ -4017,16 +4053,22 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     color: #4a2400;
 }
 .ic-gk__papan-nama {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
-    overflow: hidden;
     font-size: 14px;
     font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     color: var(--ic-judul);
 }
+.ic-gk__papan-teks {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .ic-gk__papan-nama em {
-    margin-left: 6px;
+    flex: none;
     padding: 2px 8px;
     border-radius: 999px;
     background: var(--ic-navy);
@@ -4157,7 +4199,8 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     height: 28px;
     image-rendering: pixelated;
 }
-.ic-gk__kartu h3 {
+.ic-gk__kartu h3,
+.ic-gk__kartu h2 {
     margin: 0;
     font-family: var(--ic-font-judul);
     font-size: 20px;
@@ -4232,7 +4275,8 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     .ic-gk__status {
         max-width: none;
     }
-    .ic-tombol.ic-gk__tombol {
+    .ic-tombol.ic-gk__tombol,
+    .ic-tombol.ic-gk__bagikan {
         width: 100%;
     }
 }
@@ -4338,5 +4382,17 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     .ic-ajakan-game__tombol {
         width: 100%;
         justify-content: center;
+    }
+}
+
+/* Layar sangat sempit (320 px): label dock "Komunitas" tidak boleh mepet ke tepi kapsulnya. Ditaruh paling akhir supaya
+   menang atas ukuran 10 px di blok HP di atas. */
+@media (max-width: 340px) {
+    .ic-dock {
+        width: calc(100% - 8px);
+        padding-inline: 4px;
+    }
+    .ic-dock__item {
+        font-size: 9px;
     }
 }
