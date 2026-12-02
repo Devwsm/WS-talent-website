@@ -127,7 +127,10 @@ window.confirmDelete = async function (form) {
         return false;
     }
 
-    await swal.fire({
+    // Popup "memuat" ini TIDAK boleh di-await: promise-nya baru selesai saat popup ditutup, padahal tidak ada yang menutupnya
+    // (halaman berpindah setelah form terkirim). Dengan await, kode berhenti di sini dan form tidak pernah dikirim,
+    // sehingga layar macet di "Menghapus...". Cukup ditampilkan, lalu form langsung dikirim oleh pemanggil.
+    void swal.fire({
         title: form.dataset.confirmLoading || "Menghapus...",
 
         text: "Mohon tunggu.",
