@@ -27,12 +27,19 @@ class CspLaporanService
      */
     private const HOST_TERJEMAHAN = ['translate.googleapis.com', 'translate.google.com', 'translate-pa.googleapis.com'];
 
+    /**
+     * Host skrip yang disuntikkan aplikasi bawaan HP (browser dalam aplikasi Instagram/Facebook) ke halaman yang dibuka dari
+     * tautan di aplikasi itu: connect.facebook.net/<bahasa>/iab*.js. Situs ini tidak memuat apa pun dari host tersebut
+     * (dijaga tes CspTest), jadi laporannya pasti bukan dari kode kita dan tidak bisa diperbaiki dari sisi server.
+     */
+    private const HOST_APLIKASI_BAWAAN = ['connect.facebook.net'];
+
     /** @param array<string, mixed> $laporan bidang CSP (document-uri, effective-directive, blocked-uri, ...) */
     public function catat(array $laporan, ?string $ip = null): void
     {
         try {
             $direktif = $this->direktif($laporan);
-            if ($this->dariTerjemahanBrowser((string) ($laporan['blocked-uri'] ?? ''))) {
+            if ($this->dariTerjemahanBrowser((string) ($laporan['blocked-uri'] ?? '')) || $this->derauPerangkatPengunjung($laporan)) {
                 return;
             }
 
@@ -118,6 +125,30 @@ class CspLaporanService
         }
 
         return $host === 'www.gstatic.com' && str_starts_with((string) ($bagian['path'] ?? ''), '/_/translate_http/');
+    }
+
+    /**
+     * Laporan yang berasal dari perangkat pengunjung, bukan dari kode situs: (1) skrip ekstensi browser (berkas
+     * sumbernya chrome-extension:// dan sejenisnya), (2) skrip yang disuntikkan browser dalam aplikasi Instagram/Facebook
+     * (lihat HOST_APLIKASI_BAWAAN), (3) eval tanpa berkas sumber sama sekali: kode situs selalu punya berkas sumber
+     * (halamannya sendiri atau alamat skripnya), sedangkan eval dari skrip yang disuntikkan lewat evaluateJavaScript
+     * (WebView HP) atau ekstensi tidak. eval dengan berkas sumber tetap dilaporkan lengkap dengan asalnya.
+     */
+    private function derauPerangkatPengunjung(array $laporan): bool
+    {
+        $sumber = trim((string) ($laporan['source-file'] ?? ''));
+        $skemaSumber = strtolower((string) parse_url($sumber, PHP_URL_SCHEME));
+        if ($skemaSumber !== '' && in_array($skemaSumber, self::DIABAIKAN, true)) {
+            return true;
+        }
+
+        $diblokir = trim((string) ($laporan['blocked-uri'] ?? ''));
+        $host = strtolower((string) parse_url($diblokir, PHP_URL_HOST));
+        if ($host !== '' && in_array($host, self::HOST_APLIKASI_BAWAAN, true)) {
+            return true;
+        }
+
+        return $diblokir === 'eval' && $sumber === '' && (int) ($laporan['line-number'] ?? 0) === 0;
     }
 
     /** Host (untuk URL http/https) atau kata kunci (inline, eval, data, blob). Null bila harus diabaikan. */

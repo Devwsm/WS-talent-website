@@ -121,4 +121,23 @@ class LupaSandiTest extends TestCase
         }
         $this->post(route('ic.sandi.kirim'), ['email' => 'a@b.com'])->assertSessionHasErrors('email');
     }
+
+    public function test_tautan_atur_ulang_memakai_alamat_resmi_bukan_host_palsu(): void
+    {
+        config(['app.url' => 'https://resmi.example']);
+        Mail::fake();
+        $this->anggota();
+
+        // Penyerang meminta atur ulang sandi korban dengan header Host palsu.
+        $this->post('http://penyerang.example' . route('ic.sandi.kirim', [], false), ['email' => 'budi@contoh.com']);
+
+        Mail::assertSent(ResetSandiMail::class, function ($m) {
+            // Yang diperiksa adalah tautan pembawa token itu sendiri. Isi email utuh tidak dipakai karena kerangka email
+            // (logo dan tautan kaki) ikut dirender dari permintaan yang sedang berjalan.
+            $url = (new \ReflectionProperty($m, 'url'))->getValue($m);
+
+            return str_starts_with($url, 'https://resmi.example/innercircle/atur-ulang/')
+                && ! str_contains($url, 'penyerang.example');
+        });
+    }
 }

@@ -244,4 +244,38 @@ class CspTest extends TestCase
         $this->assertFalse(KebijakanCsp::hostDiizinkan('evilbandsintown.com', ['connect-src']));
         $this->assertFalse(KebijakanCsp::hostDiizinkan('evil.example', ['script-src']));
     }
+
+    public function test_derau_perangkat_pengunjung_diabaikan_tapi_eval_bersumber_tetap_dicatat(): void
+    {
+        config(['keamanan.csp.mode' => 'report']);
+
+        // Browser dalam aplikasi Instagram/Facebook menyuntikkan skripnya sendiri (connect.facebook.net/<bahasa>/iab*.js).
+        $this->postJson(route('csp.laporan'), $this->laporanLama(['blocked-uri' => 'https://connect.facebook.net/en_US/iab.autofill.js']))->assertNoContent();
+        // eval tanpa berkas sumber (WebView HP / ekstensi) dan eval dari berkas ekstensi.
+        $this->postJson(route('csp.laporan'), $this->laporanLama(['effective-directive' => 'script-src', 'blocked-uri' => 'eval']))->assertNoContent();
+        $this->postJson(route('csp.laporan'), $this->laporanLama(['effective-directive' => 'script-src', 'blocked-uri' => 'eval', 'source-file' => 'chrome-extension://abc/x.js', 'line-number' => 9]))->assertNoContent();
+        $this->assertSame(0, log_error::query()->count(), 'derau dari perangkat pengunjung tidak dicatat');
+
+        // eval dari skrip yang punya alamat (mis. pihak ketiga) tetap dilaporkan lengkap dengan asalnya.
+        $this->postJson(route('csp.laporan'), $this->laporanLama(['effective-directive' => 'script-src', 'blocked-uri' => 'eval', 'source-file' => 'https://widgetv3.bandsintown.com/main.min.js', 'line-number' => 1]))->assertNoContent();
+        $baris = log_error::firstOrFail();
+        $this->assertSame('CSP:script-src', $baris->kelas);
+        $this->assertStringContainsString('widgetv3.bandsintown.com', $baris->lokasi);
+
+        // Host yang hanya mirip facebook tidak ikut diabaikan.
+        $this->postJson(route('csp.laporan'), $this->laporanLama(['blocked-uri' => 'https://connect.facebook.net.evil.example/a.js']))->assertNoContent();
+        $this->assertSame(2, log_error::query()->count());
+    }
+
+    public function test_view_tidak_memuat_apa_pun_dari_facebook(): void
+    {
+        // Penjamin bagi aturan "abaikan connect.facebook.net" di CspLaporanService: kalau suatu hari situs memuat
+        // skrip dari sana (mis. Meta Pixel), aturan itu harus ditinjau ulang supaya pelanggaran aslinya tidak ikut tersembunyi.
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views'), \FilesystemIterator::SKIP_DOTS));
+        foreach ($iterator as $berkas) {
+            if ($berkas->isFile()) {
+                $this->assertStringNotContainsString('connect.facebook.net', (string) file_get_contents($berkas->getPathname()), $berkas->getPathname());
+            }
+        }
+    }
 }

@@ -21,7 +21,7 @@ class LogAreaTest extends TestCase
         return $this->withSession(['login' => true, 'user' => 'admin']);
     }
 
-    private function laporCsp(string $halaman, string $host = 'https://connect.facebook.net/en_US/fbevents.js')
+    private function laporCsp(string $halaman, string $host = 'https://pihak-ketiga.example/pixel.js')
     {
         return $this->call('POST', route('csp.laporan'), [], [], [], ['CONTENT_TYPE' => 'application/csp-report'], json_encode([
             'csp-report' => [
@@ -40,8 +40,8 @@ class LogAreaTest extends TestCase
         $this->laporCsp('/innercircle/daftar')->assertNoContent();
 
         $this->assertSame('inner-circle', log_error::first()->area);
-        $this->admin()->get(route('ic.admin.log.index'))->assertOk()->assertSee('Skrip dari connect.facebook.net terdeteksi')->assertSee('Daftar Inner Circle');
-        $this->admin()->get(route('log.index'))->assertOk()->assertDontSee('connect.facebook.net')->assertSee('Tidak ada masalah yang terbuka');
+        $this->admin()->get(route('ic.admin.log.index'))->assertOk()->assertSee('Skrip dari pihak-ketiga.example terdeteksi')->assertSee('Daftar Inner Circle');
+        $this->admin()->get(route('log.index'))->assertOk()->assertDontSee('pihak-ketiga.example')->assertSee('Tidak ada masalah yang terbuka');
     }
 
     public function test_masalah_yang_sama_di_dua_area_menjadi_dua_baris_terpisah(): void
@@ -118,6 +118,6 @@ class LogAreaTest extends TestCase
         $this->laporCsp('/innercircle/daftar');
 
         config(['inner_circle.aktif' => false]);
-        $this->admin()->get(route('log.index'))->assertOk()->assertSee('connect.facebook.net');
+        $this->admin()->get(route('log.index'))->assertOk()->assertSee('pihak-ketiga.example');
     }
 }

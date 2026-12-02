@@ -108,10 +108,36 @@ class EmailService
         Password::broker('members')->sendResetLink(['email' => $alamat]);
     }
 
+    /**
+     * Semua tautan di email dibuat dari alamat resmi situs (APP_URL), BUKAN dari header Host/X-Forwarded-Host permintaan.
+     * Header itu bisa dipalsukan penyerang: tanpa ini ia bisa meminta "lupa sandi" untuk email korban dengan Host palsu,
+     * sehingga tautan atur ulang sandi di email korban menunjuk ke situs penyerang dan token ikut bocor saat diklik.
+     * Bila APP_URL belum diisi alamat sungguhan (lokal/tes: localhost), perilaku lama dipakai.
+     */
+    private static function resmi(Closure $buat): string
+    {
+        $resmi = rtrim((string) config('app.url'), '/');
+        $host = strtolower((string) parse_url($resmi, PHP_URL_HOST));
+
+        if ($host === '' || in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            return $buat();
+        }
+
+        // Skema ikut dikunci: tanpa ini, permintaan yang terbaca http (mis. di belakang proxy) menurunkan tautan jadi http.
+        URL::forceRootUrl($resmi);
+        URL::forceScheme(strtolower((string) parse_url($resmi, PHP_URL_SCHEME)) ?: 'https');
+        try {
+            return $buat();
+        } finally {
+            URL::forceRootUrl(null);
+            URL::forceScheme(null);
+        }
+    }
+
     /** Dipanggil member::sendPasswordResetNotification() oleh broker kata sandi. */
     public function kirimResetSandi(member $anggota, string $token): void
     {
-        $url = route('ic.sandi.atur', ['token' => $token, 'email' => $anggota->email]);
+        $url = self::resmi(fn() => route('ic.sandi.atur', ['token' => $token, 'email' => $anggota->email]));
 
         Mail::to($anggota->email)->send(new ResetSandiMail($anggota->nama, $url, self::menitBerlakuReset()));
     }
@@ -122,7 +148,7 @@ class EmailService
 
         Mail::to($anggota->email)->send(new AkunGoogleMail(
             $anggota->nama,
-            $google ? route('ic.google.masuk') : route('ic.masuk'),
+            self::resmi(fn() => $google ? route('ic.google.masuk') : route('ic.masuk')),
             $google,
         ));
     }
@@ -137,7 +163,7 @@ class EmailService
         $this->tunda(fn() => Mail::to($anggota->email)->send(new SelamatDatangMail(
             $anggota->nama,
             (string) $anggota->kode_member,
-            route('ic.beranda'),
+            self::resmi(fn() => route('ic.beranda')),
         )));
     }
 
@@ -175,11 +201,11 @@ class EmailService
      */
     public static function urlVerifikasi(member $anggota): string
     {
-        return URL::temporarySignedRoute(
+        return self::resmi(fn() => URL::temporarySignedRoute(
             'ic.verifikasi',
             now()->addHours(self::jamBerlakuVerifikasi()),
             ['id' => $anggota->getKey(), 'hash' => sha1(mb_strtolower((string) $anggota->email))],
-        );
+        ));
     }
 
     public function kirimStatusKlaim(ic_claim $klaim): void
@@ -200,7 +226,7 @@ class EmailService
             $klaim->status,
             (string) config('inner_circle.status_klaim.' . $klaim->status . '.label', $klaim->status),
             $klaim->catatan_admin,
-            route('ic.hadiah'),
+            self::resmi(fn() => route('ic.hadiah')),
             $klaim->status === 'ditolak' ? (int) $klaim->poin_ditahan : 0,
         )));
     }
@@ -224,7 +250,7 @@ class EmailService
             $pengaduan->status,
             $pengaduan->labelStatus(),
             $pengaduan->catatan_admin,
-            route('ic.pengaduan'),
+            self::resmi(fn() => route('ic.pengaduan')),
         )));
     }
 
@@ -250,7 +276,7 @@ class EmailService
                 $baris->anggota->nama,
                 GlService::namaAcara($event),
                 $event->tanggal->locale('id')->translatedFormat('l, j F Y'),
-                route('ic.beranda'),
+                self::resmi(fn() => route('ic.beranda')),
             ));
 
             $baris->forceFill(['kartu_dikirim_pada' => now()])->save();
