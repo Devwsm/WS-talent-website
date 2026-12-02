@@ -118,9 +118,6 @@
     .ic-replika--halaman .ic-baris-2 {
         grid-template-columns: 1fr;
     }
-    .ic-replika--halaman .ic-metrik strong {
-        font-size: 36px;
-    }
 }
 @container ic-panel (max-width: 480px) {
     .ic-replika--halaman .ic-bar {
@@ -162,9 +159,6 @@
     }
     .ic-replika--halaman .ic-metrik {
         padding: 14px;
-    }
-    .ic-replika--halaman .ic-metrik strong {
-        font-size: 30px;
     }
     .ic-replika--halaman .ic-pilihan-daftar {
         grid-template-columns: 1fr;
@@ -299,9 +293,14 @@
         font-size: clamp(38px, 12.5cqw, 64px);
     }
 }
-@container ic-panel (max-width: 360px) {
+@container ic-panel (max-width: 380px) {
     .ic-replika--halaman .ic-tab {
         font-size: 11px;
+    }
+}
+@container ic-panel (max-width: 340px) {
+    .ic-replika--halaman .ic-tab {
+        font-size: 10.5px;
     }
 }
 @container ic-panel (max-width: 780px) {
@@ -413,7 +412,8 @@
     .ic-replika--halaman .ic-gk__status {
         max-width: none;
     }
-    .ic-replika--halaman .ic-tombol.ic-gk__tombol {
+    .ic-replika--halaman .ic-tombol.ic-gk__tombol,
+    .ic-replika--halaman .ic-tombol.ic-gk__bagikan {
         width: 100%;
     }
 }
@@ -436,5 +436,14 @@
     .ic-replika--halaman .ic-ajakan-game__tombol {
         width: 100%;
         justify-content: center;
+    }
+}
+@container ic-panel (max-width: 340px) {
+    .ic-replika--halaman .ic-dock {
+        width: calc(100% - 8px);
+        padding-inline: 4px;
+    }
+    .ic-replika--halaman .ic-dock__item {
+        font-size: 9px;
     }
 }
