@@ -127,22 +127,28 @@ window.confirmDelete = async function (form) {
         return false;
     }
 
-    // Popup "memuat" ini TIDAK boleh di-await: promise-nya baru selesai saat popup ditutup, padahal tidak ada yang menutupnya
-    // (halaman berpindah setelah form terkirim). Dengan await, kode berhenti di sini dan form tidak pernah dikirim,
-    // sehingga layar macet di "Menghapus...". Cukup ditampilkan, lalu form langsung dikirim oleh pemanggil.
-    void swal.fire({
-        title: form.dataset.confirmLoading || "Menghapus...",
+    // Popup "memuat" TIDAK boleh di-await: promise-nya baru selesai saat popup ditutup, padahal tidak ada yang menutupnya
+    // (halaman berpindah setelah form terkirim), sehingga kode berhenti di sini dan layar macet di "Menghapus...".
+    // Popup ini juga baru ditampilkan bila server butuh lebih dari 0,7 detik: aksi yang cepat langsung berpindah
+    // halaman tanpa kedipan popup, sedangkan aksi yang lambat tetap memberi tanda bahwa prosesnya berjalan.
+    const timerMemuat = setTimeout(() => {
+        void swal.fire({
+            title: form.dataset.confirmLoading || "Menghapus...",
 
-        text: "Mohon tunggu.",
+            text: "Mohon tunggu.",
 
-        allowOutsideClick: false,
-        allowEscapeKey: false,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
 
-        showConfirmButton: false,
+            showConfirmButton: false,
 
-        didOpen: () => {
-            Swal.showLoading();
-        },
+            didOpen: () => {
+                Swal.showLoading();
+            },
+        });
+    }, 700);
+    window.addEventListener("pagehide", () => clearTimeout(timerMemuat), {
+        once: true,
     });
 
     return true;
