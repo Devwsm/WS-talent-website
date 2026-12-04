@@ -1210,6 +1210,9 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     /* Latar hitam sama dengan hero di bawahnya, jadi tidak ada lagi pita terang di atas hero.
        Padding sisi sama dengan navbar dan .pb-wrap supaya tepi kartu sejajar dengan pil navbar. */
     background: var(--pb-ink);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     padding: 5.5rem 1.25rem 1rem;
 }
 @media (min-width: 768px) {
@@ -1217,7 +1220,43 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
         padding: 6rem 2.5rem 1.25rem;
     }
 }
+/* Cahaya latar: gambar banner di-blur, memudar di atas dan bawah supaya menyatu dengan navbar dan hero. */
+.pb-banner-ambient {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 30%,
+        #000 60%,
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 30%,
+        #000 60%,
+        transparent 100%
+    );
+}
+.pb-banner-glow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.35);
+    filter: blur(48px) saturate(1.4) brightness(0.8);
+    transition: opacity 0.8s ease;
+}
+.pb-banner-glow.is-active {
+    opacity: 0.5;
+}
 .pb-banner-frame {
+    position: relative;
     max-width: 71rem; /* = lebar isi .pb-wrap = lebar pil navbar */
     margin-inline: auto;
     overflow: hidden;
