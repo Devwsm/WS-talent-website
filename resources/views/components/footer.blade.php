@@ -34,75 +34,81 @@
         ];
 @endphp
 
-<footer style="background-color: {{ $color }};"
-    class="footer flex flex-col w-full text-white border-t border-white/10 px-6 py-10 md:px-12 md:py-14 gap-10">
+<footer class="pb-footer">
+    <div class="pb-wrap flex flex-col gap-14 pt-16 pb-8 md:pt-24">
+        @unless ($ringkas ?? false)
+            {{-- Ajakan utama: booking. Email pertama jadi tautan besar; sisanya daftar kecil di bawahnya. --}}
+            <div class="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+                <div class="flex flex-col gap-6" data-motion="fade-up">
+                    <p class="pb-eyebrow text-white/75">Booking &amp; bisnis</p>
+                    @if (($footerBooking ?? collect())->isNotEmpty())
+                        <section aria-labelledby="footer-booking" class="flex flex-col gap-8">
+                            <h2 id="footer-booking" class="pb-h2">Ayo kerja bareng.</h2>
+                            <ul class="flex flex-col gap-6">
+                                @foreach ($footerBooking as $item)
+                                    <li class="flex flex-col gap-2">
+                                        <span
+                                            class="text-xs font-semibold uppercase tracking-widest text-white/70">{{ $item->label }}</span>
+                                        <a href="mailto:{{ $item->email }}" class="pb-foot-mail">{{ $item->email }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @else
+                        <h2 class="pb-h2">Ayo kerja bareng.</h2>
+                    @endif
+                </div>
+                <div class="flex flex-col gap-10">
+                    @if (($footerGenre ?? collect())->isNotEmpty())
+                        <section aria-labelledby="footer-genre" data-motion="fade-up" data-motion-delay="0.05">
+                            <h2 id="footer-genre" class="pb-foot-label">Genre</h2>
+                            <ul class="flex flex-wrap gap-2">
+                                @foreach ($footerGenre as $item)
+                                    <li class="pb-foot-chip">{{ $item->nama_genre }}</li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endif
+                    @if (($footerMedia ?? collect())->isNotEmpty())
+                        <section aria-labelledby="footer-media" data-motion="fade-up" data-motion-delay="0.1">
+                            <h2 id="footer-media" class="pb-foot-label">Media coverage</h2>
+                            <ul class="flex flex-wrap gap-2">
+                                @foreach ($footerMedia as $item)
+                                    <li class="pb-foot-chip">{{ $item->nama_media }}</li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endif
+                    <section aria-labelledby="footer-ikuti" data-motion="fade-up" data-motion-delay="0.15">
+                        <h2 id="footer-ikuti" class="pb-foot-label">Ikuti</h2>
+                        <nav aria-label="Media sosial" class="social-media flex flex-wrap gap-3">
+                            @foreach ($socials as $social)
+                                <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer"
+                                    aria-label="{{ $social['platform'] }} Whisnu Santika" title="{{ $social['platform'] }}"
+                                    class="pb-social">
+                                    <i class="bi {{ $iconFor($social['platform']) }}" aria-hidden="true"></i>
+                                </a>
+                            @endforeach
+                        </nav>
+                    </section>
+                </div>
+            </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+        @endunless
 
-        {{-- Booking & bisnis --}}
-        @if (($footerBooking ?? collect())->isNotEmpty())
-            <section aria-labelledby="footer-booking">
-                <h2 id="footer-booking" class="text-xs text-white/50 uppercase tracking-widest mb-4">Booking & Bisnis</h2>
-                <ul class="flex flex-col gap-4">
-                    @foreach ($footerBooking as $item)
-                        <li class="flex flex-col gap-0.5">
-                            <span class="text-xs text-white/50">{{ $item->label }}</span>
-                            <a href="mailto:{{ $item->email }}"
-                                class="text-sm text-white/80 hover:text-white break-all transition-colors">{{ $item->email }}</a>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
-        @endif
+        <img src="{{ asset('aset/logo/Whisnu-Santika_Logo-2025-White.webp') }}" alt="" aria-hidden="true"
+            width="960" height="137" loading="lazy" decoding="async" class="pb-wordmark">
 
-        {{-- Genre --}}
-        @if (($footerGenre ?? collect())->isNotEmpty())
-            <section aria-labelledby="footer-genre">
-                <h2 id="footer-genre" class="text-xs text-white/50 uppercase tracking-widest mb-4">Genre</h2>
-                <ul class="flex flex-wrap gap-2">
-                    @foreach ($footerGenre as $item)
-                        <li class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/70">
-                            {{ $item->nama_genre }}</li>
-                    @endforeach
-                </ul>
-            </section>
-        @endif
-
-        {{-- Media coverage --}}
-        @if (($footerMedia ?? collect())->isNotEmpty())
-            <section aria-labelledby="footer-media">
-                <h2 id="footer-media" class="text-xs text-white/50 uppercase tracking-widest mb-4">Media Coverage</h2>
-                <ul class="flex flex-wrap gap-2">
-                    @foreach ($footerMedia as $item)
-                        <li class="text-xs px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white/70">
-                            {{ $item->nama_media }}</li>
-                    @endforeach
-                </ul>
-            </section>
-        @endif
-
-        {{-- Media sosial --}}
-        <section aria-labelledby="footer-ikuti">
-            <h2 id="footer-ikuti" class="text-xs text-white/50 uppercase tracking-widest mb-4">Ikuti</h2>
-            <nav aria-label="Media sosial" class="social-media flex flex-wrap gap-3">
-                @foreach ($socials as $social)
-                    <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer"
-                        aria-label="{{ $social['platform'] }} Whisnu Santika" title="{{ $social['platform'] }}"
-                        class="flex items-center justify-center w-11 h-11 text-lg border-2 border-white/30 rounded-full transition duration-300 hover:-translate-y-1 hover:bg-white/15 hover:border-white active:scale-90">
-                        <i class="bi {{ $iconFor($social['platform']) }}" aria-hidden="true"></i>
-                    </a>
-                @endforeach
+        <div class="flex flex-col gap-4 border-t border-white/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm text-white/75">Copyright &copy; {{ date('Y') }} wahsudahmonday. All rights reserved.
+            </p>
+            <nav aria-label="Tautan footer" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <a href="{{ route('privasi') }}" class="pb-link text-sm text-white/85">Kebijakan Privasi</a>
+                <a href="{{ route('profile') }}" class="pb-link text-sm text-white/85">Profil lengkap →</a>
+                <a href="#" class="pb-btn pb-btn--line min-h-11! px-4! text-[0.7rem]!">
+                    Ke atas <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                </a>
             </nav>
-        </section>
-    </div>
-
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-6 border-t border-white/10">
-        <p class="text-white/50 text-sm">Copyright &copy; {{ date('Y') }} wahsudahmonday. All rights reserved.</p>
-        <nav aria-label="Tautan footer" class="flex flex-wrap gap-x-5 gap-y-2">
-            <a href="{{ route('privasi') }}" class="text-sm text-white/60 hover:text-white transition-colors">Kebijakan
-                Privasi</a>
-            <a href="{{ route('profile') }}" class="text-sm text-white/60 hover:text-white transition-colors">Profil
-                lengkap →</a>
-        </nav>
+        </div>
     </div>
 </footer>

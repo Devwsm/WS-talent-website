@@ -1,12 +1,18 @@
 @extends('template.layout')
 @section('content')
-    <div class="min-h-screen flex flex-col uppercase text-white items-center justify-center text-center px-4">
-        <h1 class="text-8xl font-bold">500</h1>
-        <p class="text-2xl font-semibold mt-4">Internal Server Error</p>
-        <p class="mt-2">Terjadi kesalahan pada server. Silakan coba lagi nanti.</p>
-        <a href="{{ route('home') }}"
-            class="mt-6 px-4 py-2 bg-white text-black rounded-lg font-semibold hover:bg-gray-100 transition">
-            Kembali ke Beranda
+    {{-- Halaman galat v2: angka besar bergaris tepi di atas latar gelap bersinar aksen. --}}
+    <div
+        class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-(--pb-ink) px-5 text-center text-white">
+        <div class="pointer-events-none absolute -right-40 -top-40 h-160 w-160 rounded-full opacity-70"
+            style="background: radial-gradient(closest-side, color-mix(in srgb, var(--pb-accent) 70%, transparent), transparent)">
+        </div>
+        <p class="pb-eyebrow relative text-(--pb-accent-lift)">Whisnu Santika</p>
+        <h1 class="pb-display relative mt-4 text-(--pb-accent-lift)" style="font-size: clamp(7rem, 30vw, 17rem)">500</h1>
+        <p class="relative mt-2 text-2xl font-extrabold tracking-tight md:text-3xl">Internal Server Error</p>
+        <p class="relative mt-3 max-w-md text-base leading-relaxed text-white/75">Terjadi kesalahan pada server. Silakan coba
+            lagi nanti.</p>
+        <a href="{{ route('home') }}" class="pb-btn pb-btn--cream relative mt-8">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke Beranda
         </a>
     </div>
 @endsection

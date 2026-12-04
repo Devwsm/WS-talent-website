@@ -1,25 +1,33 @@
-<div class="cover bg-white flex flex-col w-full py-16 justify-center">
-    <section class="w-full px-4" aria-labelledby="tour-heading">
-        <h2 id="tour-heading" class="text-center text-2xl md:text-4xl font-bold uppercase tracking-tight mb-8">
-            Tour
-        </h2>
-
-        <div class="max-w-3xl mx-auto flex flex-col items-center text-center">
-            {{-- Widget Bandsintown. Script-nya (±430 KB + cookie pihak ketiga) TIDAK dimuat saat halaman dibuka,
-                tapi baru ketika bagian Tour hampir terlihat (lihat <script> di bawah). Pengunjung yang tidak
-                menggulir ke sini tidak mengunduh apa pun. Tombol "Lihat semua jadwal" tetap jadi cadangan.
-                Logo dimatikan karena tombol itu sudah mengarah ke Bandsintown. --}}
-            <div class="w-full" style="min-height: 12rem">
+{{-- Tour v2: judul besar bergaris tepi di kiri, panel putih bergaya "neo" di kanan yang memuat widget Bandsintown.
+    Warna widget (teks hitam di latar putih) sengaja dibiarkan sama supaya terbaca di dalam panel. --}}
+<div class="pb-tour">
+    <section class="pb-wrap pb-section grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16" aria-labelledby="tour-heading">
+        <div class="flex flex-col items-start gap-6 lg:sticky lg:top-28 lg:self-start">
+            <p class="pb-eyebrow text-(--pb-accent)" data-motion="fade-right">Jadwal show</p>
+            <h2 id="tour-heading" class="pb-display" style="font-size: clamp(4rem, 14vw, 9rem)" data-motion="clip-up">Tour
+            </h2>
+            <p class="max-w-sm text-base leading-relaxed text-black/70" data-motion="fade-up">
+                Jadwal show terbaru Whisnu Santika. Tekan <strong>Notify me</strong> di tiap tanggal supaya
+                kamu dapat kabar langsung dari Bandsintown.
+            </p>
+            <div data-motion="fade-up" data-motion-delay="0.1">
+                <a href="https://www.bandsintown.com/a/6784724" target="_blank" rel="noopener noreferrer"
+                    class="pb-btn pb-btn--ink">
+                    Lihat semua jadwal <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+        <div class="pb-tour-panel" data-motion="fade-left">
+            <div class="pb-tour-bar">
+                <span class="pb-live">Live dari Bandsintown</span>
+                <span aria-hidden="true" class="hidden sm:inline">5 tanggal terdekat</span>
+            </div>
+            <div class="px-4 py-6 text-center md:px-8" style="min-height: 16rem">
                 <a class="bit-widget-initializer" data-artist-name="id_6784724"
                     data-app-id="2380980eaea24e40832c0c2abc88643d" data-display-limit="5" data-display-logo="false"
                     data-font="Sora" data-text-color="#000000" data-background-color="#ffffff"
                     data-separator-color="#e5e5e5"></a>
             </div>
-
-            <a href="https://www.bandsintown.com/a/6784724" target="_blank" rel="noopener noreferrer"
-                class="mt-8 inline-flex items-center px-5 py-1.5 rounded-sm border border-black bg-white text-black text-sm uppercase hover:bg-black hover:text-white transition-colors">
-                Lihat semua jadwal di Bandsintown
-            </a>
         </div>
     </section>
 </div>

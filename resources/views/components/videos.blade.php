@@ -21,8 +21,8 @@
                     @endif
 
                     <div
-                        class="content absolute inset-0 z-10 bg-black/50
-                        flex flex-col justify-center items-center text-white text-center gap-4 px-4 md:px-12">
+                        class="content pb-hero-veil absolute inset-0 z-10
+                        flex flex-col justify-center items-center text-white text-center gap-4 px-4 pt-16 pb-24 md:px-12">
                         <span style="border-color: {{ $item->header_color }}99;"
                             class="inline-flex items-center gap-2 w-fit bg-white/15 backdrop-blur border rounded-full px-3 py-1 text-white text-xs">
                             <span style="background-color: {{ $item->header_color }}99;" aria-hidden="true"
@@ -36,16 +36,18 @@
                             alt="{{ $item->header_name }}"
                             class="object-cover w-32 sm:w-48 md:w-64 lg:w-80 xl:w-96 rounded-lg">
                         <div class="flex flex-col gap-2">
-                            <h2 class="text-2xl md:text-4xl lg:text-5xl font-semibold text-white tracking-tight">
+                            <h2
+                                class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.02]">
                                 {{ $item->header_name }}
                             </h2>
-                            <p class="text-sm md:text-base text-white/70 max-w-xl mx-auto">
+                            <p class="text-sm md:text-base text-white/80 max-w-xl mx-auto">
                                 {{ $item->header_description }}</p>
-                            <div class="flex gap-3 justify-center">
+                            <div class="flex gap-3 justify-center pt-2">
                                 <a href="{{ $item->link_header }}" target="_blank" rel="noopener noreferrer"
-                                    style="background-color: {{ $item->header_color }}99;" data-magnetic
-                                    class="px-5 py-2 md:px-7 md:py-3 shadow-sm font-semibold rounded-full text-sm md:text-base transition duration-300 hover:scale-105 active:scale-95">Watch
-                                    Video</a>
+                                    data-magnetic class="pb-btn pb-btn--cream">
+                                    <i class="bi bi-play-fill text-lg" aria-hidden="true"></i>
+                                    <span>Watch Video</span>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -56,7 +58,12 @@
         <div class="swiper-pagination"></div>
         <div class="swiper-button-next text-white"></div>
         <div class="swiper-button-prev text-white"></div>
-
+        {{-- Penghitung slide + petunjuk scroll (dekoratif; angka diperbarui app.js) --}}
+        <div class="pb-hero-meta" aria-hidden="true">
+            <span class="pb-counter"><b data-hero-now>01</b> / <span
+                    data-hero-total>{{ str_pad($headers->count(), 2, '0', STR_PAD_LEFT) }}</span></span>
+            <span class="pb-cue">Scroll</span>
+        </div>
     </div>
 </div>
 

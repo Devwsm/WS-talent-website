@@ -32,61 +32,63 @@
 
 @section('content')
     <div>
-        {{-- Satu-satunya <h1> di halaman ini — bagian lain (hero carousel, teaser, dst)
-            pakai heading level di bawahnya biar struktur halaman nggak flat buat
-            screen reader & SEO. Disembunyikan visual (sr-only) karena nama artis
-            sudah tampil besar di profile-teaser, cuma perlu ada di DOM. --}}
+        {{-- Satu-satunya <h1> di halaman ini — bagian lain pakai heading level di bawahnya biar struktur
+            halaman nggak flat buat screen reader & SEO. Disembunyikan visual (sr-only) karena nama artis
+            sudah tampil besar di teaser profil, cuma perlu ada di DOM. --}}
         <h1 class="sr-only">{{ $hero->nama ?? 'Whisnu Santika' }}</h1>
 
-        <div class="grid grid-cols-1 w-full justify-center items-center">
-            <div class="main-section flex flex-col">
-                <div class="relative">
-                    @include('components/navbar')
-                    @include('components/banner')
-                </div>
-                <div class="relative">
-                    @include('components/videos')
-                </div>
+        {{-- Urutan & gaya tiap bagian (Situs publik v2): banner (kartu krem) → hero video (gelap) →
+             profil (lembar krem) → pita genre (aksen) → Inner Circle (tiket gelap) → tour (neo putih) →
+             berita (pasir, editorial) → album (hitam, piringan) → merch (tulang, rak) → footer (aksen pekat). --}}
+        <div class="main-section flex flex-col">
+            <div class="relative">
+                @include('components/navbar')
+                @include('components/banner')
+            </div>
+            <div class="relative">
+                @include('components/videos')
             </div>
         </div>
         <div id="profile" class="profile flex flex-col w-full">
             @include('components/profile/profile-teaser')
         </div>
 
-        {{-- Marquee genre — pita teks berjalan, dekoratif (disembunyikan dari screen reader) --}}
+        {{-- Pita genre — dua pita menyilang yang berjalan berlawanan arah; dekoratif (disembunyikan dari screen reader) --}}
         @php
-            $marqueeWords = $genre->count()
-                ? $genre->pluck('nama_genre')->all()
-                : ['Indonesian Bounce', 'DJ & Producer'];
+            $pitaKata = $genre->count() ? $genre->pluck('nama_genre')->all() : ['Indonesian Bounce', 'DJ & Producer'];
             // Cukup ±6 kata per grup — lebih panjang dari itu cuma bikin layer animasi raksasa & berat di HP.
-            $reps = max(1, (int) ceil(6 / max(1, count($marqueeWords))));
+            $reps = max(1, (int) ceil(6 / max(1, count($pitaKata))));
         @endphp
-        <div class="marquee bg-black border-y border-white/10 py-5 md:py-8" aria-hidden="true">
-            <div class="marquee-track">
-                @for ($g = 0; $g < 2; $g++)
-                    <div class="marquee-group">
-                        @for ($r = 0; $r < $reps; $r++)
-                            @foreach ($marqueeWords as $word)
-                                <span class="marquee-word">{{ $word }}</span>
-                                <span class="marquee-dot">✦</span>
-                            @endforeach
+        <div class="pb-tapes" aria-hidden="true">
+            @foreach (['a', 'b'] as $pita)
+                <div class="pb-tape pb-tape--{{ $pita }}">
+                    <div class="pb-tape-track">
+                        @for ($g = 0; $g < 2; $g++)
+                            <div class="pb-tape-group">
+                                @for ($r = 0; $r < $reps; $r++)
+                                    @foreach ($pita === 'a' ? $pitaKata : array_reverse($pitaKata) as $word)
+                                        <span>{{ $word }}</span>
+                                        <span>✦</span>
+                                    @endforeach
+                                @endfor
+                            </div>
                         @endfor
                     </div>
-                @endfor
-            </div>
+                </div>
+            @endforeach
         </div>
+
         {{-- Teaser komunitas WS Inner Circle — hanya tampil bila flag INNER_CIRCLE_AKTIF menyala --}}
         @if (config('inner_circle.aktif'))
             @include('components/inner-circle-teaser')
         @endif
-        {{-- Jadwal tour — widget Bandsintown (sempat ikut terhapus di commit "remove unused schedule") --}}
+        {{-- Jadwal tour — widget Bandsintown --}}
         <div id="tour" class="schedule flex flex-col w-full">
             @include('components/tour')
         </div>
 
         @if ($news->isNotEmpty())
             <div id="news" class="news flex flex-col w-full">
-                <h2 class="sr-only">Berita Terbaru</h2>
                 @include('components/news')
             </div>
         @endif

@@ -105,7 +105,24 @@ function initSwiper(selector, scopeSelector, extraOptions = {}) {
 }
 
 // Header / Videos
-initSwiper(".videosSwiper", "#header");
+const heroSwiper = initSwiper(".videosSwiper", "#header");
+
+// Penghitung slide hero ("01 / 03"): dekoratif, hanya menghitung slide asli (bukan duplikat loop).
+if (heroSwiper) {
+    const now = document.querySelector("[data-hero-now]");
+    const total = document.querySelector("[data-hero-total]");
+    const pad = (n) => String(n).padStart(2, "0");
+    if (now && total) {
+        total.textContent = pad(
+            heroSwiper.el.querySelectorAll(
+                ":scope > .swiper-wrapper > .swiper-slide:not(.swiper-slide-duplicate)",
+            ).length,
+        );
+        heroSwiper.on("realIndexChange", () => {
+            now.textContent = pad(heroSwiper.realIndex + 1);
+        });
+    }
+}
 
 // Banner — geser/seret saja (tanpa panah & pagination). Kalau cuma 1 banner,
 // Swiper otomatis terkunci (nggak geser, nggak autoplay).

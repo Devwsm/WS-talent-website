@@ -18,18 +18,20 @@
             ->translatedFormat('j F Y');
     @endphp
 
-    <article class="bg-black text-white px-6 md:px-16 lg:px-52 pt-32 pb-20">
-        <div class="max-w-3xl mx-auto">
-            <p class="text-xs uppercase tracking-[0.2em] text-white/60">Diperbarui {{ $diperbarui }}</p>
-            <h1 class="text-3xl md:text-5xl font-bold tracking-tight mt-3 mb-6">Kebijakan Privasi</h1>
+    <article class="bg-(--pb-ink) text-white pt-32 pb-20">
+        <div class="pb-wrap max-w-4xl">
+            <p class="pb-eyebrow text-(--pb-accent-lift)">Diperbarui {{ $diperbarui }}</p>
+            <h1 class="pb-display mt-5 mb-10" style="font-size: clamp(2.5rem, 8vw, 5rem)">Kebijakan Privasi</h1>
             @if ($isiKustom)
                 {{-- Isi dari editor (sudah disaring HtmlSanitizer): hanya tag aman, jadi aman ditulis mentah. --}}
                 <div
-                    class="text-white/75 leading-relaxed wrap-break-word [&_p]:mb-3 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-white [&_h1]:mt-12 [&_h1]:mb-3 [&_h2]:text-xl md:[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-12 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-white [&_h3]:mt-8 [&_h3]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-2 [&_ol]:mb-3 [&_a]:underline hover:[&_a]:text-white [&_strong]:text-white [&_blockquote]:border-l-2 [&_blockquote]:border-white/20 [&_blockquote]:pl-4 [&_blockquote]:mb-3">
+                    class="pb-doc text-white/80 leading-relaxed wrap-break-word [&_p]:mb-3 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-white [&_h1]:mt-12 [&_h1]:mb-3 [&_h2]:text-xl md:[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-12 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-white [&_h3]:mt-8 [&_h3]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-2 [&_ol]:mb-3 [&_a]:underline hover:[&_a]:text-white [&_strong]:text-white [&_blockquote]:border-l-2 [&_blockquote]:border-white/20 [&_blockquote]:pl-4 [&_blockquote]:mb-3">
                     {!! $isiKustom !!}
                 </div>
             @else
-                @include('pages.privasi-bawaan', ['kontak' => $kontak])
+                <div class="pb-doc">
+                    @include('pages.privasi-bawaan', ['kontak' => $kontak])
+                </div>
             @endif
         </div>
     </article>

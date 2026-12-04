@@ -1,11 +1,13 @@
+{{-- Navbar v2 (3 Des 2026): pil kaca gelap yang melayang. id #navbar, #menuBtn, #closeBtn, #mobileMenu,
+     #menuOverlay dan class .menu-link dipakai script di bawah dan motion-script — jangan diganti. --}}
 <div class="navbar-cover">
-    <header id="navbar" style="background-color: {{ $color }};"
-        class="fixed top-0 left-0 w-full text-white z-50 border-b border-white/10 transition-transform duration-300">
-        <div class="flex items-center justify-between px-4 py-4">
-            <!-- Mobile Left: hamburger -->
+    <header id="navbar" class="pb-nav fixed top-0 left-0 w-full text-white z-50 transition-transform duration-300">
+        <div class="pb-nav-pill">
+            <!-- Mobile kiri: hamburger -->
             <div class="w-1/3 lg:hidden">
                 <button id="menuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false"
-                    aria-controls="mobileMenu" class="text-3xl leading-none">
+                    aria-controls="mobileMenu"
+                    class="grid h-11 w-11 place-items-center rounded-full text-2xl leading-none transition hover:bg-white/10">
                     <i class="bi bi-list" aria-hidden="true"></i>
                 </button>
             </div>
@@ -14,73 +16,68 @@
                 <a href="{{ route('home') }}" aria-label="Whisnu Santika — beranda">
                     <img src="{{ asset('aset/logo/Whisnu-Santika_Logo-2025-White.webp') }}" decoding="async"
                         width="960" height="137" alt="Logo Whisnu Santika"
-                        class="object-cover w-32 md:w-40 lg:w-60 rounded-lg">
+                        class="object-contain w-28 md:w-36 lg:w-44">
                 </a>
             </div>
-            <!-- Desktop Menu -->
-            <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-8 ml-12">
-                <a href="{{ route('profile') }}" class="font-bold uppercase">Profile</a>
-                <a href="{{ route('home') }}#tour" class="font-bold uppercase">Tour</a>
-                {{-- Link News hanya ada bila ada berita (sama seperti bagiannya di beranda) --}}
+            <!-- Menu desktop -->
+            <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-1">
+                <a href="{{ route('profile') }}" class="pb-nav-link">Profile</a>
+                <a href="{{ route('home') }}#tour" class="pb-nav-link">Tour</a>
                 @if ($adaBerita)
-                    <a href="{{ route('home') }}#news" class="font-bold uppercase">News</a>
+                    <a href="{{ route('home') }}#news" class="pb-nav-link">News</a>
                 @endif
-                <a href="{{ route('home') }}#new-music" class="font-bold uppercase">Albums</a>
-                {{-- Link komunitas cuma muncul bila fitur WS Inner Circle dinyalakan (INNER_CIRCLE_AKTIF).
-                     Tamu otomatis dialihkan ke halaman masuk, anggota langsung ke beranda mereka. --}}
+                <a href="{{ route('home') }}#new-music" class="pb-nav-link">Albums</a>
                 @if (config('inner_circle.aktif'))
-                    <a href="{{ route('ic.beranda') }}" class="font-bold uppercase">Inner Circle</a>
+                    <a href="{{ route('ic.beranda') }}" class="pb-nav-link">Inner Circle</a>
                 @endif
-                <a href="{{ config('site.mavnus_url') }}" target="_blank" rel="noopener noreferrer"
-                    class="font-bold uppercase">Merch</a>
-                {{-- Link admin cuma muncul kalau sudah login — pengunjung biasa nggak lihat sama sekali --}}
                 @if (session('login'))
-                    <a href="{{ route('dashboard') }}" aria-label="Dashboard admin" class="text-xl">
+                    <a href="{{ route('dashboard') }}" aria-label="Dashboard admin"
+                        class="pb-nav-link grid h-11 w-11 place-items-center p-0! text-lg">
                         <i class="bi bi-person" aria-hidden="true"></i>
                     </a>
                 @endif
+                <a href="{{ config('site.mavnus_url') }}" target="_blank" rel="noopener noreferrer"
+                    class="pb-nav-cta ml-2">Merch</a>
             </nav>
-            <!-- Mobile Right -->
+            <!-- Mobile kanan -->
             <div class="w-1/3 lg:hidden flex justify-end">
                 <a href="{{ config('site.mavnus_url') }}" target="_blank" rel="noopener noreferrer"
-                    class="font-bold uppercase">Merch</a>
+                    class="pb-nav-cta">Merch</a>
             </div>
         </div>
     </header>
-
     <!-- Backdrop, tap luar drawer buat nutup -->
     <div id="menuOverlay" aria-hidden="true"
         class="fixed inset-0 bg-black/60 z-40 opacity-0 invisible transition-opacity duration-300 lg:hidden"></div>
-
     <!-- Drawer: 3/4 layar di mobile, 1/2 di tablet, disembunyikan total di desktop -->
     <nav id="mobileMenu" aria-label="Navigasi mobile" inert style="background-color: {{ $color }};"
         class="fixed inset-y-0 left-0 w-3/4 md:w-1/2 max-w-sm text-white z-50 border-r border-white/15 shadow-[8px_0_40px_rgba(0,0,0,0.6)]
-        flex flex-col items-start justify-center gap-8 px-10
+        flex flex-col items-start justify-center gap-7 px-10
         -translate-x-full transition-transform duration-300 lg:hidden">
         <button id="closeBtn" type="button" aria-label="Tutup menu navigasi"
-            class="absolute top-5 right-5 text-3xl leading-none">
+            class="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full text-3xl leading-none transition hover:bg-white/10">
             <i class="bi bi-x" aria-hidden="true"></i>
         </button>
-        <a href="{{ route('profile') }}" class="menu-link text-2xl font-bold uppercase">Profile</a>
-        <a href="{{ route('home') }}#tour" class="menu-link text-2xl font-bold uppercase">Tour</a>
+        <a href="{{ route('profile') }}" class="menu-link text-3xl font-extrabold tracking-tight">Profile</a>
+        <a href="{{ route('home') }}#tour" class="menu-link text-3xl font-extrabold tracking-tight">Tour</a>
         @if ($adaBerita)
-            <a href="{{ route('home') }}#news" class="menu-link text-2xl font-bold uppercase">News</a>
+            <a href="{{ route('home') }}#news" class="menu-link text-3xl font-extrabold tracking-tight">News</a>
         @endif
-        <a href="{{ route('home') }}#new-music" class="menu-link text-2xl font-bold uppercase">Albums</a>
+        <a href="{{ route('home') }}#new-music" class="menu-link text-3xl font-extrabold tracking-tight">Albums</a>
         @if (config('inner_circle.aktif'))
-            <a href="{{ route('ic.beranda') }}" class="menu-link text-2xl font-bold uppercase">Inner Circle</a>
+            <a href="{{ route('ic.beranda') }}" class="menu-link text-3xl font-extrabold tracking-tight">Inner
+                Circle</a>
         @endif
         <a href="{{ config('site.mavnus_url') }}" target="_blank" rel="noopener noreferrer"
-            class="menu-link text-2xl font-bold uppercase">Merch</a>
+            class="menu-link text-3xl font-extrabold tracking-tight">Merch ↗</a>
         @if (session('login'))
             <a href="{{ route('dashboard') }}" aria-label="Dashboard admin"
-                class="menu-link flex items-center gap-2 text-2xl font-bold uppercase">
+                class="menu-link flex items-center gap-2 text-xl font-bold">
                 <i class="bi bi-person text-2xl" aria-hidden="true"></i> Dashboard
             </a>
         @endif
     </nav>
 </div>
-
 <script>
     (function() {
         const menuBtn = document.getElementById("menuBtn");

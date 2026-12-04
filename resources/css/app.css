@@ -955,3 +955,1183 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     max-width: 100%;
     object-fit: contain;
 }
+
+/* ==========================================================================
+   SITUS PUBLIK v2 (3 Des 2026) — rombak total tampilan whisnusantika.com
+   Aturan warna: dasar hitam/krem + SATU aksen dari CMS (Warna Web → --theme-color).
+   Tiap bagian punya bahasa visual & animasi sendiri (lihat komentar per bagian),
+   tapi semuanya memakai token yang sama di bawah, jadi ganti Warna Web di CMS
+   otomatis mengganti aksen di seluruh halaman (pita, tombol, bayangan, footer).
+   Semua kelas baru berawalan `pb-` supaya tidak bentrok dengan dashboard/Inner Circle.
+   Animasi CSS di sini sudah dimatikan oleh aturan prefers-reduced-motion (di atas)
+   dan oleh blok khusus di akhir bagian ini.
+   ========================================================================== */
+:root {
+    --pb-ink: #0c0b0b;
+    --pb-paper: #f4efe7;
+    --pb-bone: #fbf9f5;
+    --pb-sand: #e9e0d1;
+    --pb-line: rgba(12, 11, 11, 0.14);
+    /* --pb-accent diisi layout publik (template/layout.blade.php) dari Warna Web CMS, dengan fallback merah merek. */
+    --pb-accent-soft: color-mix(in srgb, var(--pb-accent) 12%, #fff);
+    --pb-accent-lift: color-mix(in srgb, var(--pb-accent) 38%, #fff);
+    --pb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pb-wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+}
+@media (min-width: 768px) {
+    .pb-wrap {
+        padding-inline: 2.5rem;
+    }
+}
+.pb-section {
+    padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+/* ---- tipografi ---- */
+.pb-display {
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.94;
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    text-wrap: balance;
+}
+.pb-h2 {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.96;
+    font-size: clamp(2.25rem, 6vw, 4.5rem);
+    text-wrap: balance;
+}
+.pb-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--stroke, currentColor);
+}
+.pb-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.pb-eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 2px;
+    background: currentColor;
+}
+
+/* ---- tombol ---- */
+.pb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.875rem;
+    padding: 0.7rem 1.4rem;
+    border: 1.5px solid transparent;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        translate 0.35s var(--pb-ease);
+}
+.pb-btn i {
+    transition: transform 0.35s var(--pb-ease);
+}
+.pb-btn:hover i.bi-arrow-up-right {
+    transform: translate(2px, -2px);
+}
+.pb-btn:hover i.bi-arrow-right {
+    transform: translateX(3px);
+}
+.pb-btn:active {
+    translate: 0 1px;
+}
+.pb-btn:focus-visible,
+.pb-nav-link:focus-visible,
+.pb-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+.pb-btn--cream {
+    background: var(--pb-paper);
+    color: var(--pb-ink);
+}
+.pb-btn--cream:hover {
+    background: #fff;
+}
+.pb-btn--ink {
+    background: var(--pb-ink);
+    color: #fff;
+}
+.pb-btn--ink:hover {
+    background: var(--pb-accent);
+}
+.pb-btn--accent {
+    background: var(--pb-accent);
+    color: #fff;
+}
+.pb-btn--accent:hover {
+    background: var(--pb-ink);
+}
+.pb-btn--line {
+    border-color: currentColor;
+}
+.pb-btn--line:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.pb-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+    transition: opacity 0.2s ease;
+}
+.pb-link:hover {
+    opacity: 0.7;
+}
+
+/* ---- progress scroll mengikuti aksen ---- */
+.scroll-progress {
+    background: linear-gradient(90deg, var(--pb-accent-lift), #fff);
+}
+
+/* ==========================================================================
+   NAVBAR — pil melayang, kaca gelap. Tersembunyi saat scroll turun (JS lama).
+   ========================================================================== */
+.pb-nav {
+    padding: 0.75rem 0.75rem 0;
+    pointer-events: none;
+}
+.pb-nav-pill {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding: 0.4rem 0.5rem 0.4rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+    background: rgba(12, 11, 11, 0.86);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.7);
+    color: #fff;
+    transition: background-color 0.3s ease;
+}
+#navbar.is-scrolled .pb-nav-pill {
+    background: rgba(12, 11, 11, 0.9);
+}
+.pb-nav-link {
+    padding: 0.6rem 0.95rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+.pb-nav-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+.pb-nav-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 1.15rem;
+    border-radius: 9999px;
+    background: var(--pb-paper);
+    color: var(--pb-ink);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: background-color 0.25s ease;
+}
+.pb-nav-cta:hover {
+    background: #fff;
+}
+
+/* ==========================================================================
+   BANNER — bingkai kartu di atas krem (animasi: clip-up)
+   ========================================================================== */
+.pb-banner {
+    background: var(--pb-paper);
+    padding: 6.25rem 1rem 1.25rem;
+}
+@media (min-width: 768px) {
+    .pb-banner {
+        padding: 6.5rem 2.5rem 1.75rem;
+    }
+}
+.pb-banner-frame {
+    max-width: 76rem;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    background: #fff;
+    box-shadow:
+        0 0 0 1px var(--pb-line),
+        0 30px 60px -36px rgba(12, 11, 11, 0.55);
+}
+
+/* ==========================================================================
+   HERO (header video) — veil gradien, penghitung slide, petunjuk scroll
+   ========================================================================== */
+.videosSwiper {
+    --swiper-pagination-bottom: 3.75rem;
+}
+.pb-hero-veil {
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.5) 0%,
+        rgba(0, 0, 0, 0.22) 38%,
+        rgba(0, 0, 0, 0.82) 100%
+    );
+}
+.pb-hero-meta {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 3.25rem;
+    z-index: 20;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+    color: #fff;
+    pointer-events: none;
+}
+.pb-counter {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: rgba(255, 255, 255, 0.7);
+}
+.pb-counter b {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+}
+.pb-cue {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+}
+@media (min-width: 768px) {
+    .pb-cue {
+        display: flex;
+    }
+}
+.pb-cue::after {
+    content: "";
+    width: 1px;
+    height: 2.75rem;
+    background: linear-gradient(#fff, transparent);
+    transform-origin: top;
+    animation: pb-cue 2.2s var(--pb-ease) infinite;
+}
+@keyframes pb-cue {
+    0% {
+        transform: scaleY(0);
+    }
+    55% {
+        transform: scaleY(1);
+    }
+    100% {
+        transform: scaleY(1);
+        opacity: 0;
+    }
+}
+
+/* ==========================================================================
+   PROFIL (teaser) — "lembar" krem yang naik menutupi hero. Animasi: blur-up,
+   pop (statistik), hitung naik. Foto + lencana berputar.
+   ========================================================================== */
+.pb-sheet {
+    position: relative;
+    z-index: 5;
+    margin-top: -2.5rem;
+    border-radius: 2.5rem 2.5rem 0 0;
+    background: var(--pb-paper);
+    color: var(--pb-ink);
+    overflow-x: clip;
+}
+.pb-portrait {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 2rem;
+    background: var(--pb-sand);
+    box-shadow: 14px 14px 0 var(--pb-accent);
+}
+.pb-portrait-inner {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+}
+.pb-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--pb-ease);
+}
+.pb-portrait:hover img {
+    transform: scale(1.04);
+}
+.pb-badge {
+    position: absolute;
+    right: 0.25rem;
+    bottom: -1.75rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 6.75rem;
+    height: 6.75rem;
+    border-radius: 9999px;
+    background: var(--pb-ink);
+    color: var(--pb-paper);
+    box-shadow: 0 0 0 6px var(--pb-paper);
+}
+.pb-pf-hero {
+    overflow-x: clip;
+}
+@media (min-width: 768px) {
+    .pb-badge {
+        right: -0.75rem;
+    }
+}
+.pb-badge svg {
+    width: 100%;
+    height: 100%;
+    animation: pb-spin 24s linear infinite;
+}
+.pb-badge i {
+    position: absolute;
+    font-size: 1.5rem;
+}
+@keyframes pb-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+.pb-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.85rem;
+    border: 1.5px solid currentColor;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+.pb-chip:hover {
+    background: var(--pb-ink);
+    color: var(--pb-paper);
+}
+.pb-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 2px solid var(--pb-ink);
+}
+.pb-stat {
+    padding: 1.1rem 0.75rem 0.25rem 0;
+}
+.pb-stat + .pb-stat {
+    padding-left: 0.9rem;
+    border-left: 1px solid var(--pb-line);
+}
+.pb-stat b {
+    display: block;
+    font-size: clamp(1.7rem, 5.2vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--pb-accent);
+    font-variant-numeric: tabular-nums;
+}
+.pb-stat span {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: rgba(12, 11, 11, 0.66);
+}
+
+/* ==========================================================================
+   PITA GENRE — dua pita menyilang, bergerak berlawanan arah
+   ========================================================================== */
+.pb-tapes {
+    position: relative;
+    overflow: hidden;
+    padding-block: 3.25rem 3rem;
+    background: linear-gradient(var(--pb-paper) 50%, var(--pb-ink) 50%);
+}
+.pb-tape {
+    position: relative;
+    width: 112%;
+    margin-left: -6%;
+    overflow: hidden;
+    white-space: nowrap;
+    padding-block: 0.85rem;
+}
+.pb-tape--a {
+    z-index: 2;
+    rotate: -1.6deg;
+    background: var(--pb-accent);
+    color: #fff;
+    box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.55);
+}
+.pb-tape--b {
+    z-index: 1;
+    rotate: 1.6deg;
+    margin-top: -0.35rem;
+    background: var(--pb-paper);
+    color: var(--pb-ink);
+    border-block: 2px solid var(--pb-ink);
+}
+.pb-tape-track {
+    display: inline-flex;
+    width: max-content;
+    animation: pb-run 42s linear infinite;
+}
+.pb-tape--b .pb-tape-track {
+    animation-direction: reverse;
+    animation-duration: 55s;
+}
+.pb-tape:hover .pb-tape-track {
+    animation-play-state: paused;
+}
+.pb-tape-group {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1.75rem;
+    padding-right: 1.75rem;
+}
+.pb-tape-group span {
+    font-size: clamp(1.15rem, 3.2vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+.pb-tape-group span:nth-child(even) {
+    font-size: 0.9em;
+    opacity: 0.6;
+}
+@keyframes pb-run {
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+/* ==========================================================================
+   INNER CIRCLE — tiket keanggotaan bersobekan (animasi: zoom + lencana berputar)
+   ========================================================================== */
+.pb-ic {
+    position: relative;
+    overflow: hidden;
+    background: var(--pb-ink);
+    color: var(--pb-paper);
+}
+.pb-ic::before {
+    content: "";
+    position: absolute;
+    top: -30%;
+    right: -20%;
+    width: 62rem;
+    height: 62rem;
+    border-radius: 9999px;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--pb-accent) 70%, transparent),
+        transparent
+    );
+    opacity: 0.8;
+    pointer-events: none;
+}
+.pb-pass {
+    position: relative;
+    display: grid;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 2rem;
+    background: linear-gradient(
+        140deg,
+        color-mix(in srgb, var(--pb-accent) 90%, #000),
+        color-mix(in srgb, var(--pb-accent) 48%, #000)
+    );
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9);
+    color: #fff;
+}
+@media (min-width: 768px) {
+    .pb-pass {
+        grid-template-columns: 1.4fr 1fr;
+    }
+}
+.pb-pass-main {
+    padding: clamp(1.5rem, 4.5vw, 3.25rem);
+}
+.pb-pass-stub {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-top: 2px dashed rgba(255, 255, 255, 0.3);
+    text-align: center;
+}
+@media (min-width: 768px) {
+    .pb-pass-stub {
+        border-top: 0;
+        border-left: 2px dashed rgba(255, 255, 255, 0.3);
+    }
+}
+.pb-pass-stub::before,
+.pb-pass-stub::after {
+    content: "";
+    position: absolute;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    background: var(--pb-ink);
+}
+.pb-pass-stub::before {
+    top: -0.95rem;
+    left: -0.95rem;
+}
+.pb-pass-stub::after {
+    top: -0.95rem;
+    right: -0.95rem;
+}
+@media (min-width: 768px) {
+    .pb-pass-stub::before {
+        top: -0.95rem;
+        left: -0.95rem;
+    }
+    .pb-pass-stub::after {
+        top: auto;
+        right: auto;
+        bottom: -0.95rem;
+        left: -0.95rem;
+    }
+}
+.pb-pass-seal {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 6.5rem;
+    height: 6.5rem;
+}
+.pb-pass-seal svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: pb-spin 26s linear infinite;
+}
+.pb-pass-seal i {
+    font-size: 1.9rem;
+}
+.pb-pass-point {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   TOUR — panel putih dengan bayangan keras (gaya "neo"), judul besar garis tepi
+   ========================================================================== */
+.pb-tour {
+    background: var(--pb-bone);
+    color: var(--pb-ink);
+}
+.pb-tour-panel {
+    overflow: hidden;
+    border: 2px solid var(--pb-ink);
+    border-radius: 1.75rem;
+    background: #fff;
+    box-shadow: 10px 10px 0 var(--pb-accent);
+}
+.pb-tour-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 2px solid var(--pb-ink);
+    background: var(--pb-paper);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+.pb-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.pb-live::before {
+    content: "";
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 9999px;
+    background: var(--pb-accent);
+    animation: pb-pulse 1.8s ease-in-out infinite;
+}
+@keyframes pb-pulse {
+    50% {
+        opacity: 0.25;
+        scale: 0.7;
+    }
+}
+
+/* ==========================================================================
+   BERITA — editorial di atas pasir: kartu utama besar + rel kartu kecil
+   ========================================================================== */
+.pb-news {
+    background: var(--pb-sand);
+    color: var(--pb-ink);
+}
+.pb-feature {
+    display: grid;
+    overflow: hidden;
+    border-radius: 2rem;
+    background: #fff;
+    box-shadow: 0 40px 70px -48px rgba(12, 11, 11, 0.6);
+}
+@media (min-width: 768px) {
+    .pb-feature {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+.pb-media {
+    overflow: hidden;
+    background: var(--pb-sand);
+}
+.pb-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--pb-ease);
+}
+.group:hover .pb-media img {
+    transform: scale(1.06);
+}
+.pb-date {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    border-radius: 9999px;
+    background: var(--pb-accent-soft);
+    color: var(--pb-accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+.pb-rail {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    scroll-snap-type: x mandatory;
+}
+.pb-rail > * {
+    flex: none;
+    width: min(78%, 20rem);
+    scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+    .pb-rail {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+    }
+    .pb-rail > * {
+        width: auto;
+    }
+}
+@media (min-width: 1024px) {
+    .pb-rail {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+.pb-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--pb-bone);
+    transition:
+        translate 0.45s var(--pb-ease),
+        box-shadow 0.45s var(--pb-ease);
+}
+.group:hover > .pb-card,
+.pb-card:hover {
+    translate: 0 -6px;
+    box-shadow: 0 26px 40px -28px rgba(12, 11, 11, 0.55);
+}
+
+/* ==========================================================================
+   ALBUM — latar hitam, piringan hitam menyembul saat cover disentuh
+   ========================================================================== */
+.pb-albums {
+    background: var(--pb-ink);
+    color: var(--pb-paper);
+}
+.pb-album-art {
+    position: relative;
+    aspect-ratio: 1;
+}
+.pb-album-art img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 1rem;
+    box-shadow: 0 24px 40px -22px rgba(0, 0, 0, 0.9);
+    transition: translate 0.6s var(--pb-ease);
+}
+.pb-disc {
+    position: absolute;
+    top: 5%;
+    bottom: 5%;
+    right: 0;
+    z-index: 0;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: radial-gradient(
+        circle,
+        var(--pb-accent-lift) 0 9%,
+        #0a0a0a 9% 11%,
+        #1c1c1c 11% 40%,
+        #0a0a0a 40% 42%,
+        #181818 42%
+    );
+    transform: translateX(6%);
+    transition: transform 0.8s var(--pb-ease);
+}
+.group:hover .pb-disc,
+.group:focus-visible .pb-disc {
+    transform: translateX(26%) rotate(160deg);
+}
+.group:hover .pb-album-art img {
+    translate: -4% 0;
+}
+.pb-albums .swiper-slide {
+    padding-right: 6%;
+}
+
+/* ==========================================================================
+   MERCH — rak produk di atas tinta aksen lembut (gambar multiply: latar putih
+   foto menyatu dengan kartu)
+   ========================================================================== */
+.pb-merch {
+    background: var(--pb-bone);
+    color: var(--pb-ink);
+}
+.pb-merch-card {
+    display: block;
+    border-radius: 2rem;
+    background: var(--pb-accent-soft);
+    padding: 0.9rem 0.9rem 1.1rem;
+    transition:
+        background-color 0.4s ease,
+        translate 0.5s var(--pb-ease);
+}
+.pb-merch-card:hover {
+    background: var(--pb-sand);
+    translate: 0 -6px;
+}
+.pb-merch-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 1.4rem;
+    mix-blend-mode: multiply;
+    transition: transform 0.7s var(--pb-ease);
+}
+.pb-merch-card:hover img {
+    transform: scale(1.05) rotate(-1.5deg);
+}
+
+/* ==========================================================================
+   FOOTER — warna aksen pekat, CTA booking besar, wordmark raksasa
+   ========================================================================== */
+.pb-footer {
+    position: relative;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--pb-accent) 78%, #000);
+    color: #fff;
+}
+.pb-footer h2.pb-foot-label {
+    margin-bottom: 1rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+}
+.pb-foot-mail {
+    display: block;
+    padding-block: 0.3rem;
+    font-size: clamp(1.15rem, 3.4vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    word-break: break-word;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.25s ease;
+}
+.pb-foot-mail:hover {
+    text-decoration-color: #fff;
+}
+.pb-foot-chip {
+    display: inline-flex;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+.pb-social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 1.15rem;
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        translate 0.35s var(--pb-ease);
+}
+.pb-social:hover {
+    background: #fff;
+    color: var(--pb-ink);
+    translate: 0 -4px;
+}
+.pb-wordmark {
+    width: 100%;
+    max-width: 70rem;
+    margin-inline: auto;
+    opacity: 0.16;
+    transition: opacity 0.6s ease;
+}
+.pb-footer:hover .pb-wordmark {
+    opacity: 0.28;
+}
+
+/* ==========================================================================
+   HALAMAN PROFIL — tiap bagian beda: hero gelap, bio krem bernomor, pita
+   statistik aksen, daftar highlight bertahun besar, awan kolaborasi,
+   dinding media tipografi, kartu booking, tautan sosial.
+   ========================================================================== */
+.pb-pf-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--pb-ink);
+    color: var(--pb-paper);
+    padding-top: 7.5rem;
+}
+.pb-pf-hero::before {
+    content: "";
+    position: absolute;
+    left: -15%;
+    bottom: -30%;
+    width: 46rem;
+    height: 46rem;
+    border-radius: 9999px;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--pb-accent) 60%, transparent),
+        transparent
+    );
+    pointer-events: none;
+}
+.pb-num {
+    display: block;
+    font-size: clamp(3.5rem, 11vw, 7rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.85;
+    /* Solid pucat (bukan garis tepi): font variabel menghasilkan artefak tumpang-tindih pada text-stroke. */
+    color: color-mix(in srgb, var(--stroke, var(--pb-accent)) 24%, transparent);
+}
+.pb-prose > * + * {
+    margin-top: 1.25rem;
+}
+.pb-prose {
+    font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+    line-height: 1.75;
+    color: rgba(12, 11, 11, 0.82);
+}
+.pb-prose > p:first-child::first-line {
+    font-weight: 700;
+    color: var(--pb-ink);
+}
+.pb-prose strong,
+.pb-prose b {
+    color: var(--pb-ink);
+    font-weight: 700;
+    background: linear-gradient(
+        transparent 62%,
+        color-mix(in srgb, var(--pb-accent) 20%, transparent) 62%
+    );
+}
+.pb-band {
+    background: var(--pb-accent);
+    color: #fff;
+}
+.pb-band-stat {
+    padding-block: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+.pb-band-stat b {
+    display: block;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+}
+.pb-band-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0 2.5rem;
+}
+.pb-mail-sm {
+    display: block;
+    padding-block: 0.4rem;
+    font-size: clamp(1rem, 1.7vw, 1.3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.4);
+    text-underline-offset: 5px;
+}
+.pb-mail-sm:hover {
+    text-decoration-color: #fff;
+}
+.pb-hl {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    align-items: baseline;
+    gap: 0.5rem 1.25rem;
+    padding: 1.35rem 0;
+    border-top: 1px solid var(--pb-line);
+    transition:
+        padding-left 0.45s var(--pb-ease),
+        background-color 0.3s ease;
+}
+@media (min-width: 768px) {
+    .pb-hl {
+        grid-template-columns: 7.5rem 1fr auto;
+    }
+}
+.pb-hl:last-child {
+    border-bottom: 1px solid var(--pb-line);
+}
+.pb-hl:hover {
+    padding-left: 1rem;
+    background: var(--pb-accent-soft);
+}
+.pb-hl-year {
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--pb-accent);
+    font-variant-numeric: tabular-nums;
+}
+.pb-collab {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--pb-line);
+    transition:
+        translate 0.4s var(--pb-ease),
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+.pb-collab:nth-child(3n + 1) {
+    rotate: -1deg;
+}
+.pb-collab:nth-child(3n + 2) {
+    rotate: 0.8deg;
+}
+.pb-collab:hover {
+    rotate: 0deg;
+    translate: 0 -5px;
+    background: var(--pb-ink);
+    color: var(--pb-paper);
+}
+.pb-wall {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.1rem;
+}
+.pb-wall span {
+    font-size: clamp(1.9rem, 6vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+    color: rgba(244, 239, 231, 0.62);
+    transition: color 0.35s ease;
+}
+.pb-wall span:hover {
+    color: var(--pb-accent-lift);
+}
+.pb-wall span:not(:last-child)::after {
+    content: "/";
+    margin-left: 1.1rem;
+    color: var(--pb-accent-lift);
+    opacity: 0.55;
+}
+.pb-contact-card {
+    border-radius: 2rem;
+    background: var(--pb-accent);
+    color: #fff;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    box-shadow: 10px 10px 0 var(--pb-ink);
+}
+.pb-follow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--pb-line);
+    font-size: clamp(1.4rem, 4vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    transition:
+        padding-left 0.4s var(--pb-ease),
+        color 0.3s ease;
+}
+.pb-follow:hover {
+    padding-left: 0.75rem;
+    color: var(--pb-accent);
+}
+
+/* ==========================================================================
+   Halaman pendukung (privasi, 404/500)
+   ========================================================================== */
+.pb-doc {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, 0.04);
+    padding: clamp(1.25rem, 4vw, 2.75rem);
+}
+
+/* ==========================================================================
+   Gerak progresif (browser yang mendukung scroll-driven animation):
+   cover album naik pelan & potret bergeser saat di-scroll. Browser lain
+   mengabaikan blok ini; tampilan tetap sempurna tanpa gerak ekstra.
+   ========================================================================== */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .pb-portrait-inner img {
+            animation: pb-parallax linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+        .pb-wordmark {
+            animation: pb-rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 100%;
+        }
+    }
+}
+@keyframes pb-parallax {
+    from {
+        transform: scale(1.12) translateY(-4%);
+    }
+    to {
+        transform: scale(1.12) translateY(4%);
+    }
+}
+@keyframes pb-rise {
+    from {
+        translate: 0 40%;
+    }
+    to {
+        translate: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pb-tape-track,
+    .pb-badge svg,
+    .pb-pass-seal svg,
+    .pb-live::before,
+    .pb-cue::after {
+        animation: none !important;
+    }
+}
+
+/* Panah album & merch dipindah ke sudut bawah (sejajar titik pagination) supaya tidak menutupi cover/produk. */
+#new-music .swiper-button-next,
+#new-music .swiper-button-prev,
+#store .swiper-button-next,
+#store .swiper-button-prev {
+    top: auto !important;
+    bottom: 6px;
+}
+#new-music .swiper-button-prev,
+#store .swiper-button-prev {
+    left: 20px !important;
+}
+#new-music .swiper-button-next,
+#store .swiper-button-next {
+    right: 20px !important;
+}
+.pb-footer .pb-foot-block + .pb-foot-block {
+    margin-top: 0;
+}

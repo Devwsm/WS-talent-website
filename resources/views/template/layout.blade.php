@@ -46,9 +46,29 @@
         jadi tidak perlu lagi preconnect/stylesheet Google Fonts yang memblokir render. --}}
 
     {{-- Warna universal (CMS: Warna Web) sebagai CSS variable — dipakai aksen yang sebelumnya hardcode merah --}}
+    @php
+        // Aksen situs publik v2 (--pb-accent). Warna Web dari CMS dipakai apa adanya selama punya warna yang jelas.
+        // Kalau CMS memilih hitam/abu-abu/putih (nyaris tanpa warna), aksen jatuh ke merah merek supaya pita, tombol,
+        // tiket Inner Circle, dan footer tetap tampak berbeda dari latar hitam. Hanya mengubah --pb-accent;
+        // --theme-color tetap persis pilihan CMS.
+        $pbHex = ltrim((string) ($color ?? '#000000'), '#');
+        if (strlen($pbHex) === 3) {
+            $pbHex = $pbHex[0] . $pbHex[0] . $pbHex[1] . $pbHex[1] . $pbHex[2] . $pbHex[2];
+        }
+        $pbAccent = '#8f1d21';
+        if (preg_match('/^[0-9a-fA-F]{6}$/', $pbHex)) {
+            $pbRgb = array_map(fn($c) => hexdec($c) / 255, str_split($pbHex, 2));
+            $pbTerang = max($pbRgb);
+            $pbSelisih = $pbTerang - min($pbRgb);
+            if ($pbTerang >= 0.22 && $pbSelisih >= 0.12) {
+                $pbAccent = '#' . $pbHex;
+            }
+        }
+    @endphp
     <style>
         :root {
             --theme-color: {{ $color ?? '#000000' }};
+            --pb-accent: {{ $pbAccent }};
         }
     </style>
 
