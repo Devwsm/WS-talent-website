@@ -20,19 +20,19 @@
         @enderror
 
         <label class="ic-label" for="sandi">Kata sandi</label>
-        <input class="ic-input" type="password" id="sandi" name="sandi" placeholder="Masukkan kata sandi"
-            autocomplete="current-password" required
-            @error('sandi') aria-invalid="true" aria-describedby="sandi-galat" @enderror>
+        <div class="ic-sandi">
+            <input class="ic-input" type="password" id="sandi" name="sandi" placeholder="Masukkan kata sandi"
+                autocomplete="current-password" required
+                @error('sandi') aria-invalid="true" aria-describedby="sandi-galat" @enderror>
+            <button type="button" class="ic-sandi__mata" data-ic-mata-sandi aria-label="Tampilkan kata sandi"
+                aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+        </div>
         @error('sandi')
             <p class="ic-galat" id="sandi-galat" role="alert">{{ $message }}</p>
         @enderror
 
-        <label class="ic-centang">
-            <input type="checkbox" data-ic-tampil-sandi="#sandi">
-            Tampilkan kata sandi
-        </label>
-
-        <p class="ic-bantuan"><a class="ic-tautan" href="{{ route('ic.sandi.lupa') }}">Lupa kata sandi?</a></p>
+        <p class="ic-bantuan ic-auth__lupa"><a class="ic-tautan" href="{{ route('ic.sandi.lupa') }}">Lupa kata sandi?</a>
+        </p>
 
         <button type="submit" class="ic-tombol ic-tombol--penuh">Masuk <i class="bi bi-arrow-right"
                 aria-hidden="true"></i></button>

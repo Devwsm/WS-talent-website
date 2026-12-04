@@ -162,15 +162,22 @@ document.addEventListener("submit", (e) => {
     tutupModal(form.closest(".ic-modal"));
 });
 
-// ---------- Tampilkan kata sandi ----------
-document.addEventListener("change", (e) => {
-    const centang = e.target.closest("[data-ic-tampil-sandi]");
-    if (!centang) return;
-    document
-        .querySelectorAll(centang.dataset.icTampilSandi)
-        .forEach(
-            (input) => (input.type = centang.checked ? "text" : "password"),
-        );
+// ---------- Tampilkan kata sandi (ikon mata di dalam kolom) ----------
+document.addEventListener("click", (e) => {
+    const mata = e.target.closest("[data-ic-mata-sandi]");
+    if (!mata) return;
+    const input = mata.closest(".ic-sandi")?.querySelector("input");
+    if (!input) return;
+    const tampil = input.type === "password";
+    input.type = tampil ? "text" : "password";
+    mata.setAttribute("aria-pressed", tampil ? "true" : "false");
+    mata.setAttribute(
+        "aria-label",
+        tampil ? "Sembunyikan kata sandi" : "Tampilkan kata sandi",
+    );
+    const ikon = mata.querySelector("i");
+    ikon?.classList.toggle("bi-eye", !tampil);
+    ikon?.classList.toggle("bi-eye-slash", tampil);
 });
 
 // ---------- Filter Check-in: kirim otomatis saat pilihan berubah ----------

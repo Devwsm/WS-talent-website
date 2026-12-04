@@ -1487,7 +1487,7 @@ a.ic-komentar-pintas {
 }
 
 .ic-auth__judul {
-    margin: 22px 0 6px;
+    margin: 22px 0 8px;
     font-family: var(--ic-font-judul);
     font-weight: 700;
     font-size: 30px;
@@ -1496,8 +1496,91 @@ a.ic-komentar-pintas {
 }
 
 .ic-auth__intro {
+    margin: 0 0 20px;
     font-size: 13px;
+    line-height: 1.5;
     color: var(--ic-redup);
+}
+
+/* Irama jarak form Masuk/Daftar: label 16/8, bantuan dan galat 8, centang 10, tombol 20. */
+.ic-auth form .ic-label {
+    margin: 16px 0 8px;
+}
+.ic-auth form .ic-bantuan,
+.ic-auth form .ic-galat {
+    margin: 8px 0 0;
+    line-height: 1.5;
+}
+.ic-auth form .ic-centang {
+    min-height: 40px;
+    margin-top: 10px;
+}
+.ic-auth form .ic-auth__lupa {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin-top: 2px;
+}
+.ic-auth form .ic-tombol--penuh {
+    margin-top: 20px;
+}
+/* Daftar: centang Kebijakan Privasi di bawah form. Tautannya dibuat inline supaya kalimat tidak terpotong-potong. */
+.ic-auth form .ic-centang.ic-centang--setuju {
+    align-items: flex-start;
+    min-height: 0;
+    margin-top: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.ic-auth form .ic-centang--setuju input {
+    flex: none;
+    margin: 0;
+}
+.ic-auth .ic-centang--setuju .ic-tautan {
+    display: inline;
+    min-height: 0;
+    font-size: inherit;
+    text-decoration: underline;
+}
+/* Ikon mata di dalam kolom kata sandi. */
+.ic-sandi {
+    position: relative;
+}
+.ic-sandi .ic-input {
+    padding-right: 52px;
+}
+/* Sembunyikan ikon mata bawaan Edge supaya tidak dobel. */
+.ic-sandi input::-ms-reveal,
+.ic-sandi input::-ms-clear {
+    display: none;
+}
+.ic-sandi__mata {
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ic-redup);
+    font-size: 18px;
+    cursor: pointer;
+}
+.ic-sandi__mata:hover {
+    background: #e3f2fb;
+    color: var(--ic-navy);
+}
+.ic-sandi__mata:focus-visible {
+    outline: 2px solid var(--ic-navy);
+    outline-offset: -2px;
+}
+.ic-auth form .ic-centang--setuju + .ic-tombol--penuh {
+    margin-top: 14px;
 }
 
 .ic-tombol--google {
@@ -1563,7 +1646,8 @@ a.ic-komentar-pintas {
 }
 
 .ic-auth__privasi {
-    margin-top: 16px;
+    margin-top: 6px;
+    line-height: 1.5;
     text-align: center;
 }
 
@@ -1571,7 +1655,7 @@ a.ic-komentar-pintas {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 18px 0 4px;
+    margin: 20px 0 0;
     color: var(--ic-redup);
     font-size: 12px;
 }
@@ -1585,7 +1669,7 @@ a.ic-komentar-pintas {
 }
 
 .ic-auth__alih {
-    margin-top: 16px;
+    margin-top: 14px;
     text-align: center;
     font-size: 13px;
 }
@@ -3190,13 +3274,14 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
 
 .ic-kartu-gl {
     position: relative;
-    overflow: hidden;
     display: grid;
-    border: 1px solid #c3dcee;
     margin-bottom: 18px;
     border-radius: 30px;
     background: #fff;
-    box-shadow: 0 18px 40px rgba(4, 38, 84, 0.16);
+    /* Garis tepi lewat bayangan (bukan border) supaya mengikuti lengkung sudut tanpa halo di sudut stub biru. */
+    box-shadow:
+        0 0 0 1px rgba(195, 220, 238, 0.9),
+        0 18px 40px rgba(4, 38, 84, 0.16);
 }
 @media (min-width: 640px) {
     .ic-kartu-gl {
@@ -3204,7 +3289,7 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
         margin-bottom: 22px;
     }
 }
-/* Bagian utama tiket: identitas anggota, acara, dan catatan. */
+/* Bagian utama tiket: identitas anggota, acara, dan catatan. Sudutnya dibulatkan sendiri, tidak hanya mengandalkan potongan induk. */
 .ic-kartu-gl__utama {
     position: relative;
     overflow: hidden;
@@ -3212,13 +3297,8 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     flex-direction: column;
     gap: 12px;
     padding: 18px;
+    border-radius: 30px 30px 0 0;
     background:
-        radial-gradient(
-            circle at 0% 100%,
-            transparent 0 52px,
-            rgba(23, 98, 154, 0.07) 52px 68px,
-            transparent 68px
-        ),
         radial-gradient(circle at 100% 0%, #cde7f7 0, transparent 46%),
         linear-gradient(180deg, #fff 0%, #eaf6fd 100%);
 }
@@ -3226,6 +3306,7 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     .ic-kartu-gl__utama {
         gap: 14px;
         padding: 22px;
+        border-radius: 30px 0 0 30px;
     }
 }
 .ic-kartu-gl__utama::after {
@@ -3235,7 +3316,7 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     bottom: -34px;
     font-size: 120px;
     line-height: 1;
-    color: #dcedf8;
+    color: #e3f1fa;
     transform: rotate(20deg);
     pointer-events: none;
 }
@@ -3258,52 +3339,39 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     align-items: center;
     justify-content: flex-start;
     gap: 14px;
-    padding: 22px 18px 18px;
+    padding: 24px 18px 18px;
     border-top: 2px dashed rgba(255, 255, 255, 0.5);
-    background:
-        radial-gradient(
-            circle at 100% 100%,
-            transparent 0 40px,
-            rgba(255, 255, 255, 0.1) 40px 56px,
-            transparent 56px
-        ),
-        linear-gradient(150deg, var(--ic-navy) 0%, #0b3f69 100%);
+    border-radius: 0 0 30px 30px;
+    background: linear-gradient(150deg, var(--ic-navy) 0%, #0b3f69 100%);
     color: #fff;
 }
 .ic-kartu-gl__bintang {
     position: absolute;
-    top: 6px;
-    right: 18px;
+    top: 8px;
+    right: 20px;
     font-size: 15px;
     line-height: 1;
     color: var(--ic-emas);
     pointer-events: none;
 }
-@media (min-width: 640px) {
-    .ic-kartu-gl__bintang {
-        top: 22px;
-        right: 22px;
-        font-size: 20px;
-    }
-}
+/* Lekukan: lingkaran berwarna latar popup, pusatnya tepat di garis sobekan (tanpa garis tepi supaya tidak ada sisa di luar tiket). */
 .ic-kartu-gl__stub::before,
 .ic-kartu-gl__stub::after {
     content: "";
     position: absolute;
     width: 32px;
     height: 32px;
-    border: 1px solid #c3dcee;
     border-radius: 50%;
     background: var(--ic-krem);
 }
 /* HP: lekukan di kiri dan kanan garis mendatar. */
 .ic-kartu-gl__stub::before {
     top: -17px;
-    left: -17px;
+    left: -16px;
 }
 .ic-kartu-gl__stub::after {
     top: -17px;
-    right: -17px;
+    right: -16px;
 }
 @media (min-width: 640px) {
     .ic-kartu-gl__stub {
@@ -3314,16 +3382,22 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
         text-align: center;
         border-top: 0;
         border-left: 2px dashed rgba(255, 255, 255, 0.5);
+        border-radius: 0 30px 30px 0;
+    }
+    .ic-kartu-gl__bintang {
+        top: 22px;
+        right: 22px;
+        font-size: 20px;
     }
     /* Layar lebar: lekukan di atas dan bawah garis tegak. */
     .ic-kartu-gl__stub::before {
-        top: -17px;
+        top: -16px;
         left: -17px;
     }
     .ic-kartu-gl__stub::after {
         top: auto;
         right: auto;
-        bottom: -17px;
+        bottom: -16px;
         left: -17px;
     }
 }
@@ -3336,11 +3410,13 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     height: 64px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.07);
 }
 @media (min-width: 640px) {
     .ic-kartu-gl__segel {
         width: 88px;
         height: 88px;
+        box-shadow: 0 0 0 9px rgba(255, 255, 255, 0.07);
     }
 }
 .ic-kartu-gl__segel svg {
@@ -3348,6 +3424,8 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     inset: 0;
     width: 100%;
     height: 100%;
+    border-radius: 50%;
+    will-change: transform;
     animation: ic-segel-putar 26s linear infinite;
 }
 .ic-kartu-gl__segel i {
