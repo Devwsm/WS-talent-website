@@ -1,10 +1,10 @@
-{{-- Navbar v2 (3 Des 2026): pil kaca gelap yang melayang. id #navbar, #menuBtn, #closeBtn, #mobileMenu,
+{{-- Navbar v2 (3 Des 2026, dirapikan 4 Des): pil kaca gelap yang melayang, sejajar dengan tepi konten. id #navbar, #menuBtn, #closeBtn, #mobileMenu,
      #menuOverlay dan class .menu-link dipakai script di bawah dan motion-script — jangan diganti. --}}
 <div class="navbar-cover">
     <header id="navbar" class="pb-nav fixed top-0 left-0 w-full text-white z-50 transition-transform duration-300">
         <div class="pb-nav-pill">
             <!-- Mobile kiri: hamburger -->
-            <div class="w-1/3 lg:hidden">
+            <div class="justify-self-start lg:hidden">
                 <button id="menuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false"
                     aria-controls="mobileMenu"
                     class="grid h-11 w-11 place-items-center rounded-full text-2xl leading-none transition hover:bg-white/10">
@@ -12,11 +12,11 @@
                 </button>
             </div>
             <!-- Logo -->
-            <div class="w-1/3 lg:w-auto flex justify-center lg:justify-start">
+            <div class="flex justify-center lg:justify-start">
                 <a href="{{ route('home') }}" aria-label="Whisnu Santika — beranda">
                     <img src="{{ asset('aset/logo/Whisnu-Santika_Logo-2025-White.webp') }}" decoding="async"
                         width="960" height="137" alt="Logo Whisnu Santika"
-                        class="object-contain w-28 md:w-36 lg:w-44">
+                        class="h-auto object-contain w-24 sm:w-28 md:w-36 lg:w-40">
                 </a>
             </div>
             <!-- Menu desktop -->
@@ -40,7 +40,7 @@
                     class="pb-nav-cta ml-2">Merch</a>
             </nav>
             <!-- Mobile kanan -->
-            <div class="w-1/3 lg:hidden flex justify-end">
+            <div class="justify-self-end lg:hidden">
                 <a href="{{ config('site.mavnus_url') }}" target="_blank" rel="noopener noreferrer"
                     class="pb-nav-cta">Merch</a>
             </div>

@@ -9,20 +9,20 @@ use Tests\TestCase;
 
 /**
  * Tampilan situs publik v2: aksen warna (--pb-accent), struktur heading, dan kerangka tiap bagian.
- * Yang dijaga: aksen jatuh ke merah merek bila Warna Web hitam/abu-abu, warna CMS yang jelas dipakai apa adanya,
+ * Yang dijaga: aksen jatuh ke abu arang netral bila Warna Web hitam/abu-abu, warna CMS yang jelas dipakai apa adanya,
  * satu <h1> per halaman, dan footer ringkas di /profile tidak menggandakan blok booking.
  */
 class TampilanPublikV2Test extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_aksen_jatuh_ke_merah_merek_bila_warna_web_hitam(): void
+    public function test_aksen_jatuh_ke_abu_arang_bila_warna_web_hitam(): void
     {
         color_pages::create(['color' => '#000000']);
 
         $this->get(route('home'))->assertOk()
             ->assertSee('--theme-color: #000000', false)
-            ->assertSee('--pb-accent: #8f1d21', false);
+            ->assertSee('--pb-accent: #2f2f2f', false);
     }
 
     public function test_warna_cms_yang_jelas_dipakai_sebagai_aksen(): void
@@ -39,7 +39,7 @@ class TampilanPublikV2Test extends TestCase
             color_pages::create(['color' => $warna]);
             \App\Support\CachePublik::lupakan();
 
-            $this->get(route('home'))->assertOk()->assertSee('--pb-accent: #8f1d21', false);
+            $this->get(route('home'))->assertOk()->assertSee('--pb-accent: #2f2f2f', false);
         }
     }
 

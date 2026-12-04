@@ -48,14 +48,16 @@
     {{-- Warna universal (CMS: Warna Web) sebagai CSS variable — dipakai aksen yang sebelumnya hardcode merah --}}
     @php
         // Aksen situs publik v2 (--pb-accent). Warna Web dari CMS dipakai apa adanya selama punya warna yang jelas.
-        // Kalau CMS memilih hitam/abu-abu/putih (nyaris tanpa warna), aksen jatuh ke merah merek supaya pita, tombol,
-        // tiket Inner Circle, dan footer tetap tampak berbeda dari latar hitam. Hanya mengubah --pb-accent;
+        // Kalau CMS memilih hitam/abu-abu/putih (nyaris tanpa warna), aksen jatuh ke abu arang netral supaya pita, tombol,
+        // tiket Inner Circle, dan footer tetap tampak berbeda dari latar hitam.
+        // Fallback sekarang abu arang netral (bukan merah lagi) supaya serasi dengan hitam-putih situs.
+        // Hanya mengubah --pb-accent;
         // --theme-color tetap persis pilihan CMS.
         $pbHex = ltrim((string) ($color ?? '#000000'), '#');
         if (strlen($pbHex) === 3) {
             $pbHex = $pbHex[0] . $pbHex[0] . $pbHex[1] . $pbHex[1] . $pbHex[2] . $pbHex[2];
         }
-        $pbAccent = '#8f1d21';
+        $pbAccent = '#2f2f2f';
         if (preg_match('/^[0-9a-fA-F]{6}$/', $pbHex)) {
             $pbRgb = array_map(fn($c) => hexdec($c) / 255, str_split($pbHex, 2));
             $pbTerang = max($pbRgb);
@@ -84,6 +86,9 @@
     <main>
         @yield('content')
     </main>
+
+    {{-- Tombol roket "ke atas" (kanan bawah) --}}
+    @include('components.to-top')
 
     @include('components.motion-script')
 </body>

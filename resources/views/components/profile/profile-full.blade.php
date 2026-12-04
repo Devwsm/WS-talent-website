@@ -186,10 +186,10 @@
                     Untuk keperluan booking show, brand partnership, atau kolaborasi musik,
                     hubungi tim manajemen {{ $heroNama }}.
                 </p>
-                <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3" data-motion-stagger="0.1"
-                    data-motion-children="fade-up">
+                <div class="mt-8 flex flex-col md:mt-10" data-motion-stagger="0.1" data-motion-children="fade-up">
                     @forelse ($booking as $item)
-                        <div class="flex flex-col gap-1.5">
+                        <div
+                            class="grid gap-1 border-t border-white/20 py-4 first:border-t-0 md:grid-cols-[13rem_1fr] md:items-baseline md:gap-6">
                             <span
                                 class="text-xs font-bold uppercase tracking-widest text-white/75">{{ $item->label }}</span>
                             <a href="mailto:{{ $item->email }}" class="pb-mail-sm">{{ $item->email }}</a>
