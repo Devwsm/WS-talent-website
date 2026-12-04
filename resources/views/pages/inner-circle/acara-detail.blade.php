@@ -182,51 +182,72 @@
 
 @push('modal')
     @if (in_array($statusGl, ['menang', 'tidak_terpilih'], true))
-        <x-inner-circle.modal id="modal-gl" :judul="$statusGl === 'menang' ? 'Kamu menang GL gratis 🎉' : 'Hasil undian GL'" :eyebrow="$statusGl === 'menang' ? 'Kartu GL' : 'Hasil undian'" lembar :terbuka="$statusGl === 'menang' && request()->boolean('kartu')">
+        <x-inner-circle.modal id="modal-gl" class="ic-modal--tiket" :judul="$statusGl === 'menang' ? 'Kamu menang GL gratis 🎉' : 'Hasil undian GL'" :eyebrow="$statusGl === 'menang' ? 'Kartu GL' : 'Hasil undian'" lembar
+            :terbuka="$statusGl === 'menang' && request()->boolean('kartu')">
             @if ($kartu)
                 {{-- Username dan sandi acara hanya dikirim ke pemenang (GlService::kartu). Tampilannya meniru kartu member. --}}
                 <section class="ic-kartu-gl" aria-label="Kartu GL">
-                    <div class="ic-kartu-gl__kepala">
-                        <div>
-                            <x-inner-circle.logo ukuran="lg" />
-                            <p class="ic-sub">Kartu GL gratis</p>
+                    <div class="ic-kartu-gl__utama">
+                        <div class="ic-kartu-gl__kepala">
+                            <div>
+                                <x-inner-circle.logo ukuran="lg" />
+                                <p class="ic-sub">Kartu GL gratis</p>
+                            </div>
+                            <span class="ic-kartu-gl__lencana"><i class="bi bi-ticket-perforated-fill"
+                                    aria-hidden="true"></i>
+                                GL gratis</span>
                         </div>
-                        <span class="ic-kartu-gl__lencana"><i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
-                            GL gratis</span>
+
+                        <div class="ic-kartu-gl__anggota">
+                            <p class="ic-kartu-gl__nama">{{ $kartu['anggota'] }}</p>
+                            <small class="ic-kartu-gl__id">Member ID {{ $kartu['kode_member'] }}</small>
+                        </div>
+
+                        <div class="ic-kartu-gl__acara">
+                            <p class="ic-kartu-gl__acara-nama">{{ $kartu['acara'] }}</p>
+                            <p class="ic-kartu-gl__tanggal"><i class="bi bi-calendar-event" aria-hidden="true"></i>
+                                {{ $kartu['tanggal'] }}</p>
+                        </div>
+
+                        @if (filled($kartu['petunjuk']))
+                            <p class="ic-kartu-gl__catatan"><b>Cara masuk:</b> {{ $kartu['petunjuk'] }}</p>
+                        @endif
+                        <p class="ic-kartu-gl__catatan"><b>Tunjukkan kartu ini ke staf</b> di pintu masuk. Username dan
+                            sandi
+                            ini khusus untukmu, jadi jangan dibagikan ke orang lain.</p>
                     </div>
 
-                    <div class="ic-kartu-gl__anggota">
-                        <p class="ic-kartu-gl__nama">{{ $kartu['anggota'] }}</p>
-                        <small class="ic-kartu-gl__id">Member ID {{ $kartu['kode_member'] }}</small>
-                    </div>
-
-                    <div class="ic-kartu-gl__acara">
-                        <p class="ic-kartu-gl__acara-nama">{{ $kartu['acara'] }}</p>
-                        <p class="ic-kartu-gl__tanggal"><i class="bi bi-calendar-event" aria-hidden="true"></i>
-                            {{ $kartu['tanggal'] }}</p>
-                    </div>
-
-                    <dl class="ic-kartu-gl__akses">
-                        <div>
-                            <dt>Username acara</dt>
-                            <dd><code>{{ $kartu['username'] }}</code></dd>
+                    {{-- Stub tiket: garis putus-putus + lekukan di tepi dibuat CSS (.ic-kartu-gl__stub). Landscape di layar lebar, tersusun atas-bawah di HP. --}}
+                    <div class="ic-kartu-gl__stub">
+                        <span class="ic-kartu-gl__bintang" aria-hidden="true">✦</span>
+                        <div class="ic-kartu-gl__segel" aria-hidden="true">
+                            <svg viewBox="0 0 120 120">
+                                <defs>
+                                    <path id="ic-gl-segel-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
+                                </defs>
+                                <text font-size="10.5" font-weight="700" letter-spacing="2.6" fill="currentColor">
+                                    <textPath href="#ic-gl-segel-path">WS INNER CIRCLE ✦ WS INNER CIRCLE ✦ </textPath>
+                                </text>
+                            </svg>
+                            <i class="bi bi-stars"></i>
                         </div>
-                        <div>
-                            <dt>Sandi acara</dt>
-                            <dd>
-                                <details class="ic-kartu-gl__sandi">
-                                    <summary>Tampilkan sandi</summary>
-                                    <code>{{ $kartu['sandi'] }}</code>
-                                </details>
-                            </dd>
-                        </div>
-                    </dl>
 
-                    @if (filled($kartu['petunjuk']))
-                        <p class="ic-kartu-gl__catatan"><b>Cara masuk:</b> {{ $kartu['petunjuk'] }}</p>
-                    @endif
-                    <p class="ic-kartu-gl__catatan"><b>Tunjukkan kartu ini ke staf</b> di pintu masuk. Username dan sandi
-                        ini khusus untukmu, jadi jangan dibagikan ke orang lain.</p>
+                        <dl class="ic-kartu-gl__akses">
+                            <div>
+                                <dt>Username acara</dt>
+                                <dd><code>{{ $kartu['username'] }}</code></dd>
+                            </div>
+                            <div>
+                                <dt>Sandi acara</dt>
+                                <dd>
+                                    <details class="ic-kartu-gl__sandi">
+                                        <summary>Tampilkan sandi</summary>
+                                        <code>{{ $kartu['sandi'] }}</code>
+                                    </details>
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
                 </section>
 
                 <section class="ic-kartu-gl__poin" aria-labelledby="judul-gl-poin">

@@ -3180,32 +3180,193 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     filter: brightness(1.06);
 }
 
+/* Modal tiket GL: lebih lebar supaya tiket bisa landscape. */
+.ic-modal--tiket .ic-modal__dialog {
+    width: min(780px, 100%);
+}
+.ic-modal--tiket .ic-modal__judul {
+    text-wrap: balance;
+}
+
 .ic-kartu-gl {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    border: 1px solid #c3dcee;
+    margin-bottom: 18px;
+    border-radius: 30px;
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(4, 38, 84, 0.16);
+}
+@media (min-width: 640px) {
+    .ic-kartu-gl {
+        grid-template-columns: 1.4fr 1fr;
+        margin-bottom: 22px;
+    }
+}
+/* Bagian utama tiket: identitas anggota, acara, dan catatan. */
+.ic-kartu-gl__utama {
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 22px;
-    border: 1px solid #c3dcee;
-    border-radius: 24px;
+    gap: 12px;
+    padding: 18px;
     background:
+        radial-gradient(
+            circle at 0% 100%,
+            transparent 0 52px,
+            rgba(23, 98, 154, 0.07) 52px 68px,
+            transparent 68px
+        ),
         radial-gradient(circle at 100% 0%, #cde7f7 0, transparent 46%),
         linear-gradient(180deg, #fff 0%, #eaf6fd 100%);
-    box-shadow: 0 14px 34px rgba(4, 38, 84, 0.1);
 }
-.ic-kartu-gl::after {
+@media (min-width: 640px) {
+    .ic-kartu-gl__utama {
+        gap: 14px;
+        padding: 22px;
+    }
+}
+.ic-kartu-gl__utama::after {
     content: "✦";
     position: absolute;
-    right: 10px;
-    bottom: -54px;
-    font-size: 140px;
-    color: #d6ebf9;
+    right: 6px;
+    bottom: -34px;
+    font-size: 120px;
+    line-height: 1;
+    color: #dcedf8;
+    transform: rotate(20deg);
     pointer-events: none;
 }
-.ic-kartu-gl > * {
+@media (max-width: 639px) {
+    .ic-kartu-gl__utama::after {
+        right: 0;
+        bottom: -24px;
+        font-size: 96px;
+    }
+}
+.ic-kartu-gl__utama > * {
     position: relative;
     z-index: 1;
+}
+/* Stub: garis putus-putus + dua lekukan di tepi, sama seperti tiket Inner Circle di beranda situs. */
+.ic-kartu-gl__stub {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 22px 18px 18px;
+    border-top: 2px dashed rgba(255, 255, 255, 0.5);
+    background:
+        radial-gradient(
+            circle at 100% 100%,
+            transparent 0 40px,
+            rgba(255, 255, 255, 0.1) 40px 56px,
+            transparent 56px
+        ),
+        linear-gradient(150deg, var(--ic-navy) 0%, #0b3f69 100%);
+    color: #fff;
+}
+.ic-kartu-gl__bintang {
+    position: absolute;
+    top: 6px;
+    right: 18px;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--ic-emas);
+    pointer-events: none;
+}
+@media (min-width: 640px) {
+    .ic-kartu-gl__bintang {
+        top: 22px;
+        right: 22px;
+        font-size: 20px;
+    }
+}
+.ic-kartu-gl__stub::before,
+.ic-kartu-gl__stub::after {
+    content: "";
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #c3dcee;
+    border-radius: 50%;
+    background: var(--ic-krem);
+}
+/* HP: lekukan di kiri dan kanan garis mendatar. */
+.ic-kartu-gl__stub::before {
+    top: -17px;
+    left: -17px;
+}
+.ic-kartu-gl__stub::after {
+    top: -17px;
+    right: -17px;
+}
+@media (min-width: 640px) {
+    .ic-kartu-gl__stub {
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+        padding: 22px;
+        text-align: center;
+        border-top: 0;
+        border-left: 2px dashed rgba(255, 255, 255, 0.5);
+    }
+    /* Layar lebar: lekukan di atas dan bawah garis tegak. */
+    .ic-kartu-gl__stub::before {
+        top: -17px;
+        left: -17px;
+    }
+    .ic-kartu-gl__stub::after {
+        top: auto;
+        right: auto;
+        bottom: -17px;
+        left: -17px;
+    }
+}
+.ic-kartu-gl__segel {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+}
+@media (min-width: 640px) {
+    .ic-kartu-gl__segel {
+        width: 88px;
+        height: 88px;
+    }
+}
+.ic-kartu-gl__segel svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: ic-segel-putar 26s linear infinite;
+}
+.ic-kartu-gl__segel i {
+    font-size: 19px;
+}
+@media (min-width: 640px) {
+    .ic-kartu-gl__segel i {
+        font-size: 26px;
+    }
+}
+@keyframes ic-segel-putar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ic-kartu-gl__segel svg {
+        animation: none;
+    }
 }
 .ic-kartu-gl__kepala {
     display: flex;
@@ -3224,6 +3385,8 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     color: #fff;
     font-size: 12px;
     font-weight: 800;
+    transform: rotate(-4deg);
+    box-shadow: 0 6px 14px rgba(4, 38, 84, 0.2);
 }
 .ic-kartu-gl__anggota {
     display: flex;
@@ -3250,7 +3413,7 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
 .ic-kartu-gl__acara {
     padding: 14px 16px;
     border: 1px solid #c3dcee;
-    border-radius: 16px;
+    border-radius: 22px;
     background: rgba(255, 255, 255, 0.82);
 }
 .ic-kartu-gl__acara-nama {
@@ -3267,42 +3430,58 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
 }
 .ic-kartu-gl__akses {
     display: grid;
+    flex: 1;
+    min-width: 0;
     gap: 8px;
+    width: 100%;
     margin: 0;
 }
 .ic-kartu-gl__akses > div {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 14px;
-    border: 1px solid #c3dcee;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.82);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.12);
+}
+@media (min-width: 640px) {
+    .ic-kartu-gl__akses {
+        flex: 0 0 auto;
+        gap: 10px;
+    }
+    .ic-kartu-gl__akses > div {
+        align-items: center;
+        gap: 4px;
+        padding: 12px 14px;
+    }
 }
 .ic-kartu-gl__akses dt {
-    flex-shrink: 0;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--ic-redup);
+    color: rgba(255, 255, 255, 0.82);
 }
 .ic-kartu-gl__akses dd {
     margin: 0;
     min-width: 0;
+    max-width: 100%;
     font-weight: 800;
-    text-align: right;
-    color: var(--ic-navy);
+    color: #fff;
     overflow-wrap: anywhere;
+}
+.ic-kartu-gl__akses code {
+    color: #fff;
 }
 .ic-kartu-gl__sandi summary {
     cursor: pointer;
-    color: var(--ic-navy);
+    color: #fff;
 }
 .ic-kartu-gl__sandi[open] summary {
     margin-bottom: 4px;
-    color: var(--ic-redup);
+    color: rgba(255, 255, 255, 0.82);
     font-size: 12px;
 }
 .ic-kartu-gl__catatan {
