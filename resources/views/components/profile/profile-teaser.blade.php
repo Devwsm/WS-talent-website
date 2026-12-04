@@ -32,7 +32,7 @@
                 <p class="pb-eyebrow text-(--pb-accent)" data-motion="fade-right">{{ $heroJudul }}</p>
                 <h2 id="profile-teaser-heading" class="pb-display" data-split>{{ $heroNama }}</h2>
                 <p class="text-lg font-semibold text-black/60" data-motion="fade-up">
-                    {{ $hero->tagline ?? 'Pionir Indonesian Bounce — ' }}</p>
+                    {{ rtrim(trim($hero->tagline ?? 'Pionir Indonesian Bounce'), ' —–-') }}</p>
             </div>
             <div class="flex flex-wrap gap-2" data-motion-stagger="0.06" data-motion-children="pop">
                 @forelse ($genre as $item)

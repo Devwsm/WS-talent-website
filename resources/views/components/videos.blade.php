@@ -1,5 +1,9 @@
+@php
+    // Tanpa banner, hero berada tepat di bawah navbar melayang, jadi isinya perlu ruang atas lebih besar.
+    $adaBanner = isset($banner) && $banner->isNotEmpty();
+@endphp
 <div id="header" class="videos-cover w-full h-full">
-    <div class="swiper videosSwiper h-dvh">
+    <div class="swiper videosSwiper h-full">
         <div class="swiper-wrapper">
 
             @foreach ($headers as $item)
@@ -22,7 +26,7 @@
 
                     <div
                         class="content pb-hero-veil absolute inset-0 z-10
-                        flex flex-col justify-center items-center text-white text-center gap-4 px-4 pt-16 pb-24 md:px-12">
+                        flex flex-col justify-center items-center text-white text-center gap-3 px-5 pb-24 md:gap-4 md:px-12 {{ $adaBanner ? 'pt-6 md:pt-8' : 'pt-24' }}">
                         <span style="border-color: {{ $item->header_color }}99;"
                             class="inline-flex items-center gap-2 w-fit bg-white/15 backdrop-blur border rounded-full px-3 py-1 text-white text-xs">
                             <span style="background-color: {{ $item->header_color }}99;" aria-hidden="true"
@@ -34,13 +38,13 @@
                             loading="{{ $loop->first ? 'eager' : 'lazy' }}"
                             @if ($loop->first) fetchpriority="high" @endif decoding="async"
                             alt="{{ $item->header_name }}"
-                            class="object-cover w-32 sm:w-48 md:w-64 lg:w-80 xl:w-96 rounded-lg">
+                            class="h-auto object-cover w-28 sm:w-40 md:w-52 lg:w-64 xl:w-72 rounded-lg">
                         <div class="flex flex-col gap-2">
                             <h2
-                                class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.02]">
+                                class="mx-auto max-w-4xl text-balance text-3xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.02]">
                                 {{ $item->header_name }}
                             </h2>
-                            <p class="text-sm md:text-base text-white/80 max-w-xl mx-auto">
+                            <p class="text-sm md:text-base text-white/80 max-w-xl mx-auto text-pretty">
                                 {{ $item->header_description }}</p>
                             <div class="flex gap-3 justify-center pt-2">
                                 <a href="{{ $item->link_header }}" target="_blank" rel="noopener noreferrer"

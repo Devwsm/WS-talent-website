@@ -1207,23 +1207,47 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
    BANNER — bingkai kartu di atas krem (animasi: clip-up)
    ========================================================================== */
 .pb-banner {
-    background: var(--pb-paper);
-    padding: 6.25rem 1rem 1.25rem;
+    /* Latar hitam sama dengan hero di bawahnya, jadi tidak ada lagi pita terang di atas hero.
+       Padding sisi sama dengan navbar dan .pb-wrap supaya tepi kartu sejajar dengan pil navbar. */
+    background: var(--pb-ink);
+    padding: 5.5rem 1.25rem 1rem;
 }
 @media (min-width: 768px) {
     .pb-banner {
-        padding: 6.5rem 2.5rem 1.75rem;
+        padding: 6rem 2.5rem 1.25rem;
     }
 }
 .pb-banner-frame {
-    max-width: 76rem;
+    max-width: 71rem; /* = lebar isi .pb-wrap = lebar pil navbar */
     margin-inline: auto;
     overflow: hidden;
-    border-radius: 1.75rem;
+    border-radius: 1.25rem;
     background: #fff;
     box-shadow:
-        0 0 0 1px var(--pb-line),
-        0 30px 60px -36px rgba(12, 11, 11, 0.55);
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 24px 48px -28px rgba(0, 0, 0, 0.8);
+}
+@media (min-width: 768px) {
+    .pb-banner-frame {
+        border-radius: 1.75rem;
+    }
+}
+
+/* Layar pertama: navbar + banner + hero harus pas satu layar. Hero mengisi sisa tinggi (minimal 32rem),
+   bukan lagi 100dvh penuh di bawah banner (yang membuat isi hero terpotong dan area atasnya kosong). */
+.main-section {
+    min-height: 100vh;
+    min-height: 100svh;
+    background: var(--pb-ink);
+}
+.pb-hero-slot {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 32rem;
+}
+.pb-hero-slot > #header {
+    position: absolute;
+    inset: 0;
 }
 
 /* ==========================================================================
@@ -1902,7 +1926,16 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     overflow: hidden;
     background: var(--pb-ink);
     color: var(--pb-paper);
-    padding-top: 7.5rem;
+    padding-top: clamp(6.25rem, 11vw, 7.5rem);
+}
+/* Bayangan foto profil: lebih tipis di HP supaya tidak mepet tepi layar. */
+.pb-pf-hero .pb-portrait {
+    box-shadow: 10px 10px 0 var(--pb-accent-lift);
+}
+@media (min-width: 768px) {
+    .pb-pf-hero .pb-portrait {
+        box-shadow: 14px 14px 0 var(--pb-accent-lift);
+    }
 }
 .pb-pf-hero::before {
     content: "";

@@ -69,12 +69,12 @@
 
     {{-- 1. HERO --}}
     <section class="pb-pf-hero" aria-label="Profil {{ $heroNama }}">
-        <div class="pb-wrap relative grid items-end gap-14 pb-20 md:pb-28 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+        <div class="pb-wrap relative grid items-center gap-12 pb-20 md:gap-14 md:pb-28 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
             <div class="hero-in relative z-10 flex flex-col gap-6">
                 <p class="pb-eyebrow text-(--pb-accent-lift)">{{ $hero->judul_singkat ?? 'DJ & Producer' }}</p>
                 <h1 class="pb-display" style="font-size: clamp(3.25rem, 12vw, 9rem)" data-split>{{ $heroNama }}</h1>
                 <p class="max-w-md text-lg leading-relaxed text-white/75">
-                    {{ $hero->tagline ?? 'Pionir Indonesian Bounce — ' }}</p>
+                    {{ rtrim(trim($hero->tagline ?? 'Pionir Indonesian Bounce'), ' —–-') }}</p>
                 <div class="flex flex-wrap gap-2 pt-2" data-motion-stagger="0.06" data-motion-children="pop">
                     @forelse ($genre as $item)
                         <span class="pb-chip text-(--pb-paper)">{{ $item->nama_genre }}</span>
@@ -83,8 +83,7 @@
                     @endforelse
                 </div>
             </div>
-            <figure class="pb-portrait mx-auto w-full max-w-md lg:max-w-none"
-                style="box-shadow: 14px 14px 0 var(--pb-accent-lift)" data-motion="blur-up">
+            <figure class="pb-portrait mx-auto w-full max-w-md lg:max-w-none" data-motion="blur-up">
                 <div class="pb-portrait-inner">
                     <img src="{{ $heroFoto }}" loading="eager" fetchpriority="high" decoding="async"
                         alt="{{ $heroNama }}">
