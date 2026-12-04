@@ -4396,3 +4396,382 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
         font-size: 9px;
     }
 }
+
+/* ==========================================================================
+   Halaman publik /innercircle/tentang — seksi bernomor + animasi (5 Des 2026)
+   Hanya tata letak dan gerak: SEMUA warna memakai token yang sudah ada (tema biru tidak berubah).
+   Animasi muncul-saat-scroll dikendalikan script di tentang.blade.php (kelas .ic-tunggu / .ic-muncul);
+   semuanya mati otomatis oleh aturan prefers-reduced-motion di atas.
+   ========================================================================== */
+.ic-shell--publik {
+    --ic-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* clip (bukan hidden) supaya header bisa "menempel" saat di-scroll. */
+    overflow: clip;
+}
+.ic-konten--publik {
+    counter-reset: ic-seksi;
+}
+
+/* ---- Header menempel di atas saat di-scroll ---- */
+.ic-shell--publik .ic-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--ic-shell) 90%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: box-shadow 0.3s ease;
+}
+.ic-shell--publik .ic-bar.ic-bar--tersangkut {
+    box-shadow: 0 12px 28px -20px rgba(4, 38, 84, 0.55);
+}
+
+/* ---- Seksi bernomor ---- */
+.ic-seksi {
+    margin-top: 52px;
+    counter-increment: ic-seksi;
+}
+.ic-seksi__kepala {
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    margin: 0 0 18px;
+}
+.ic-seksi__nomor {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 40px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1.5px solid var(--ic-garis-kartu);
+    border-radius: 999px;
+    background: var(--ic-krem);
+    color: var(--ic-eyebrow);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+}
+.ic-seksi__nomor::before {
+    content: counter(ic-seksi, decimal-leading-zero);
+}
+.ic-seksi__garis {
+    flex: 1 1 auto;
+    min-width: 24px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--ic-garis-kartu), transparent);
+    transform-origin: left center;
+}
+.ic-seksi .ic-langkah,
+.ic-seksi .ic-faq {
+    margin-top: 0;
+}
+
+/* ---- Langkah: nomor + garis putus-putus yang menyambung ke langkah berikutnya ---- */
+.ic-langkah li {
+    position: relative;
+    transition:
+        transform 0.3s var(--ic-ease),
+        box-shadow 0.3s ease;
+}
+.ic-langkah li:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 28px -22px rgba(4, 38, 84, 0.55);
+}
+.ic-langkah li::after {
+    content: "";
+    position: absolute;
+    top: 34px;
+    left: 60px;
+    width: calc(100% - 45px);
+    border-top: 2px dashed var(--ic-garis-kartu);
+    pointer-events: none;
+}
+.ic-langkah li:last-child::after {
+    display: none;
+}
+@media (max-width: 1024px) {
+    .ic-langkah li:nth-child(even)::after {
+        display: none;
+    }
+}
+@media (max-width: 520px) {
+    /* 1 kolom: nomor di kiri, teks di kanan, garis tegak turun ke langkah berikutnya. */
+    .ic-langkah li {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        column-gap: 14px;
+        align-items: start;
+    }
+    .ic-langkah li::before {
+        grid-row: 1 / span 2;
+        margin-bottom: 0;
+    }
+    .ic-langkah li:nth-child(even)::after {
+        display: block;
+    }
+    .ic-langkah li:last-child::after {
+        display: none;
+    }
+    .ic-langkah li::after {
+        top: 52px;
+        left: 34px;
+        width: 0;
+        height: calc(100% - 37px);
+        border-top: 0;
+        border-left: 2px dashed var(--ic-garis-kartu);
+    }
+}
+
+/* ---- Hero: masuk berurutan, cahaya menyapu, cakram melayang ---- */
+@keyframes ic-naik {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+    }
+}
+@keyframes ic-sapu {
+    from {
+        opacity: 0;
+        clip-path: inset(0 100% 0 0);
+        transform: translate3d(0, 10px, 0);
+    }
+}
+@keyframes ic-cakram-masuk {
+    from {
+        opacity: 0;
+        transform: translate3d(28px, 28px, 0) scale(0.7);
+    }
+}
+@keyframes ic-bintang-masuk {
+    from {
+        opacity: 0;
+        transform: scale(0.2) rotate(-90deg);
+    }
+}
+@keyframes ic-putar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@keyframes ic-ayun {
+    0%,
+    100% {
+        transform: rotate(-6deg) translateY(0);
+    }
+    50% {
+        transform: rotate(-3deg) translateY(-7px);
+    }
+}
+@keyframes ic-sorot {
+    from {
+        transform: translate3d(-20%, 0, 0);
+        opacity: 0.55;
+    }
+    to {
+        transform: translate3d(60%, 0, 0);
+        opacity: 1;
+    }
+}
+.ic-hero--publik > .ic-eyebrow {
+    animation: ic-naik 0.8s var(--ic-ease) 0.05s backwards;
+}
+.ic-hero--publik > .ic-judul {
+    animation: ic-sapu 1s var(--ic-ease) 0.15s backwards;
+}
+.ic-hero--publik > .ic-deskripsi {
+    animation: ic-naik 0.9s var(--ic-ease) 0.4s backwards;
+}
+.ic-hero--publik > .ic-aksi-baris {
+    animation: ic-naik 0.9s var(--ic-ease) 0.55s backwards;
+}
+.ic-hero--publik .ic-hero__cakram {
+    z-index: 1;
+    animation: ic-cakram-masuk 1.1s var(--ic-ease) 0.45s backwards;
+}
+.ic-hero--publik .ic-hero__cakram span {
+    animation: ic-ayun 6s ease-in-out 1.5s infinite;
+}
+.ic-hero--publik .ic-hero__bintang {
+    z-index: 1;
+    animation:
+        ic-bintang-masuk 0.9s var(--ic-ease) 0.6s backwards,
+        ic-putar 18s linear 1.5s infinite;
+}
+/* Sorot cahaya putih lembut yang bergeser pelan di atas gradasi hero (warna gradasi tidak berubah). */
+.ic-hero--publik::after {
+    content: "";
+    position: absolute;
+    inset: -20% auto -20% 0;
+    width: 55%;
+    background: radial-gradient(
+        closest-side,
+        rgba(255, 255, 255, 0.35),
+        rgba(255, 255, 255, 0)
+    );
+    pointer-events: none;
+    animation: ic-sorot 9s ease-in-out infinite alternate;
+}
+
+/* ---- Tombol, ubin hadiah, FAQ ---- */
+.ic-shell--publik .ic-tombol {
+    transition: transform 0.25s var(--ic-ease);
+}
+.ic-shell--publik .ic-tombol:hover {
+    transform: translateY(-2px);
+}
+.ic-shell--publik .ic-tombol:active {
+    transform: translateY(0) scale(0.97);
+}
+.ic-shell--publik .ic-tombol .bi-arrow-right {
+    transition: transform 0.25s var(--ic-ease);
+}
+.ic-shell--publik .ic-tombol:hover .bi-arrow-right {
+    transform: translateX(4px);
+}
+.ic-shell--publik .ic-ubin__ikon,
+.ic-shell--publik .ic-ubin__panah {
+    transition: transform 0.35s var(--ic-ease);
+}
+.ic-shell--publik .ic-ubin:hover .ic-ubin__ikon {
+    transform: translateY(-5px) rotate(-5deg);
+}
+.ic-shell--publik .ic-ubin:hover .ic-ubin__panah {
+    transform: translateX(3px);
+}
+
+@keyframes ic-faq-isi {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0);
+    }
+}
+.ic-faq {
+    interpolate-size: allow-keywords;
+}
+.ic-faq details {
+    transition:
+        border-radius 0.35s var(--ic-ease),
+        box-shadow 0.3s ease;
+}
+.ic-faq details:hover {
+    box-shadow: 0 12px 26px -20px rgba(5, 70, 124, 0.6);
+}
+.ic-faq summary::after {
+    transition: transform 0.35s var(--ic-ease);
+}
+.ic-faq details[open] summary::after {
+    transform: rotate(180deg);
+}
+.ic-faq details[open] p {
+    animation: ic-faq-isi 0.45s var(--ic-ease) backwards;
+}
+@supports selector(details::details-content) {
+    .ic-faq details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+            block-size 0.4s var(--ic-ease),
+            content-visibility 0.4s allow-discrete;
+    }
+    .ic-faq details[open]::details-content {
+        block-size: auto;
+    }
+}
+
+/* ---- CTA akhir: kilau menyapu + lingkaran dekoratif (gradasi aslinya tidak berubah) ---- */
+@keyframes ic-kilau {
+    0% {
+        transform: translate3d(-120%, 0, 0);
+    }
+    55%,
+    100% {
+        transform: translate3d(120%, 0, 0);
+    }
+}
+@keyframes ic-lingkar {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-10px, 12px, 0) scale(1.06);
+    }
+}
+.ic-cta-akhir {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+.ic-cta-akhir::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.18) 50%,
+        transparent 70%
+    );
+    pointer-events: none;
+    animation: ic-kilau 6s ease-in-out 1.5s infinite;
+}
+.ic-cta-akhir::after {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    z-index: -1;
+    width: 170px;
+    height: 170px;
+    border: 16px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: ic-lingkar 9s ease-in-out infinite;
+}
+
+/* ---- Muncul saat di-scroll (kelas dipasang script; tanpa script semuanya tampil biasa) ----
+   Selektor diawali .ic-konten--publik supaya lebih kuat dari transisi bawaan elemen (mis. `.ic-langkah li`, `.ic-faq details`). */
+.ic-konten--publik .ic-tunggu {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+        opacity 0.7s ease,
+        transform 0.9s var(--ic-ease);
+    transition-delay: calc(var(--ic-urut, 0) * 90ms);
+}
+.ic-konten--publik .ic-tunggu--zoom {
+    transform: translate3d(0, 20px, 0) scale(0.96);
+}
+.ic-konten--publik .ic-tunggu.ic-muncul {
+    opacity: 1;
+    transform: none;
+}
+/* Garis di samping judul bagian "digambar" saat judulnya muncul. */
+.ic-konten--publik .ic-tunggu .ic-seksi__garis {
+    transform: scaleX(0);
+}
+.ic-konten--publik .ic-tunggu.ic-muncul .ic-seksi__garis {
+    transform: none;
+    transition: transform 1s var(--ic-ease) 0.25s;
+}
+@keyframes ic-bulat {
+    from {
+        transform: scale(0.4);
+    }
+}
+.ic-langkah li.ic-tunggu.ic-muncul::before {
+    animation: ic-bulat 0.6s var(--ic-ease) 0.2s backwards;
+}
+
+@media (max-width: 520px) {
+    .ic-seksi {
+        margin-top: 40px;
+    }
+    .ic-seksi__kepala {
+        gap: 10px;
+    }
+}

@@ -317,20 +317,20 @@
 @container ic-panel (max-width: 780px) {
     .ic-replika--halaman .ic-hero {
         background:
-                radial-gradient(
-                    120% 70% at 0% 100%,
-                    rgba(255, 255, 255, 0.9) 0%,
-                    rgba(255, 255, 255, 0) 55%
-                ),
-                linear-gradient(150deg, #def6ff 0%, #c9eefc 62%, #7fb4d8 100%);
+            radial-gradient(
+                120% 70% at 0% 100%,
+                rgba(255, 255, 255, 0.9) 0%,
+                rgba(255, 255, 255, 0) 55%
+            ),
+            linear-gradient(150deg, #def6ff 0%, #c9eefc 62%, #7fb4d8 100%);
     }
     .ic-replika--halaman .ic-event {
         background: linear-gradient(
-                90deg,
-                #f1fbff 0%,
-                #d6f4ff calc(100% - 84px),
-                #17629a 100%
-            );
+            90deg,
+            #f1fbff 0%,
+            #d6f4ff calc(100% - 84px),
+            #17629a 100%
+        );
     }
     .ic-replika--halaman .ic-event__isi {
         padding-right: 10px;
@@ -445,5 +445,44 @@
     }
     .ic-replika--halaman .ic-dock__item {
         font-size: 9px;
+    }
+}
+@container ic-panel (max-width: 1024px) {
+    .ic-replika--halaman .ic-langkah li:nth-child(even)::after {
+        display: none;
+    }
+}
+@container ic-panel (max-width: 520px) {
+    .ic-replika--halaman .ic-langkah li {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        column-gap: 14px;
+        align-items: start;
+    }
+    .ic-replika--halaman .ic-langkah li::before {
+        grid-row: 1 / span 2;
+        margin-bottom: 0;
+    }
+    .ic-replika--halaman .ic-langkah li:nth-child(even)::after {
+        display: block;
+    }
+    .ic-replika--halaman .ic-langkah li:last-child::after {
+        display: none;
+    }
+    .ic-replika--halaman .ic-langkah li::after {
+        top: 52px;
+        left: 34px;
+        width: 0;
+        height: calc(100% - 37px);
+        border-top: 0;
+        border-left: 2px dashed var(--ic-garis-kartu);
+    }
+}
+@container ic-panel (max-width: 520px) {
+    .ic-replika--halaman .ic-seksi {
+        margin-top: 40px;
+    }
+    .ic-replika--halaman .ic-seksi__kepala {
+        gap: 10px;
     }
 }
