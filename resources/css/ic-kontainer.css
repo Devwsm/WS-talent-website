@@ -18,6 +18,7 @@
     .ic-replika--halaman .ic-modal--lembar {
         place-items: end center;
         padding: 0;
+        backdrop-filter: none;
     }
     .ic-replika--halaman .ic-modal--lembar .ic-modal__dialog {
         width: 100%;

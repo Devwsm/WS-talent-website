@@ -1084,7 +1084,10 @@ a.ic-komentar-pintas {
     overflow: auto;
     overscroll-behavior: contain;
     padding: 28px;
-    background: var(--ic-krem);
+    /* Sengaja 99,5% (bukan 100%): latar yang benar-benar tak tembus membuat Chrome menganggap seluruh kotak popup
+       menutupi lapisan di bawahnya, lalu melewatkan gambar overlay gelap di balik sudut bulat. Akibatnya sudut
+       tampak kotak putih sampai layar diketuk. Selisih 0,5% tidak terlihat. */
+    background: color-mix(in srgb, var(--ic-krem) 99.5%, transparent);
     border-radius: 29px;
     box-shadow: 0 20px 80px rgba(0, 0, 0, 0.35);
 }
@@ -1137,6 +1140,9 @@ a.ic-komentar-pintas {
     .ic-modal--lembar {
         place-items: end center;
         padding: 0;
+        /* Lembar menutupi hampir seluruh layar, jadi blur tidak terlihat; tanpa blur overlay tidak perlu lapisan
+           khusus yang ikut memicu sudut kotak itu. */
+        backdrop-filter: none;
     }
     .ic-modal--lembar .ic-modal__dialog {
         width: 100%;
