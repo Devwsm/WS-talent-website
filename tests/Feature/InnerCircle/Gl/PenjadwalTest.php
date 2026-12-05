@@ -50,7 +50,8 @@ class PenjadwalTest extends TestCase
         $this->assertCount(1, PenjadwalService::ringkasan(false));
 
         $b = $this->baris(true);
-        $this->assertCount(3, $b);
+        $this->assertCount(4, $b);
+        $this->assertSame('terjadwal', $b['Hapus acara lama']['tingkat']);
         $this->assertSame('terjadwal', $b['Sinkron Bandsintown']['tingkat']);
         $this->assertSame('terjadwal', $b['Undian GL otomatis']['tingkat']);
         $this->assertStringContainsString('18.00', $b['Undian GL otomatis']['teks']);
@@ -105,6 +106,10 @@ class PenjadwalTest extends TestCase
         $this->assertSame('* * * * *', $jadwal['cron:detak']->expression);
         $this->assertSame('0 4 * * *', $jadwal['ic:sinkron-bandsintown']->expression);
         $this->assertSame('* * * * *', $jadwal['ic:undi-gl']->expression);
+
+        // Hapus acara lama: sekali sehari dini hari, kunci tumpang-tindih singkat.
+        $this->assertSame('30 3 * * *', $jadwal['ic:bersih-acara']->expression);
+        $this->assertLessThanOrEqual(30, $jadwal['ic:bersih-acara']->expiresAt);
 
         // Kunci anti-tumpang-tindih bawaan 24 jam: proses yang mati saat 18.00 akan menahan undian seharian.
         $this->assertLessThanOrEqual(30, $jadwal['ic:sinkron-bandsintown']->expiresAt);

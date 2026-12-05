@@ -89,7 +89,28 @@ class acaraController extends Controller
             'bitTersedia' => BandsintownService::tersedia(),
             'bitTerakhir' => ($terakhir = ic_event::query()->max('disinkron_pada')) ? \Carbon\Carbon::parse($terakhir) : null,
             'ikonPeta' => $this->ikonPeta(),
+            'hapusMassal' => $this->ringkasHapusMassal(),
         ]);
+    }
+
+    /**
+     * Isi dua tombol hapus massal: jumlah acara yang akan terhapus (belum punya check-in) dan yang dilewati
+     * (sudah punya check-in anggota).
+     *
+     * @return array{tersembunyi: array{bisa: int, terkunci: int}, bulan_lalu: array{bisa: int, terkunci: int, nama: string}}
+     */
+    private function ringkasHapusMassal(): array
+    {
+        $hitung = fn($query) => [
+            'bisa' => (clone $query)->whereDoesntHave('poin')->count(),
+            'terkunci' => (clone $query)->whereHas('poin')->count(),
+        ];
+
+        return [
+            'tersembunyi' => $hitung(ic_event::query()->tersembunyi()),
+            'bulan_lalu' => $hitung(ic_event::query()->bulanLalu())
+                + ['nama' => now()->subMonthNoOverflow()->locale('id')->translatedFormat('F Y')],
+        ];
     }
 
     public function simpanAcara(simpanEventRequest $request, AcaraService $acara): RedirectResponse
@@ -283,6 +304,35 @@ class acaraController extends Controller
         $event->delete();
 
         return back()->with('success', 'Acara dihapus.');
+    }
+
+    /**
+     * Hapus sekaligus acara yang disembunyikan dari anggota (`tersembunyi`) atau semua acara bulan lalu (`bulan-lalu`).
+     * Acara yang sudah punya check-in anggota dilewati supaya riwayat poin tetap ada.
+     */
+    public function hapusMassal(string $jenis, Request $request, AcaraService $acara): RedirectResponse
+    {
+        [$query, $sebutan] = match ($jenis) {
+            'tersembunyi' => [ic_event::query()->tersembunyi(), 'yang disembunyikan'],
+            'bulan-lalu' => [ic_event::query()->bulanLalu(), 'bulan ' . now()->subMonthNoOverflow()->locale('id')->translatedFormat('F Y')],
+            default => abort(404),
+        };
+
+        $hasil = $acara->hapusMassal($query);
+        $dilewati = $hasil['dilewati'] > 0
+            ? " {$hasil['dilewati']} acara dipertahankan karena sudah punya check-in anggota."
+            : '';
+
+        if ($hasil['dihapus'] === 0) {
+            return back()->with('error', $hasil['dilewati'] > 0
+                ? "Tidak ada acara {$sebutan} yang dihapus.{$dilewati}"
+                : "Tidak ada acara {$sebutan} untuk dihapus.");
+        }
+
+        $pesan = "{$hasil['dihapus']} acara {$sebutan} dihapus.{$dilewati}";
+        $request->attributes->set('log_ket', $pesan);
+
+        return back()->with('success', $pesan);
     }
 
     /** Sembunyikan atau tampilkan acara di daftar anggota (bukan menghapus; QR dan check-in tidak berubah). */

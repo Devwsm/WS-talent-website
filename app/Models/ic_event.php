@@ -130,6 +130,28 @@ class ic_event extends Model
         });
     }
 
+    /** Kebalikan scopeTampilDiAnggota: acara yang disembunyikan admin, atau tersembunyi sendiri karena bulannya sudah lewat. */
+    public function scopeTersembunyi($query)
+    {
+        return $query->where(function ($w) {
+            $w->where('tampil_anggota', false)
+                ->orWhere(fn($x) => $x->whereNull('tampil_anggota')
+                    ->whereDate('tanggal', '<', now()->startOfMonth()->toDateString()));
+        });
+    }
+
+    /** Acara yang tanggalnya jatuh di bulan kalender sebelum bulan ini (apa pun status tampilnya). */
+    public function scopeBulanLalu($query)
+    {
+        return $query->diBulan(now()->subMonthNoOverflow()->format('Y-m'));
+    }
+
+    /** Acara yang lebih lama dari bulan lalu (dua bulan lalu dan sebelumnya): sasaran hapus otomatis. */
+    public function scopeLewatDuaBulan($query)
+    {
+        return $query->whereDate('tanggal', '<', now()->subMonthNoOverflow()->startOfMonth()->toDateString());
+    }
+
     protected function tampilDiAnggota(): Attribute
     {
         return Attribute::get(fn() => $this->tampil_anggota ?? ! $this->tanggal->lt(now()->startOfMonth()));

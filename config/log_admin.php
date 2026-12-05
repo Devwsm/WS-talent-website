@@ -238,6 +238,11 @@ return [
             'nama' => ['{venue}, {kota}', '{venue}', '{kota}', '{kode}'],
             'sumber' => ['model' => \App\Models\ic_event::class, 'param' => 'kode', 'kolom' => 'kode'],
         ],
+        'ic.admin.acara.hapus-massal' => [
+            'judul' => 'Acara dihapus sekaligus',
+            'ket' => 'Beberapa acara dihapus sekaligus dari jadwal.',
+            'gagal' => 'Acara gagal dihapus sekaligus',
+        ],
         'ic.admin.acara.hapus' => [
             'judul' => 'Acara dihapus',
             'ket' => 'Acara {nama} dihapus.',

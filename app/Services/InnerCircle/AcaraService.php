@@ -3,9 +3,14 @@
 namespace App\Services\InnerCircle;
 
 use App\Models\ic_event;
+use App\Services\AktivitasService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use Throwable;
 
 /**
  * Pembuatan acara dan impor jadwal dari CSV (dipakai dashboard CMS dan seeder contoh).
@@ -29,6 +34,76 @@ class AcaraService
         }
 
         return $kode;
+    }
+
+    /**
+     * Hapus banyak acara sekaligus (tombol hapus massal di CMS dan hapus otomatis harian). Acara yang sudah punya
+     * check-in anggota dilewati: riwayat poin anggota harus tetap ada (relasi ic_poin ke acara bersifat restrict,
+     * sama seperti aturan hapus satu acara). Antrean GL, pemeriksaan, dan penanda acara ikut terhapus bersama
+     * acaranya. Berkas poster ikut dibersihkan dari disk.
+     *
+     * @param  Builder<ic_event>  $acara
+     * @return array{dihapus: int, dilewati: int}
+     */
+    public function hapusMassal(Builder $acara): array
+    {
+        $dihapus = 0;
+        $dilewati = 0;
+
+        foreach ($acara->orderBy('id_event')->get() as $event) {
+            if ($event->poin()->exists()) {
+                $dilewati++;
+
+                continue;
+            }
+
+            $poster = $event->poster;
+
+            try {
+                $event->delete();
+            } catch (QueryException) {
+                // Check-in masuk tepat saat dihapus dan ditolak relasi poin: perlakukan sama dengan yang dilewati.
+                $dilewati++;
+
+                continue;
+            }
+
+            $dihapus++;
+
+            if (filled($poster)) {
+                try {
+                    Storage::disk('public')->delete($poster);
+                } catch (Throwable) {
+                    // Berkas yatim tidak boleh menggagalkan penghapusan acara.
+                }
+            }
+        }
+
+        return ['dihapus' => $dihapus, 'dilewati' => $dilewati];
+    }
+
+    /**
+     * Hapus otomatis (jadwal harian): acara yang lebih lama dari bulan lalu. Yang sudah punya check-in dipertahankan.
+     * Bila ada yang terhapus, satu baris tercatat di Log aktivitas CMS Inner Circle (pelaku `sistem`).
+     *
+     * @return array{dihapus: int, dilewati: int}
+     */
+    public function hapusOtomatis(): array
+    {
+        $hasil = $this->hapusMassal(ic_event::query()->lewatDuaBulan());
+
+        if ($hasil['dihapus'] > 0) {
+            app(AktivitasService::class)->catat(
+                'Acara lama dihapus otomatis',
+                $hasil['dihapus'] . ' acara yang lebih lama dari bulan lalu dihapus otomatis'
+                    . ($hasil['dilewati'] > 0 ? " ({$hasil['dilewati']} dipertahankan karena sudah punya check-in anggota)." : '.'),
+                'berhasil',
+                'inner-circle',
+                'sistem',
+            );
+        }
+
+        return $hasil;
     }
 
     /** @param  array{tanggal: string, tipe: string, kota?: ?string, venue?: ?string, jendela_mulai?: ?string, jendela_selesai?: ?string}  $data */

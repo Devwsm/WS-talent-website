@@ -204,6 +204,8 @@ Route::prefix('/dashboard')->middleware(['cekLogin', 'catatAktivitas'])->group(f
         Route::post('/acara/{kode}/gl/diterima', [acaraGlController::class, 'diterima'])->name('acara.gl.diterima')->middleware('throttle:admin-tulis');
         Route::post('/acara', [acaraController::class, 'simpanAcara'])->name('acara.simpan')->middleware('throttle:admin-tulis');
         Route::post('/acara/impor', [acaraController::class, 'imporAcara'])->name('acara.impor')->middleware('throttle:admin-tulis');
+        // Hapus sekaligus: acara yang disembunyikan, atau semua acara bulan lalu (yang sudah punya check-in dilewati).
+        Route::post('/acara/hapus-massal/{jenis}', [acaraController::class, 'hapusMassal'])->where('jenis', 'tersembunyi|bulan-lalu')->name('acara.hapus-massal')->middleware('throttle:admin-tulis');
         // Fase 9: jadwal dari Bandsintown, dan perbaikan token QR yang tidak terbaca (APP_KEY berbeda).
         Route::post('/acara/sinkron-bandsintown', [acaraController::class, 'sinkronBandsintown'])->name('acara.bandsintown')->middleware('throttle:admin-bandsintown');
         Route::post('/acara/perbaiki-token', [acaraHariHController::class, 'perbaikiToken'])->name('acara.perbaiki')->middleware('throttle:admin-perbaiki-token');

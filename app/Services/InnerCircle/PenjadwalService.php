@@ -50,6 +50,16 @@ class PenjadwalService
         app(UndianService::class)->jalankanJatuhTempo();
     }
 
+    /** Hapus acara yang lebih lama dari bulan lalu (yang sudah punya check-in dipertahankan). Kegagalan dilaporkan. */
+    public function bersihkanAcaraLama(): void
+    {
+        try {
+            app(AcaraService::class)->hapusOtomatis();
+        } catch (Throwable $e) {
+            report(new JadwalGagal('Hapus otomatis acara lama gagal. ' . $e->getMessage(), 0, $e));
+        }
+    }
+
     /** Kirim sisa Kartu GL (pemenang di luar batch pertama, yang ditahan anggaran, atau yang gagal) secara bertahap. */
     public function kirimSisaKartuGl(): void
     {
@@ -89,6 +99,8 @@ class PenjadwalService
             $baris[] = BandsintownService::tersedia()
                 ? ['label' => 'Sinkron Bandsintown', 'tingkat' => 'terjadwal', 'teks' => 'Sudah diatur: ditarik otomatis tiap hari pukul 04.00 WIB.']
                 : ['label' => 'Sinkron Bandsintown', 'tingkat' => 'peringatan', 'teks' => 'Belum diatur: isi BANDSINTOWN_APP_ID di .env server agar jadwal ditarik otomatis tiap hari pukul 04.00 WIB.'];
+
+            $baris[] = ['label' => 'Hapus acara lama', 'tingkat' => 'terjadwal', 'teks' => 'Sudah diatur: acara yang lebih lama dari bulan lalu dihapus otomatis tiap hari pukul 03.30 WIB (yang sudah punya check-in anggota dipertahankan).'];
 
             $baris[] = ['label' => 'Undian GL otomatis', 'tingkat' => 'terjadwal', 'teks' => 'Sudah diatur: diundi otomatis di hari H pukul ' . str_replace(':', '.', (string) config('inner_circle.gl.undian_jam')) . ' WIB (kuota, username, dan sandi acara harus sudah terisi).'];
         }

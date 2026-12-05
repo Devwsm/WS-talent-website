@@ -94,6 +94,53 @@
                     ({{ $jadwal->total() }} dari {{ $totalAcara }})
                 </h2>
 
+                {{-- Hapus sekaligus. Acara yang sudah punya check-in anggota dilewati (riwayat poin harus tetap ada).
+                     Acara yang lebih lama dari bulan lalu juga dihapus otomatis tiap hari (jadwal ic:bersih-acara). --}}
+                @php
+                    $tombolMassal = [
+                        [
+                            'jenis' => 'tersembunyi',
+                            'label' => 'Hapus yang disembunyikan',
+                            'judul' => 'Hapus semua acara yang disembunyikan?',
+                            'sebutan' =>
+                                'yang disembunyikan dari anggota (manual atau otomatis karena bulannya sudah lewat)',
+                            'data' => $hapusMassal['tersembunyi'],
+                        ],
+                        [
+                            'jenis' => 'bulan-lalu',
+                            'label' => 'Hapus acara bulan lalu',
+                            'judul' => 'Hapus semua acara ' . $hapusMassal['bulan_lalu']['nama'] . '?',
+                            'sebutan' => 'bulan ' . $hapusMassal['bulan_lalu']['nama'],
+                            'data' => $hapusMassal['bulan_lalu'],
+                        ],
+                    ];
+                @endphp
+                <div class="flex flex-col gap-2 rounded-3xl border border-white/10 bg-white/3 p-4 md:p-5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        @foreach ($tombolMassal as $t)
+                            <form method="POST" action="{{ route('ic.admin.acara.hapus-massal', $t['jenis']) }}"
+                                class="inline-flex" data-swal-confirm data-confirm-title="{{ $t['judul'] }}"
+                                data-confirm-message="{{ $t['data']['bisa'] }} acara {{ $t['sebutan'] }} akan dihapus dari jadwal, beserta antrean GL-nya.{{ $t['data']['terkunci'] > 0 ? ' ' . $t['data']['terkunci'] . ' acara yang sudah punya check-in anggota tidak ikut dihapus.' : '' }}"
+                                data-confirm-button="Ya, hapus semua" data-confirm-loading="Menghapus...">
+                                @csrf
+                                <button type="submit" @disabled($t['data']['bisa'] === 0)
+                                    class="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-red-400/40 text-red-300 text-xs font-semibold hover:bg-red-500/10 transition-colors disabled:opacity-40 disabled:pointer-events-none">
+                                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                                    {{ $t['label'] }}
+                                    @if ($t['jenis'] === 'bulan-lalu')
+                                        ({{ $t['data']['nama'] }})
+                                    @endif
+                                    · {{ $t['data']['bisa'] }}
+                                </button>
+                            </form>
+                        @endforeach
+                    </div>
+                    <p class="text-xs text-white/50">
+                        Acara yang sudah punya check-in anggota tidak ikut terhapus. Acara yang lebih lama dari bulan
+                        lalu dihapus otomatis tiap hari pukul 03.30 WIB.
+                    </p>
+                </div>
+
                 <form method="GET" action="{{ route('ic.admin.acara') }}#jadwal" role="search"
                     class="grid grid-cols-2 lg:grid-cols-[1fr_1fr_1.6fr_auto] gap-3 rounded-3xl border border-white/10 bg-white/3 p-4 md:p-5 items-end">
                     <div class="flex flex-col gap-1.5 min-w-0">

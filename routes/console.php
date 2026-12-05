@@ -48,3 +48,12 @@ Schedule::call(fn() => app(PenjadwalService::class)->kirimSisaKartuGl())
     ->everyMinute()
     ->withoutOverlapping(10)
     ->when(fn() => config('inner_circle.aktif'));
+
+// Acara yang lebih lama dari bulan lalu (dua bulan lalu dan sebelumnya) dihapus otomatis tiap dini hari; acara yang
+// sudah punya check-in anggota dipertahankan. Tombol hapus massal di CMS Acara menjalankan aturan yang sama untuk
+// acara yang disembunyikan dan acara bulan lalu.
+Schedule::call(fn() => app(PenjadwalService::class)->bersihkanAcaraLama())
+    ->name('ic:bersih-acara')
+    ->dailyAt('03:30')
+    ->withoutOverlapping(30)
+    ->when(fn() => config('inner_circle.aktif'));
