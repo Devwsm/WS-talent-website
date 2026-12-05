@@ -82,11 +82,43 @@ class acaraAnggotaController extends Controller
         return $this->kembali($event)->with('ic_toast', 'Kamu keluar dari antrean GL.');
     }
 
-    /** Acara privat dan acara tanpa venue tidak punya halaman detail (sama seperti check-in). */
+    /**
+     * Kartu GL pemenang sebagai halaman sendiri: tujuan tautan di Riwayat aktivitas dan Beranda, jadi pemenang
+     * langsung melihat tiketnya tanpa lewat halaman acara. Sengaja tidak memeriksa apakah acaranya disembunyikan dari
+     * daftar anggota: pemenang tetap harus bisa menunjukkan kartu di pintu. Selain pemenang = 404.
+     */
+    public function kartu(string $kode, GlService $gl, CheckinService $checkin)
+    {
+        $anggota = $this->anggota();
+        $event = ic_event::query()->where('kode', $kode)->firstOrFail();
+
+        // Sama seperti halaman acara: anggota yang membuka sesudah jam undian tetap melihat hasilnya.
+        app(UndianService::class)->pengamanKunjungan();
+        $event->refresh();
+
+        abort_unless($gl->statusAnggota($anggota, $event) === 'menang', 404);
+
+        return view('pages.inner-circle.kartu-gl', [
+            'member' => $anggota,
+            'event' => $event,
+            'kartu' => $gl->kartu($anggota, $event),
+            // Tombol check-in di halaman ini hanya menuju halaman acara, jadi hanya ditawarkan bila acaranya terbuka untuk anggota.
+            'acaraTerbuka' => $event->bisa_checkin && $event->tampil_di_anggota,
+            'terverifikasi' => $anggota->email_verified_at !== null,
+            'statusCheckin' => $event->statusCheckin(),
+            'poinGl' => $checkin->poinUntuk($event, true),
+        ]);
+    }
+
+    /**
+     * Acara privat, acara tanpa venue, dan acara yang disembunyikan dari anggota (manual, atau otomatis karena
+     * bulannya sudah lewat) tidak punya halaman detail: sama seperti daftar acara. Kartu GL pemenang tetap bisa
+     * dibuka lewat kartu().
+     */
     private function acara(string $kode): ic_event
     {
         $event = ic_event::query()->where('kode', $kode)->firstOrFail();
-        abort_unless($event->bisa_checkin, 404);
+        abort_unless($event->bisa_checkin && $event->tampil_di_anggota, 404);
 
         return $event;
     }

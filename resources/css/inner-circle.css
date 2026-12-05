@@ -3270,6 +3270,19 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     filter: brightness(1.06);
 }
 
+/* Halaman Kartu GL (ic.kartu-gl): tiket yang sama dengan popup, tampil langsung di halaman. Lekukan tiket memakai warna
+   latar tempatnya berada, jadi di halaman ini warnanya mengikuti kartu putih halaman, bukan krem popup. */
+.ic-kartu-halaman {
+    --ic-krem: var(--ic-shell, #fff);
+    display: grid;
+    gap: 16px;
+    width: min(780px, 100%);
+    margin-inline: auto;
+}
+.ic-kartu-halaman .ic-kartu-gl {
+    margin-bottom: 0;
+}
+
 /* Modal tiket GL: lebih lebar supaya tiket bisa landscape. */
 .ic-modal--tiket .ic-modal__dialog {
     width: min(780px, 100%);

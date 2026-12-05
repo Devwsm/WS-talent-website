@@ -432,19 +432,23 @@ class memberController extends Controller
                     ic_gl_antrean::TIDAK_TERPILIH => 'Tidak terpilih',
                     default => 'Dalam antrean',
                 };
+                $menang = $b->status === ic_gl_antrean::MENANG;
+
+                // Pemenang langsung dibawa ke halaman Kartu GL, bukan ke halaman acara. Yang lain ke halaman acara,
+                // tetapi acara yang disembunyikan dari anggota tidak punya halaman, jadi barisnya tanpa tautan.
+                $tautan = $menang
+                    ? route('ic.kartu-gl', $b->event->kode)
+                    : ($b->event->bisa_checkin && $b->event->tampil_di_anggota ? route('ic.acara.detail', $b->event->kode) : null);
 
                 return (object) [
                     'jenis' => 'gl',
                     'ikon' => 'ticket',
                     'judul' => 'GL gratis · ' . ($b->event->venue ?? $b->event->kode),
                     'tanggal' => $b->updated_at ?? $b->created_at,
-                    'keterangan' => $b->event->tanggal->locale('id')->translatedFormat('D, j M Y') . ' · ' . ($b->status === ic_gl_antrean::MENANG ? 'lihat kartu GL' : 'lihat acara'),
+                    'keterangan' => $b->event->tanggal->locale('id')->translatedFormat('D, j M Y') . ($menang ? ' · lihat kartu GL' : ($tautan ? ' · lihat acara' : '')),
                     'status' => $status,
-                    'menang' => $b->status === ic_gl_antrean::MENANG,
-                    // Pemenang langsung dibawa ke Kartu GL (popup terbuka otomatis di halaman acara).
-                    'tautan' => $b->status === ic_gl_antrean::MENANG
-                        ? route('ic.acara.detail', ['kode' => $b->event->kode, 'kartu' => 1])
-                        : route('ic.acara.detail', $b->event->kode),
+                    'menang' => $menang,
+                    'tautan' => $tautan,
                 ];
             });
 

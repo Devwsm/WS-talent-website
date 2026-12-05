@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 /**
- * Sembunyikan acara dari daftar anggota (otomatis menurut bulan, atau manual dari CMS), tanda info
- * "Check-in dibuka" dan "Undian GL gratis", serta pintasan Kartu GL dari Riwayat aktivitas.
+ * Sembunyikan acara dari anggota (otomatis menurut bulan, atau manual dari CMS; halaman acaranya ikut 404), tanda info
+ * "Check-in dibuka" dan "Undian GL gratis", serta pintasan Kartu GL dari Riwayat aktivitas (halaman Kartu GL sendiri).
  */
 class TampilAnggotaTest extends TestCase
 {
@@ -123,11 +123,25 @@ class TampilAnggotaTest extends TestCase
         $this->admin()->patch(route('ic.admin.acara.tampil', 'TIDAK-ADA'))->assertNotFound();
     }
 
-    public function test_acara_tersembunyi_tetap_bisa_dibuka_lewat_tautan_langsung(): void
+    public function test_acara_tersembunyi_tidak_bisa_dibuka_dan_tidak_bisa_diantri_lewat_tautan_langsung(): void
     {
-        $e = $this->acara('2026-10-31', 'Klub Oktober');
+        // Tersembunyi otomatis (bulan sudah lewat).
+        $lama = $this->acara('2026-10-31', 'Klub Oktober', ['kuota_gl' => 5]);
+        $a = $this->anggota();
 
-        $this->actingAs($this->anggota(), 'member')->get(route('ic.acara.detail', $e->kode))->assertOk();
+        $this->actingAs($a, 'member')->get(route('ic.acara.detail', $lama->kode))->assertNotFound();
+        $this->actingAs($a, 'member')->post(route('ic.acara.gl.antri', $lama->kode))->assertNotFound();
+        $this->actingAs($a, 'member')->delete(route('ic.acara.gl.keluar', $lama->kode))->assertNotFound();
+
+        // Tersembunyi manual oleh admin: sama, dan terbuka lagi begitu ditampilkan.
+        $depan = $this->acara('2026-12-20', 'Klub Desember', ['kuota_gl' => 5]);
+        $this->actingAs($a, 'member')->get(route('ic.acara.detail', $depan->kode))->assertOk();
+
+        $this->admin()->patch(route('ic.admin.acara.tampil', $depan->kode))->assertSessionHas('success');
+        $this->actingAs($a, 'member')->get(route('ic.acara.detail', $depan->kode))->assertNotFound();
+
+        $this->admin()->patch(route('ic.admin.acara.tampil', $depan->kode))->assertSessionHas('success');
+        $this->actingAs($a, 'member')->get(route('ic.acara.detail', $depan->kode))->assertOk();
     }
 
     public function test_tanda_check_in_dibuka_dan_undian_gl_tampil_di_daftar_anggota(): void
@@ -188,13 +202,62 @@ class TampilAnggotaTest extends TestCase
         app(UndianService::class)->jalankanJatuhTempo();
         $this->assertSame(ic_gl_antrean::MENANG, ic_gl_antrean::query()->first()->status);
 
+        // Riwayat membawa pemenang langsung ke halaman Kartu GL, bukan ke halaman acara.
         $this->actingAs($a, 'member')->get(route('ic.profil'))->assertOk()
-            ->assertSee(route('ic.acara.detail', ['kode' => $e->kode, 'kartu' => 1]), false);
+            ->assertSee(route('ic.kartu-gl', $e->kode), false)
+            ->assertDontSee(route('ic.acara.detail', $e->kode), false);
 
-        // Dengan ?kartu=1 popup Kartu GL terbuka otomatis; tanpa itu tertutup seperti biasa.
+        $this->actingAs($a, 'member')->get(route('ic.kartu-gl', $e->kode))->assertOk()
+            ->assertSee('wsgl-rahasia')->assertSee('sandi-rahasia-9');
+
+        // Popup di halaman acara tetap ada: dengan ?kartu=1 terbuka otomatis, tanpa itu tertutup seperti biasa.
         $this->actingAs($a, 'member')->get(route('ic.acara.detail', ['kode' => $e->kode, 'kartu' => 1]))->assertOk()
             ->assertSee('data-ic-buka-awal', false)->assertSee('sandi-rahasia-9');
         $this->actingAs($a, 'member')->get(route('ic.acara.detail', $e->kode))->assertOk()
             ->assertDontSee('data-ic-buka-awal', false);
+    }
+
+    public function test_kartu_gl_pemenang_tetap_terbuka_walau_acara_disembunyikan_dan_selain_pemenang_404(): void
+    {
+        $e = $this->acara('2026-11-24', 'Klub Malam Ini', [
+            'kuota_gl' => 1,
+            'username_acara' => 'wsgl-rahasia',
+            'sandi_acara' => 'sandi-rahasia-9',
+            'lokasi_lat' => -6.2088,
+            'lokasi_lng' => 106.8456,
+            'lokasi_radius' => 150,
+        ]);
+        $a = $this->anggota();
+
+        Carbon::setTestNow('2026-11-24 12:00:00');
+        $this->actingAs($a, 'member')->post(route('ic.acara.gl.antri', $e->kode));
+        Carbon::setTestNow('2026-11-24 18:05:00');
+        app(UndianService::class)->jalankanJatuhTempo();
+        $this->assertSame(ic_gl_antrean::MENANG, ic_gl_antrean::query()->first()->status);
+
+        // Admin menyembunyikan acaranya: halaman acara tertutup, tetapi pemenang masih bisa menunjukkan kartunya di pintu.
+        $e->forceFill(['tampil_anggota' => false])->save();
+
+        $this->actingAs($a, 'member')->get(route('ic.acara.detail', $e->kode))->assertNotFound();
+        $this->actingAs($a, 'member')->get(route('ic.kartu-gl', $e->kode))->assertOk()
+            ->assertSee('wsgl-rahasia')->assertSee('sandi-rahasia-9');
+        $this->actingAs($a, 'member')->get(route('ic.profil'))->assertOk()
+            ->assertSee(route('ic.kartu-gl', $e->kode), false);
+
+        // Anggota yang tidak menang, dan kode acara asing, dianggap tidak ada.
+        $this->actingAs($this->anggota(), 'member')->get(route('ic.kartu-gl', $e->kode))->assertNotFound();
+        $this->actingAs($a, 'member')->get(route('ic.kartu-gl', 'TIDAK-ADA'))->assertNotFound();
+    }
+
+    public function test_riwayat_gl_acara_tersembunyi_yang_belum_menang_tampil_tanpa_tautan(): void
+    {
+        $e = $this->acara('2026-10-31', 'Klub Oktober', ['kuota_gl' => 5]);
+        $a = $this->anggota();
+        ic_gl_antrean::create(['event_id' => $e->id_event, 'member_id' => $a->id_member, 'status' => ic_gl_antrean::ANTRI]);
+
+        $this->actingAs($a, 'member')->get(route('ic.profil'))->assertOk()
+            ->assertSee('GL gratis · Klub Oktober')
+            ->assertSee('Dalam antrean')
+            ->assertDontSee(route('ic.acara.detail', $e->kode), false);
     }
 }

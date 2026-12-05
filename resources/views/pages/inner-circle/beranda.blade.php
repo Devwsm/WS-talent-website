@@ -56,17 +56,31 @@
         </div>
         <div class="ic-panel ic-daftar ic-daftar--rapat">
             @foreach ($glSaya as $gl)
-                <a class="ic-gl-saya" href="{{ route('ic.acara.detail', $gl->event->kode) }}">
-                    <span>
-                        <b>{{ $gl->event->venue }}</b>
-                        <span
-                            class="ic-bantuan">{{ $gl->event->tanggal->locale('id')->translatedFormat('D, j M Y') }}{{ $gl->event->kota ? ' · ' . $gl->event->kota : '' }}</span>
-                    </span>
+                {{-- Pemenang langsung ke Kartu GL; yang masih antre ke halaman acara (tanpa tautan bila acaranya disembunyikan). --}}
+                @php
+                    $tautanGl =
+                        $gl->status === 'menang'
+                            ? route('ic.kartu-gl', $gl->event->kode)
+                            : ($gl->event->bisa_checkin && $gl->event->tampil_di_anggota
+                                ? route('ic.acara.detail', $gl->event->kode)
+                                : null);
+                @endphp
+                @if ($tautanGl)
+                <a class="ic-gl-saya" href="{{ $tautanGl }}">@else<div class="ic-gl-saya">
+                @endif
+                <span>
+                    <b>{{ $gl->event->venue }}</b>
                     <span
-                        class="ic-gl-saya__status {{ $gl->status === 'menang' ? 'is-menang' : '' }}">{{ $gl->status === 'menang' ? 'Menang · lihat kartu' : 'Dalam antrean' }}</span>
-                </a>
-            @endforeach
+                        class="ic-bantuan">{{ $gl->event->tanggal->locale('id')->translatedFormat('D, j M Y') }}{{ $gl->event->kota ? ' · ' . $gl->event->kota : '' }}</span>
+                </span>
+                <span
+                    class="ic-gl-saya__status {{ $gl->status === 'menang' ? 'is-menang' : '' }}">{{ $gl->status === 'menang' ? 'Menang · lihat kartu' : 'Dalam antrean' }}</span>
+                @if ($tautanGl)
+                </a>@else
         </div>
+    @endif
+    @endforeach
+    </div>
     @endif
 
     <div class="ic-bagian-kepala">

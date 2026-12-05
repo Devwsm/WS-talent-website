@@ -1,15 +1,21 @@
 @props(['aktivitas'])
-{{-- Satu baris Riwayat aktivitas. Dua jenis: poin (model ic_poin) dan GL gratis (`jenis = gl`, tautan ke detail acara). --}}
+{{-- Satu baris Riwayat aktivitas. Dua jenis: poin (model ic_poin) dan GL gratis (`jenis = gl`, tautan ke Kartu GL atau detail acara; boleh kosong). --}}
 @if (data_get($aktivitas, 'jenis') === 'gl')
-    <a class="ic-aktivitas ic-aktivitas--gl" href="{{ $aktivitas->tautan }}">
-        <span class="ic-aktivitas__ikon"><x-inner-circle.ikon :nama="$aktivitas->ikon" kelas="ic-ikon--kecil" /></span>
-        <div>
-            <b>{{ $aktivitas->judul }}</b>
-            <small>{{ $aktivitas->keterangan }}</small>
-        </div>
-        <span
-            class="ic-gl-saya__status ic-aktivitas__pil {{ $aktivitas->menang ? 'is-menang' : '' }}">{{ $aktivitas->status }}</span>
-    </a>
+    {{-- Tanpa tautan (acara yang disembunyikan dari anggota tidak punya halaman) barisnya tampil sebagai kotak biasa. --}}
+    @if ($aktivitas->tautan)
+    <a class="ic-aktivitas ic-aktivitas--gl" href="{{ $aktivitas->tautan }}">@else<div
+                class="ic-aktivitas ic-aktivitas--gl">
+    @endif
+    <span class="ic-aktivitas__ikon"><x-inner-circle.ikon :nama="$aktivitas->ikon" kelas="ic-ikon--kecil" /></span>
+    <div>
+        <b>{{ $aktivitas->judul }}</b>
+        <small>{{ $aktivitas->keterangan }}</small>
+    </div>
+    <span
+        class="ic-gl-saya__status ic-aktivitas__pil {{ $aktivitas->menang ? 'is-menang' : '' }}">{{ $aktivitas->status }}</span>
+    @if ($aktivitas->tautan)
+    </a>@else</div>
+    @endif
 @else
     <div class="ic-aktivitas">
         <span class="ic-aktivitas__ikon"><x-inner-circle.ikon :nama="$aktivitas->ikon" kelas="ic-ikon--kecil" /></span>
