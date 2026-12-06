@@ -92,7 +92,7 @@ class dashboardController extends Controller
         ];
 
         return view(
-            'pages.dashboard',
+            'pages.cms.dashboard',
             compact(
                 'bannerTotal',
                 'bannerPertama',
@@ -118,7 +118,7 @@ class dashboardController extends Controller
     public function colorPages()
     {
         $color_pages = color_pages::first();
-        return view('pages.dashboard-pages.color_pages', compact('color_pages'));
+        return view('pages.cms.colors', compact('color_pages'));
     }
 
     public function updateColorPages(Request $request)
@@ -135,7 +135,7 @@ class dashboardController extends Controller
     public function banner()
     {
         $banner = banner::urut()->get();
-        return view('pages.dashboard-pages.banner', compact('banner'));
+        return view('pages.cms.banner', compact('banner'));
     }
 
     public function tambahBanner(Request $request)
@@ -233,7 +233,7 @@ class dashboardController extends Controller
     public function headers()
     {
         $header = header::urut()->get();
-        return view('pages.dashboard-pages.header', compact('header'));
+        return view('pages.cms.header', compact('header'));
     }
 
     public function tambahHeaders(Request $request)
@@ -485,7 +485,7 @@ class dashboardController extends Controller
             ->withQueryString();
         $urutanBisa = $q === '';
 
-        return view('pages.dashboard-pages.albums', compact('albums', 'q', 'urutanBisa'));
+        return view('pages.cms.albums', compact('albums', 'q', 'urutanBisa'));
     }
 
     public function tambahAlbums(Request $request)
@@ -598,7 +598,7 @@ class dashboardController extends Controller
             ->paginate(UrutanTampil::PER_HALAMAN)
             ->withQueryString();
 
-        return view('pages.dashboard-pages.news', compact('news', 'q'));
+        return view('pages.cms.news', compact('news', 'q'));
     }
 
     public function tambahnews(Request $request)
@@ -733,7 +733,7 @@ class dashboardController extends Controller
             ->withQueryString();
         $urutanBisa = $q === '';
 
-        return view('pages.dashboard-pages.merchandise', compact('merchandise', 'q', 'urutanBisa'));
+        return view('pages.cms.merchandise', compact('merchandise', 'q', 'urutanBisa'));
     }
 
     public function tambahMerchandise(Request $request)

@@ -39,7 +39,7 @@ class ic_stempel extends Model
         ];
     }
 
-    /** Nama yang dipakai komponen <x-inner-circle.baris-aktivitas> (sama dengan data contoh). */
+    /** Nama yang dipakai komponen <x-ic.activity-row> (sama dengan data contoh). */
     protected function tanggal(): Attribute
     {
         return Attribute::get(fn() => $this->created_at);

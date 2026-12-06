@@ -26,7 +26,7 @@ class homeController extends Controller
     {
         // Seluruh data Home disimpan sementara (CachePublik) dan dibuang otomatis saat CMS menyimpan sesuatu.
         // Teks berita dan bio disaring SEKALI di sini (saat cache dibuat), jadi view tidak perlu menyaring ulang
-        // di setiap kunjungan. View `components/news` hanya dipakai dari halaman ini.
+        // di setiap kunjungan. View `partials/site/home/news` hanya dipakai dari halaman ini.
         $polos = CachePublik::ingat('home', function () {
             // News ditampilin sebagai grid statis (bukan carousel) di homepage,
             // jadi dibatasi ke 8 terbaru aja biar nggak makin berat seiring
@@ -71,7 +71,7 @@ class homeController extends Controller
             ->take(8)
             ->values();
 
-        return view('pages/home', [
+        return view('pages/site/home', [
             'albums' => albums::hanyaTayang(CachePublik::daftar(albums::class, $polos['albums'])),
             'banner' => CachePublik::daftar(banner::class, $polos['banner']),
             'headers' => CachePublik::daftar(header::class, $polos['headers']),
@@ -107,7 +107,7 @@ class homeController extends Controller
             ];
         });
 
-        return view('components.profile.profile-full', [
+        return view('pages.site.profile', [
             'statistik' => CachePublik::daftar(statistik::class, $polos['statistik']),
             'highlight' => CachePublik::daftar(highlight::class, $polos['highlight']),
             'hero' => CachePublik::satu(profile_hero::class, $polos['hero']),

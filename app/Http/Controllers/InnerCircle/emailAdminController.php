@@ -25,7 +25,7 @@ class emailAdminController extends Controller
 
         $mailer = (string) config('mail.default');
 
-        return view('pages.dashboard-pages.inner-circle.email', [
+        return view('pages.ic-cms.email', [
             'daftar' => EmailService::JENIS,
             // Teks yang bisa diubah (subjek, pembuka) untuk jenis yang dipilih.
             'teksDef' => config("ic_konten.email.$jenis"),

@@ -30,7 +30,7 @@ class profileSeeder extends Seeder
         }
 
         // Catatan: field 'place' menyimpan nama event, 'description' menyimpan lokasi
-        // (mengikuti urutan tampil di profile-full.blade.php)
+        // (mengikuti urutan tampil di pages/site/profile.blade.php)
         $highlights = [
             ['place' => 'Tomorrowland 2026', 'description' => 'Boom, Belgium', 'year' => '2026'],
             ['place' => 'Djakarta Warehouse Project', 'description' => 'Bali, Indonesia', 'year' => '2025'],
@@ -42,7 +42,7 @@ class profileSeeder extends Seeder
         }
 
         // Catatan: seed di bawah ini diambil persis dari konten yang saat ini
-        // hardcode di resources/views/components/profile/profile-full.blade.php,
+        // hardcode di resources/views/pages/site/profile.blade.php,
         // supaya pas UI Fase 6 langkah 2 jadi, datanya nggak kosong / nggak beda.
 
         // hero (singleton)

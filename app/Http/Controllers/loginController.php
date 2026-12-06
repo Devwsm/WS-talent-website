@@ -17,7 +17,7 @@ class loginController extends Controller
         // Membuka halaman login membatalkan proses kode OTP yang belum selesai.
         $request->session()->forget('otp_akun');
 
-        return view('pages.login');
+        return view('pages.auth.login');
     }
 
     public function prosesLogin(Request $request, AdminOtpService $otp, AktivitasService $aktivitas, LoginPembatas $pembatas)
@@ -90,7 +90,7 @@ class loginController extends Controller
             return redirect()->route('login');
         }
 
-        return view('pages.login-otp', ['emailSamar' => $otp->samarkan((string) $akun->email)]);
+        return view('pages.auth.otp', ['emailSamar' => $otp->samarkan((string) $akun->email)]);
     }
 
     public function prosesOtp(Request $request, AdminOtpService $otp, AktivitasService $aktivitas): RedirectResponse

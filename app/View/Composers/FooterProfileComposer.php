@@ -11,7 +11,7 @@ use Illuminate\View\View;
 
 /**
  * Menyediakan data profil yang ditampilkan di footer (booking, genre, media coverage,
- * media sosial) ke view components.footer — jadi footer otomatis lengkap di halaman mana
+ * media sosial) ke view partials.site.footer — jadi footer otomatis lengkap di halaman mana
  * pun ia di-include tanpa perlu menambah variabel di tiap controller.
  *
  * Data diambil dari tabel yang sama dengan halaman /profile, jadi kalau staf mengubahnya

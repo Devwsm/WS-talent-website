@@ -16,7 +16,7 @@ trait PembantuHalamanAdminIc
     /** Render satu tab; angka lencana di bar tab selalu ikut dikirim. */
     protected function tampil(string $tab, array $data)
     {
-        return view('pages.dashboard-pages.inner-circle.' . $tab, $data + [
+        return view('pages.ic-cms.' . $tab, $data + [
             'jumlahKlaimMenunggu' => ic_claim::query()->whereIn('status', ic_claim::statusMenunggu())->count(),
             // Lencana chip Acara > Pemeriksaan (Fase 5B): pengajuan menunggu + penanda yang belum ditinjau.
             'jumlahPemeriksaanMenunggu' => ic_pemeriksaan::query()->where('status', ic_pemeriksaan::MENUNGGU)->count()
@@ -26,7 +26,7 @@ trait PembantuHalamanAdminIc
 
     /**
      * Peta ikon -> alamat gambar (atau emoji bila berkas WebP belum ada) untuk JavaScript preview.
-     * Logikanya sama dengan komponen <x-inner-circle.ikon>.
+     * Logikanya sama dengan komponen <x-ic.icon>.
      *
      * @return array<string, array{url?: string, emoji?: string}>
      */

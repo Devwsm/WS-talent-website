@@ -42,7 +42,7 @@ class kenanganController extends Controller
 
         $komentar = $dipilih->komentar()->with('member')->paginate((int) config('inner_circle.komentar_per_halaman', 50))->withQueryString();
 
-        return view('pages.inner-circle.kenangan-detail', [
+        return view('pages.ic.memory-detail', [
             'member' => $anggota,
             'kenangan' => $kenangan->detail($anggota, $dipilih),
             'komentar' => $komentar,

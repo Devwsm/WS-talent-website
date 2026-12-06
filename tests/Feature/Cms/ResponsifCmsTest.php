@@ -17,7 +17,7 @@ class ResponsifCmsTest extends TestCase
     {
         $hasil = [];
 
-        foreach (['views/pages/dashboard-pages', 'views/components/dashboard'] as $dir) {
+        foreach (['views/pages/cms', 'views/pages/ic-cms', 'views/components/cms', 'views/components/ic-cms', 'views/partials/cms', 'views/partials/ic-cms'] as $dir) {
             $iter = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path($dir), RecursiveDirectoryIterator::SKIP_DOTS));
             foreach ($iter as $berkas) {
                 if (str_ends_with($berkas->getFilename(), '.blade.php')) {
@@ -49,7 +49,7 @@ class ResponsifCmsTest extends TestCase
         $this->assertStringContainsString('pastikanIzin("lokasi"', $js('inner-circle.js'));
         $this->assertStringContainsString('pastikanIzin("kamera"', $js('inner-circle.js'));
         $this->assertStringContainsString('pastikanIzin(', $js('atur-acara.js'));
-        $this->assertStringContainsString("window.pastikanIzin('lokasi'", (string) file_get_contents(resource_path('views/pages/dashboard-pages/inner-circle/acara/hari-h.blade.php')));
+        $this->assertStringContainsString("window.pastikanIzin('lokasi'", (string) file_get_contents(resource_path('views/pages/ic-cms/events/event-day.blade.php')));
         $this->assertStringContainsString('resources/js/izin-perangkat.js', (string) file_get_contents(base_path('vite.config.js')));
     }
 

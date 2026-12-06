@@ -19,7 +19,7 @@
 | Tanda < dan > tidak boleh dipakai (teks biasa saja, selalu di-escape saat ditampilkan).
 |
 | Tiap grup punya `pratinjau`: nama halaman tempat teks grup itu tampil (kunci halaman => label). Hanya dipakai sebagai
-| keterangan di panel pratinjau replika (components/dashboard/inner-circle/replika.blade.php).
+| keterangan di panel pratinjau replika (partials/ic-cms/preview.blade.php).
 |
 | `daftar` memuat daftar berurutan (langkah, FAQ, poin teaser) yang dikelola dari tab Konten. Isi awalnya (`bawaan`) ditanam
 | oleh migrasi dan dipakai tombol "Kembalikan daftar bawaan"; sesudah itu sumbernya tabel `ic_item`.
@@ -170,7 +170,7 @@ return [
     /*
     | Kebijakan privasi (/privasi; Fase 7): isi teks kaya disimpan di `ic_pengaturan` (`privasi.isi`, sudah disaring
     | HtmlSanitizer) bersama tanggal `privasi.diperbarui` yang terisi otomatis saat disimpan. Tanpa baris, halaman memakai
-    | teks bawaan di resources/views/pages/privasi-bawaan.blade.php dan tanggal dari config/site.php.
+    | teks bawaan di resources/views/partials/legal/privacy-default.blade.php dan tanggal dari config/site.php.
     | Batas: kolom nilai bertipe TEXT (65.535 byte), jadi ada batas byte selain batas karakter.
     */
     'privasi' => [

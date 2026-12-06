@@ -26,14 +26,14 @@ class authController extends Controller
     {
         return Auth::guard('member')->check()
             ? redirect()->route('ic.beranda')
-            : view('pages.inner-circle.masuk');
+            : view('pages.ic.login');
     }
 
     public function daftar()
     {
         return Auth::guard('member')->check()
             ? redirect()->route('ic.beranda')
-            : view('pages.inner-circle.daftar');
+            : view('pages.ic.register');
     }
 
     public function prosesMasuk(masukRequest $request): RedirectResponse

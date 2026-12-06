@@ -36,7 +36,7 @@ class profileController extends Controller
         $booking       = booking::all();
         $mediaSosial   = media_sosial::all();
 
-        return view('pages.dashboard-pages.profile', compact(
+        return view('pages.cms.profile', compact(
             'statistik',
             'highlight',
             'hero',

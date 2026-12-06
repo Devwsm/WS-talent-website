@@ -41,7 +41,7 @@ Route::prefix('/')->group(function () {
     Route::get('/', [homeController::class, 'index'])->name('home');
     Route::get('/profile', [homeController::class, 'profile'])->name('profile');
     // Kebijakan privasi: publik dan selalu aktif (tidak ikut flag Inner Circle), dipakai juga oleh layar izin Google.
-    Route::view('/privasi', 'pages.privasi')->name('privasi');
+    Route::view('/privasi', 'pages.site.privacy')->name('privasi');
 });
 
 // SEO — robots.txt & sitemap.xml digenerate dinamis (lihat SeoController)

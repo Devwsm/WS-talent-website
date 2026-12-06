@@ -32,9 +32,9 @@ class DependensiDanDeployTest extends TestCase
     {
         foreach (
             [
-                'resources/views/pages/dashboard-pages/news.blade.php',
-                'resources/views/components/profile/dashboard/bio.blade.php',
-                'resources/views/components/dashboard/inner-circle/privasi-editor.blade.php',
+                'resources/views/pages/cms/news.blade.php',
+                'resources/views/partials/cms/profile/bio/section.blade.php',
+                'resources/views/partials/ic-cms/privacy-editor.blade.php',
             ] as $view
         ) {
             $isi = $this->baca($view);

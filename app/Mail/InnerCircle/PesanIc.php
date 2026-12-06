@@ -7,7 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
- * Dasar semua email WS Inner Circle: satu tampilan bersama (resources/views/emails/inner-circle/pesan), jadi format
+ * Dasar semua email WS Inner Circle: satu tampilan bersama (resources/views/emails/ic/message), jadi format
  * semua notifikasi seragam. Tiap jenis email cukup mengisi `subjek()` dan `isi()`.
  *
  * Sengaja TIDAK ShouldQueue: hosting bersama tanpa terminal tidak punya queue worker, jadi email antre tidak akan
@@ -40,8 +40,8 @@ abstract class PesanIc extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.inner-circle.pesan',
-            text: 'emails.inner-circle.pesan-teks',
+            view: 'emails.ic.message',
+            text: 'emails.ic.message-text',
             with: $this->isi() + ['judul' => $this->subjek()],
         );
     }

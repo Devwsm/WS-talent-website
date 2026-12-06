@@ -19,7 +19,7 @@ class pengaduanController extends Controller
         /** @var member $anggota */
         $anggota = Auth::guard('member')->user();
 
-        return view('pages.inner-circle.pengaduan', [
+        return view('pages.ic.complaints', [
             'member' => $anggota,
             'daftar' => $pengaduan->milik($anggota),
             'sisaHariIni' => $pengaduan->sisaHariIni($anggota),

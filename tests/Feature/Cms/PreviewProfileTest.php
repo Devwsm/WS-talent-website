@@ -13,7 +13,7 @@ class PreviewProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const SECTION = ['profile-card', 'genre', 'bio', 'statistik', 'highlight', 'collab', 'media-coverage', 'booking', 'media-sosial'];
+    private const SECTION = ['hero', 'genre', 'bio', 'stats', 'highlight', 'collab', 'media-coverage', 'booking', 'social-media'];
 
     private function halaman(): string
     {
@@ -36,9 +36,9 @@ class PreviewProfileTest extends TestCase
     public function test_tiap_komponen_section_memakai_komponen_bingkai(): void
     {
         foreach (self::SECTION as $nama) {
-            $isi = file_get_contents(resource_path("views/components/profile/dashboard/{$nama}.blade.php"));
+            $isi = file_get_contents(resource_path("views/partials/cms/profile/{$nama}/section.blade.php"));
 
-            $this->assertStringContainsString('<x-dashboard.preview-frame>', $isi, $nama);
+            $this->assertStringContainsString('<x-cms.preview-frame>', $isi, $nama);
             $this->assertStringContainsString('items-stretch', $isi, $nama);
             $this->assertStringNotContainsString('items-start', $isi, $nama);
         }
@@ -46,8 +46,8 @@ class PreviewProfileTest extends TestCase
 
     public function test_preview_draft_tidak_memakai_innerhtml_dengan_isian_form(): void
     {
-        foreach (['statistik', 'collab', 'highlight', 'booking'] as $nama) {
-            $isi = file_get_contents(resource_path("views/components/profile/dashboard/{$nama}.blade.php"));
+        foreach (['stats', 'collab', 'highlight', 'booking'] as $nama) {
+            $isi = file_get_contents(resource_path("views/partials/cms/profile/{$nama}/section.blade.php"));
 
             $this->assertStringNotContainsString('draft.innerHTML', $isi, "Preview {$nama}: isian form harus lewat textContent.");
             $this->assertStringContainsString('replaceChildren', $isi, $nama);

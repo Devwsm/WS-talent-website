@@ -225,7 +225,7 @@ scroll buat mereka. Autoplay carousel sendiri udah dimatiin lewat JS
 /* ==========================================================================
     FASE 2 — MOTION
     Catatan: TIDAK ada CSS yang menyembunyikan konten. Animasi reveal di-handle
-    penuh oleh components/motion-script.blade.php (elemen disembunyikan lewat
+    penuh oleh partials/site/motion.blade.php (elemen disembunyikan lewat
     JS tepat sebelum dianimasikan), jadi kalau JS gagal halaman tetap tampil.
    ========================================================================== */
 
@@ -588,9 +588,9 @@ scroll buat mereka. Autoplay carousel sendiri udah dimatiin lewat JS
 }
 
 /* ---- Tema CMS Artis: Dark Editorial dengan sentuhan Luxury Creative Studio ----
-    Dipasang lewat class .dash-theme di <body> dashboardLayout (login juga ikut).
+    Dipasang lewat class .dash-theme di <body> layouts/cms (login juga ikut).
     Tailwind v4 membaca warna dari variabel --color-*, jadi menimpa variabel di sini mengubah seluruh dashboard
-    tanpa mengedit puluhan file: bg-black jadi latar #090909, bg-white/3 (kartu) dan border-white/10 mengikuti teks
+    tanpa mengedit puluhan file: bg-black jadi latar #090909, bg-white/5 (kartu) dan border-white/10 mengikuti teks
     #F5F5F5, bg-neutral-900 (dock, dropdown) jadi permukaan #151515, hover neutral-800 jadi #242424.
     Aksen merah tua lama (red-950 untuk tombol dan cincin, red-900 untuk hover dan fokus) diganti emas #D6A84B;
     teks di atas aksen memakai --cms-aksen-teks supaya tetap terbaca. Merah untuk pesan galat (text-red-400) dibiarkan.
@@ -605,7 +605,7 @@ body.dash-theme {
 }
 
 /* ---- Tema CMS Inner Circle: Modern SaaS biru, terang dan bersih ----
-    Dipasang lewat class .cms-ic di <body> icDashboardLayout. Memakai teknik yang sama dengan .dash-theme:
+    Dipasang lewat class .cms-ic di <body> layouts/ic-cms. Memakai teknik yang sama dengan .dash-theme:
     menimpa variabel --color-* mengubah seluruh halaman tanpa mengedit view. "Putih" dibalik jadi tinta Dark Blue
     #0B4778 dan "hitam" jadi latar #F3F8FC, sehingga border-white/10, text-white/60 dst. otomatis mengikuti.
     Aksen merah tua CMS Artis (red-950 untuk tombol dan cincin, red-900 untuk hover dan fokus) diganti Primary #1769A6
@@ -663,24 +663,67 @@ body.cms-ic {
         color: color-mix(in oklab, var(--color-white) 58%, transparent);
     }
 }
-/* Permukaan: di tema gelap "putih tipis" (bg-white/3) berarti kartu sedikit lebih terang dari latar. Di tema terang
-   itu dibaca sebagai kartu putih (#FFFFFF) di atas latar #F3F8FC; baris di dalam kartu (bg-white/2, /4) memakai warna
-   latar, dan isian/ubin (bg-white/5) memakai warna sekunder #E1F2FC. Aturan tanpa @layer menang atas utilitas Tailwind. */
-body.cms-ic .bg-white\/3 {
+/* Permukaan: di tema gelap "putih tipis" (bg-white/5) berarti kartu atau isian sedikit lebih terang dari latar. Di tema
+   terang, wadah blok (div, li, form, nav, details, section, ul, tautan block) yang bg-white/5 dibaca sebagai kartu
+   putih (#FFFFFF) di atas latar #F3F8FC; wadah bg-white/5 di dalam kartu lain menjadi baris (#F3F8FC); input, select,
+   textarea, span, dan elemen lain yang bg-white/5 memakai warna sekunder #E1F2FC. Pembeda lapisan adalah jenis elemen
+   dan posisinya, bukan lagi angka opacity. Aturan tanpa @layer menang atas utilitas Tailwind. */
+body.cms-ic .bg-white\/5 {
+    background-color: #e1f2fc;
+}
+body.cms-ic
+    :is(
+        div,
+        li,
+        form,
+        nav,
+        details,
+        section,
+        ul,
+        ol,
+        article,
+        aside,
+        a.block
+    ).bg-white\/5 {
     background-color: #ffffff;
     box-shadow: 0 1px 3px rgb(11 71 120 / 0.08);
 }
-body.cms-ic .bg-white\/2,
-body.cms-ic .bg-white\/4 {
+body.cms-ic
+    :is(
+        div,
+        li,
+        form,
+        nav,
+        details,
+        section,
+        ul,
+        ol,
+        article,
+        aside,
+        a.block
+    ).bg-white\/5
+    :is(
+        div,
+        li,
+        form,
+        nav,
+        details,
+        section,
+        ul,
+        ol,
+        article,
+        aside
+    ).bg-white\/5 {
     background-color: #f3f8fc;
-}
-body.cms-ic .bg-white\/5 {
-    background-color: #e1f2fc;
+    box-shadow: none;
 }
 /* Aturan di atas menang atas hover:bg-white/N bawaan; tombol dan tautan yang berlatar sekunder diberi hover sendiri. */
 body.cms-ic a.bg-white\/5:hover,
 body.cms-ic button.bg-white\/5:hover {
     background-color: #cde6f7;
+}
+body.cms-ic a.block.bg-white\/5:hover {
+    background-color: #ffffff;
 }
 /* Input tanggal/pilihan bawaan browser memakai class scheme-dark: di tema terang harus terang. */
 body.cms-ic .scheme-dark {
@@ -975,7 +1018,7 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     --pb-bone: #fafafa;
     --pb-sand: #e2e2e2;
     --pb-line: rgba(10, 10, 10, 0.14);
-    /* --pb-accent diisi layout publik (template/layout.blade.php) dari Warna Web CMS, dengan fallback abu arang netral. */
+    /* --pb-accent diisi layout publik (layouts/site.blade.php) dari Warna Web CMS, dengan fallback abu arang netral. */
     --pb-accent-soft: color-mix(in srgb, var(--pb-accent) 12%, #fff);
     --pb-accent-lift: color-mix(in srgb, var(--pb-accent) 38%, #fff);
     --pb-ease: cubic-bezier(0.22, 1, 0.36, 1);

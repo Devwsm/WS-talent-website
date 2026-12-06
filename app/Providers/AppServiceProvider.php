@@ -46,14 +46,14 @@ class AppServiceProvider extends ServiceProvider
         ], 'en');
 
         View::composer(
-            ['template.layout', 'components.navbar', 'components.footer'],
+            ['layouts.site', 'partials.site.navbar', 'partials.site.footer'],
             ThemeColorComposer::class
         );
 
-        View::composer('components.footer', FooterProfileComposer::class);
+        View::composer('partials.site.footer', FooterProfileComposer::class);
 
         // Navbar publik: link News hanya tampil bila ada berita.
-        View::composer('components.navbar', NavbarPublikComposer::class);
+        View::composer('partials.site.navbar', NavbarPublikComposer::class);
 
         // Nama model huruf kecil (ic_memory) tidak ditemukan penemuan otomatis policy, jadi didaftarkan manual.
         Gate::policy(ic_memory::class, MemoryPolicy::class);

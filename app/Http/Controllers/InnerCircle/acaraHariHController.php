@@ -59,7 +59,7 @@ class acaraHariHController extends Controller
             ->withQueryString()
             ->fragment('daftar');
 
-        return $this->tampil('acara.hari-h', [
+        return $this->tampil('events.event-day', [
             'daftar' => $daftar,
             'semuaAcara' => $semua,
             'acaraQr' => $acaraQr,
@@ -135,7 +135,7 @@ class acaraHariHController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return $this->tampil('acara.hari-h-detail', [
+        return $this->tampil('events.event-day-detail', [
             'event' => $event,
             'tab' => $tab,
             'hadir' => $hadir,
@@ -346,7 +346,7 @@ class acaraHariHController extends Controller
         $event = $this->eventDenganQr($kode);
 
         return response()
-            ->view('pages.dashboard-pages.inner-circle.cetak-qr', [
+            ->view('pages.ic-cms.print-qr', [
                 'event' => $event,
                 'qrSvg' => $qr->svgInline($event, 800),
                 'tautanQr' => $qr->tautan($event),

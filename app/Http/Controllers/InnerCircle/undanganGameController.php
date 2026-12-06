@@ -23,6 +23,6 @@ class undanganGameController extends Controller
             return redirect()->route('ic.komunitas', ['tab' => 'game']);
         }
 
-        return view('pages.inner-circle.undangan', ['sudahMasuk' => false]);
+        return view('pages.ic.invite', ['sudahMasuk' => false]);
     }
 }

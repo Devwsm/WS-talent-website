@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Isinya HTML dari editor Quill, SELALU disaring HtmlSanitizer saat disimpan (dan sekali lagi saat dibaca, jaga-jaga bila
  * baris diubah manual di database). Tanpa baris `privasi.isi`, halaman memakai teks bawaan di
- * resources/views/pages/privasi-bawaan.blade.php. Tanggal "Diperbarui" terisi otomatis dengan hari penyimpanan.
+ * resources/views/partials/legal/privacy-default.blade.php. Tanggal "Diperbarui" terisi otomatis dengan hari penyimpanan.
  */
 class IcPrivasi
 {
@@ -50,7 +50,7 @@ class IcPrivasi
     /** HTML bawaan (dari blade) sebagai isi awal editor. */
     public function bawaanHtml(): string
     {
-        return HtmlSanitizer::clean(view('pages.privasi-bawaan', ['kontak' => config('site.kontak_privasi')])->render());
+        return HtmlSanitizer::clean(view('partials.legal.privacy-default', ['kontak' => config('site.kontak_privasi')])->render());
     }
 
     /** Teks kosong secara kasat mata (tanpa tag, spasi, dan &nbsp;)? */

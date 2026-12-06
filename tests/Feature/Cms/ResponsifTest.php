@@ -19,7 +19,7 @@ class ResponsifTest extends TestCase
 
     private function viewCms(): array
     {
-        return glob(resource_path('views/pages/dashboard-pages/inner-circle/*.blade.php'));
+        return glob(resource_path('views/pages/ic-cms/*.blade.php'));
     }
 
     public function test_tab_klaim_memakai_chip_mengalir_bukan_baris_yang_digeser(): void

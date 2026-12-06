@@ -77,7 +77,7 @@ class acaraController extends Controller
         $eventAtur = $kodeAtur !== '' ? ic_event::query()->where('kode', $kodeAtur)->first() : null;
         $aturInline = $eventAtur !== null && (string) $request->old('_atur') === $eventAtur->kode;
 
-        return $this->tampil('acara.pengaturan', [
+        return $this->tampil('events.settings', [
             'aturKode' => $eventAtur?->kode,
             'aturInline' => $aturInline,
             'aturEvent' => $aturInline ? $eventAtur : null,
@@ -136,7 +136,7 @@ class acaraController extends Controller
         }
 
         return response()
-            ->view('pages.dashboard-pages.inner-circle.acara.atur-isi', [
+            ->view('pages.ic-cms.events.edit-dialog', [
                 'event' => $event,
                 'posterUrl' => $this->urlPoster($event),
             ])

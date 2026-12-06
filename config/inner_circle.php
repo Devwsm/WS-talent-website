@@ -203,7 +203,7 @@ return [
 
     /*
     | Ikon gambar ada di public/aset/inner-circle/ikon/{nama}.webp (Fluent Emoji 3D, MIT).
-    | Kalau berkasnya belum ada, komponen <x-inner-circle.ikon> jatuh ke emoji di bawah ini.
+    | Kalau berkasnya belum ada, komponen <x-ic.icon> jatuh ke emoji di bawah ini.
     */
     'ikon' => [
         'gift' => '🎁',

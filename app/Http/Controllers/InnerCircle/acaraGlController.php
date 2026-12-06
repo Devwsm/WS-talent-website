@@ -63,7 +63,7 @@ class acaraGlController extends Controller
             'sandi acara' => ! filled($event->sandi_acara),
         ]));
 
-        return $this->tampil('acara.gl', [
+        return $this->tampil('events.guest-list', [
             'event' => $event,
             'namaAcara' => GlService::namaAcara($event),
             'statusLabel' => self::STATUS_UNDIAN[$event->status_undian] ?? $event->status_undian,
@@ -236,7 +236,7 @@ class acaraGlController extends Controller
             ])->all(),
         ];
 
-        return $this->tampil('acara.gl-vendor', [
+        return $this->tampil('events.guest-list-vendor', [
             'event' => $event,
             'data' => $data,
             'qrSvg' => $qr->svgInline($event, 300),

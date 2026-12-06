@@ -1,5 +1,5 @@
 /**
- * Panduan halaman CMS (tombol ? di pojok kanan bawah). Isi panduan dirender server (components/dashboard/panduan),
+ * Panduan halaman CMS (tombol ? di pojok kanan bawah). Isi panduan dirender server (components/cms/guide),
  * file ini hanya membuka dan menutup <dialog>-nya. Dipasang sekali di document (delegasi), seperti kunci-popup.js.
  *
  * Ditutup lewat tombol X, tombol Esc (bawaan <dialog>), atau menyentuh area gelap di luar kotak.

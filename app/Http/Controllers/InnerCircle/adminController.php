@@ -74,7 +74,7 @@ class adminController extends Controller
             ->get()
             ->first(fn(ic_event $e) => $e->bisa_checkin && ($e->status_waktu !== 'lewat' || $e->dalamJendela($sekarang)));
 
-        return $this->tampil('ringkasan', [
+        return $this->tampil('overview', [
             'ringkasan' => (object) [
                 'anggota_total' => member::query()->count(),
                 'kehadiran_terverifikasi' => ic_poin::query()->where('sumber', 'checkin')->count(),
@@ -173,7 +173,7 @@ class adminController extends Controller
     {
         [$query, $q, $status, $via, $akun] = $this->saringAnggota($request);
 
-        return $this->tampil('anggota', [
+        return $this->tampil('members', [
             'anggota' => $query->paginate(self::PER_HALAMAN_ANGGOTA)->withQueryString(),
             'totalAnggota' => member::query()->count(),
             'q' => $q,
@@ -226,7 +226,7 @@ class adminController extends Controller
             ->withMax(['poin as terakhir_checkin' => fn($s) => $s->where('sumber', 'checkin')], 'created_at')
             ->findOrFail($id);
 
-        return $this->tampil('anggota-detail', [
+        return $this->tampil('member-detail', [
             'anggota' => $anggota,
             'riwayat' => ic_poin::query()
                 ->with('event')
@@ -321,7 +321,7 @@ class adminController extends Controller
             ->groupBy('status')
             ->pluck('jumlah', 'status');
 
-        return $this->tampil('klaim', [
+        return $this->tampil('claims', [
             'klaim' => $query->paginate(self::PER_HALAMAN_KLAIM)->withQueryString(),
             'filterStatus' => $status,
             'hitung' => [
@@ -386,7 +386,7 @@ class adminController extends Controller
         $baru = $this->teks($request, 'baru') === '1';
         $dipilih = $baru ? null : ($rewards->firstWhere('id_reward', (int) $this->teks($request, 'hadiah')) ?? $rewards->first());
 
-        return $this->tampil('hadiah', [
+        return $this->tampil('rewards', [
             'rewards' => $rewards->all(),
             'dipilih' => $dipilih,
             'mode' => $dipilih ? 'ubah' : 'baru',
@@ -452,7 +452,7 @@ class adminController extends Controller
     {
         $idUbah = (int) $this->teks($request, 'ubah');
 
-        return $this->tampil('pengumuman', [
+        return $this->tampil('announcements', [
             'daftar' => ic_broadcast::query()
                 ->orderByDesc('terbit_pada')
                 ->orderByDesc('id_broadcast')
@@ -520,7 +520,7 @@ class adminController extends Controller
             $query->where('status', $status);
         }
 
-        return $this->tampil('kenangan', [
+        return $this->tampil('memories', [
             'kenangan' => $query->paginate(self::PER_HALAMAN_KENANGAN)->withQueryString(),
             'kategori' => $kategori,
             'status' => $status,

@@ -23,7 +23,7 @@ use DOMText;
  * bukan karena di-detect satu-satu.
  *
  * Allowlist tag di bawah disesuaikan sama toolbar Quill yang dipakai di
- * project ini (lihat bio.blade.php & dashboard-pages/news.blade.php):
+ * project ini (lihat partials/cms/profile/bio/section.blade.php & pages/cms/news.blade.php):
  * bold/italic/underline/strike, header 1-3, list, indent, align, color,
  * background, blockquote, code-block, link.
  */

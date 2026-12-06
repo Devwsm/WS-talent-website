@@ -35,7 +35,7 @@ class tentangController extends Controller
             ->each(fn(ic_event $e) => $e->setAttribute('sudah_checkin', false))
             ->values();
 
-        return view('pages.inner-circle.tentang', [
+        return view('pages.ic.about', [
             'hadiah' => $hadiah,
             'acara' => $acara,
             'sudahMasuk' => Auth::guard('member')->check(),

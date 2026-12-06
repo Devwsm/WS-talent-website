@@ -87,7 +87,7 @@ class acaraPemeriksaanController extends Controller
                 ->fragment('daftar');
         }
 
-        return $this->tampil('acara.pemeriksaan', [
+        return $this->tampil('events.review', [
             'tab' => $tab,
             'acara' => $acara,
             'statusPengajuan' => $statusPengajuan,

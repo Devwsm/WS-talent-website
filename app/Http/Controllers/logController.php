@@ -81,7 +81,7 @@ class logController extends Controller
         $email = trim((string) config('site.peringatan_email'));
         $data['emailPeringatan'] = $email === '' ? null : $email;
 
-        return view('pages.dashboard-pages.log', $data);
+        return view('pages.cms.log', $data);
     }
 
     /** Tandai satu error selesai, atau buka lagi. Hanya error milik area halaman ini. */

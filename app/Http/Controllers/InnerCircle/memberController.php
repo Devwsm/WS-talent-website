@@ -39,7 +39,7 @@ class memberController extends Controller
     {
         $anggota = $this->anggota();
 
-        return view('pages.inner-circle.beranda', [
+        return view('pages.ic.home', [
             'member' => $anggota,
             'berikutnya' => $klaim->berikutnya($anggota->poin_total),
             'aktivitas' => $this->riwayatAktivitas($anggota, 5),
@@ -67,7 +67,7 @@ class memberController extends Controller
     {
         $anggota = $this->anggota();
 
-        return view('pages.inner-circle.hadiah', [
+        return view('pages.ic.rewards', [
             'member' => $anggota,
             'rewards' => $klaim->hadiahUntuk($anggota)->all(),
             'dompet' => $klaim->dompet($anggota),
@@ -202,7 +202,7 @@ class memberController extends Controller
             $eventDipilih->setAttribute('sudah_checkin', in_array($eventDipilih->id_event, $sudahCheckin, true));
         }
 
-        return view('pages.inner-circle.checkin', [
+        return view('pages.ic.check-in', [
             'member' => $anggota,
             'events' => $events,
             'totalEvents' => ic_event::query()->tampilDiAnggota()->count(),
@@ -310,7 +310,7 @@ class memberController extends Controller
             $data['kenangan'] = $kenangan->galeri($anggota, $kategori === 'all' ? null : $kategori);
         }
 
-        return view('pages.inner-circle.komunitas', $data);
+        return view('pages.ic.community', $data);
     }
 
     public function profil(ClaimService $klaim)
@@ -319,7 +319,7 @@ class memberController extends Controller
         $rewards = $klaim->hadiahUntuk($anggota);
         $pengajuan = $klaim->klaimAnggota($anggota);
 
-        return view('pages.inner-circle.profil', [
+        return view('pages.ic.profile', [
             'member' => $anggota,
             'maksFotoMb' => config('inner_circle.foto_profil_maks_kb') / 1024,
             'metrik' => (object) [

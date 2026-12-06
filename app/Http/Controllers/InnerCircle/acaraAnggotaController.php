@@ -38,7 +38,7 @@ class acaraAnggotaController extends Controller
         $statusGl = $gl->statusAnggota($anggota, $event);
         $pemenang = $statusGl === 'menang';
 
-        return view('pages.inner-circle.acara-detail', [
+        return view('pages.ic.event-detail', [
             'member' => $anggota,
             'event' => $event,
             'statusGl' => $statusGl,
@@ -98,7 +98,7 @@ class acaraAnggotaController extends Controller
 
         abort_unless($gl->statusAnggota($anggota, $event) === 'menang', 404);
 
-        return view('pages.inner-circle.kartu-gl', [
+        return view('pages.ic.guest-list-card', [
             'member' => $anggota,
             'event' => $event,
             'kartu' => $gl->kartu($anggota, $event),

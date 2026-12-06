@@ -59,7 +59,7 @@ class kontenController extends Controller
             }
         }
 
-        return view('pages.dashboard-pages.inner-circle.konten-bagian', [
+        return view('pages.ic-cms.content', [
             'bagian' => $info,
             'semuaBagian' => IcBagian::semua(),
             'kelompokBagian' => IcBagian::berkelompok(),

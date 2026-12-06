@@ -22,7 +22,7 @@ class gameController extends Controller
         $this->pastikanAktif();
         $anggota = $this->anggota();
 
-        return view('pages.inner-circle.game', [
+        return view('pages.ic.game', [
             'member' => $anggota,
             'ringkasan' => $game->ringkasan($anggota),
             'menitRonde' => app(IcGame::class)->menitRonde(),

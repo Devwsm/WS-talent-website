@@ -337,10 +337,10 @@ class IcPotongan
     {
         $tamu = match ($halaman) {
             'tentang' => fn() => app(tentangController::class)->index(),
-            'masuk' => fn() => view('pages.inner-circle.masuk'),
-            'daftar' => fn() => view('pages.inner-circle.daftar'),
-            'lupa' => fn() => view('pages.inner-circle.lupa-sandi'),
-            'atur' => fn() => view('pages.inner-circle.atur-ulang', ['token' => 'contoh', 'email' => '']),
+            'masuk' => fn() => view('pages.ic.login'),
+            'daftar' => fn() => view('pages.ic.register'),
+            'lupa' => fn() => view('pages.ic.forgot-password'),
+            'atur' => fn() => view('pages.ic.reset-password', ['token' => 'contoh', 'email' => '']),
             default => null,
         };
 

@@ -1,4 +1,4 @@
-@extends('template.layout')
+@extends('layouts.site')
 @section('content')
     {{-- Halaman galat v2: angka besar bergaris tepi di atas latar gelap bersinar aksen. --}}
     <div
