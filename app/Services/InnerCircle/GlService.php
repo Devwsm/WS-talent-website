@@ -120,6 +120,53 @@ class GlService
      *
      * @return array{anggota: string, kode_member: string, acara: string, tanggal: string, username: string, sandi: string, petunjuk: ?string}|null
      */
+    /**
+     * Data tiket untuk halaman riwayat GL: tampilan sama dengan Kartu GL, tetapi bisa dibuat dari catatan antrean saja,
+     * jadi tetap ada setelah acara berlalu atau dihapus (kesan mengumpulkan tiket). Username dan sandi acara hanya ikut
+     * selama acaranya masih berjalan; tiket acara yang sudah selesai tampil tanpa akses.
+     *
+     * @return array<string, mixed>
+     */
+    public function tiket(member $anggota, ic_gl_antrean $baris): array
+    {
+        $event = $baris->event;
+        $menang = $baris->status === ic_gl_antrean::MENANG;
+
+        $tiket = [
+            'anggota' => (string) $anggota->nama,
+            'kode_member' => (string) $anggota->kode_member,
+            'acara' => $event
+                ? self::namaAcara($event)
+                : (trim((string) $baris->event_venue . (filled($baris->event_kota) ? ', ' . $baris->event_kota : '')) ?: (string) ($baris->event_kode ?? 'Acara')),
+            'tanggal' => $baris->acara_tanggal?->locale('id')->translatedFormat('l, j F Y') ?? '-',
+            'username' => null,
+            'sandi' => null,
+            'petunjuk' => null,
+            'terbuka' => false,
+            'lencana' => match ($baris->status) {
+                ic_gl_antrean::MENANG => 'GL gratis',
+                ic_gl_antrean::TIDAK_TERPILIH => 'Tidak terpilih',
+                default => 'Dalam antrean',
+            },
+            'status_label' => match ($baris->status) {
+                ic_gl_antrean::MENANG => 'Menang GL',
+                ic_gl_antrean::TIDAK_TERPILIH => 'Tidak terpilih',
+                default => 'Dalam antrean',
+            },
+            'catatan_tutup' => match (true) {
+                $menang => 'Acara ini sudah selesai. Tiket GL gratismu tetap tersimpan di riwayat sebagai kenang-kenangan.',
+                $baris->status === ic_gl_antrean::TIDAK_TERPILIH => 'Kamu belum terpilih GL gratis untuk acara ini. Catatannya tetap tersimpan di riwayat.',
+                default => 'Catatan antreanmu untuk acara ini tersimpan di riwayat.',
+            },
+        ];
+
+        if ($menang && $event && ! $event->sudah_berlalu && ($kartu = $this->kartu($anggota, $event))) {
+            return $kartu + ['terbuka' => true, 'lencana' => 'GL gratis'] + $tiket;
+        }
+
+        return $tiket;
+    }
+
     public function kartu(member $anggota, ic_event $event): ?array
     {
         if ($event->status_undian !== ic_event::UNDIAN_SELESAI) {

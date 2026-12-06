@@ -89,20 +89,20 @@ class acaraAnggotaController extends Controller
      * dibuka setelah acara berlalu atau dihapus, memakai ringkasan acara yang disalin ke baris antrean. Hanya pemiliknya
      * yang bisa membuka; username dan sandi acara tidak pernah ditampilkan di sini.
      */
-    public function riwayatGl(int $id)
+    public function riwayatGl(int $id, GlService $gl, CheckinService $checkin)
     {
-        $baris = ic_gl_antrean::query()
-            ->where('member_id', $this->anggota()->getKey())
-            ->with('event')
-            ->findOrFail($id);
+        $anggota = $this->anggota();
+        $baris = ic_gl_antrean::query()->where('member_id', $anggota->getKey())->with('event')->findOrFail($id);
+
+        // Pemenang yang acaranya masih berjalan: halaman Kartu GL yang sama persis (akses acara dan ajakan check-in),
+        // hanya dibuka dari riwayat. Selain itu (acara selesai atau dihapus, atau belum menang): tiket bergaya sama tanpa akses.
+        if ($baris->status === ic_gl_antrean::MENANG && $baris->event && ! $baris->event->sudah_berlalu) {
+            return $this->halamanKartu($anggota, $baris->event, $gl, $checkin);
+        }
 
         return view('pages.ic.gl-history', [
-            'member' => $this->anggota(),
-            'baris' => $baris,
-            'status' => [
-                ic_gl_antrean::MENANG => 'Menang GL',
-                ic_gl_antrean::TIDAK_TERPILIH => 'Tidak terpilih',
-            ][$baris->status] ?? 'Dalam antrean',
+            'member' => $anggota,
+            'tiket' => $gl->tiket($anggota, $baris),
         ]);
     }
 
@@ -126,6 +126,12 @@ class acaraAnggotaController extends Controller
         $this->tolakBilaBerlalu($event);
 
         // Sama seperti halaman acara: anggota yang membuka sesudah jam undian tetap melihat hasilnya.
+        return $this->halamanKartu($anggota, $event, $gl, $checkin);
+    }
+
+    /** Halaman Kartu GL pemenang (dipakai ic.kartu-gl dan riwayat GL). */
+    private function halamanKartu(member $anggota, ic_event $event, GlService $gl, CheckinService $checkin)
+    {
         app(UndianService::class)->pengamanKunjungan();
         $event->refresh();
 

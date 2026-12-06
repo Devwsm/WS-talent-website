@@ -52,14 +52,14 @@ class RiwayatAktivitasDanFotoCmsTest extends TestCase
         $this->assertStringContainsString('Menang GL', $teks);
     }
 
-    public function test_riwayat_gl_menaut_ke_detail_acara_dan_menampilkan_status_antri(): void
+    public function test_riwayat_gl_menaut_ke_halaman_riwayat_gl_dan_menampilkan_status_antri(): void
     {
         $m = $this->anggota();
         $e = $this->acara('Black Owl');
         ic_gl_antrean::create(['event_id' => $e->id_event, 'member_id' => $m->id_member, 'status' => ic_gl_antrean::ANTRI]);
 
         $this->actingAs($m, 'member')->get(route('ic.profil'))->assertOk()
-            ->assertSee(route('ic.acara.detail', $e->kode), false)
+            ->assertSee(route('ic.riwayat-gl', ic_gl_antrean::query()->first()->id_antrean), false)
             ->assertSee('Dalam antrean');
     }
 

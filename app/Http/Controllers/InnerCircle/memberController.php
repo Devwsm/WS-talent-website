@@ -434,14 +434,9 @@ class memberController extends Controller
                 $menang = $b->status === ic_gl_antrean::MENANG;
                 $dihapus = $b->acara_dihapus;
 
-                // Acara masih bisa dibuka: pemenang ke Kartu GL, yang lain ke halaman acara (bila tampil untuk anggota).
-                // Acara sudah berlalu atau dihapus: ke catatan GL yang berdiri sendiri, jadi riwayat selalu bisa dibuka.
-                $acaraBisaDibuka = ! $dihapus && ! $b->event->sudah_berlalu;
-                $tautan = ! $acaraBisaDibuka
-                    ? route('ic.riwayat-gl', $b->getKey())
-                    : ($menang
-                        ? route('ic.kartu-gl', $b->event->kode)
-                        : ($b->event->bisa_checkin && $b->event->tampil_di_anggota ? route('ic.acara.detail', $b->event->kode) : route('ic.riwayat-gl', $b->getKey())));
+                // GL selalu dibuka dari riwayat (halaman riwayat GL), bukan dari halaman acaranya, supaya tiket GL
+                // terkumpul di satu tempat dan tetap bisa dibuka setelah acara selesai atau dihapus.
+                $tautan = route('ic.riwayat-gl', $b->getKey());
 
                 return (object) [
                     'jenis' => 'gl',
@@ -449,7 +444,7 @@ class memberController extends Controller
                     'judul' => 'GL gratis · ' . ($b->acara_venue ?? $b->acara_kode ?? 'Acara'),
                     'tanggal' => $b->updated_at ?? $b->created_at,
                     'keterangan' => ($b->acara_tanggal?->locale('id')->translatedFormat('D, j M Y') ?? '-')
-                        . ($dihapus ? ' · acara sudah dihapus' : (! $acaraBisaDibuka ? ' · lihat catatan GL' : ($menang ? ' · lihat kartu GL' : ' · lihat acara'))),
+                        . ($dihapus ? ' · acara sudah dihapus' : ($menang ? ' · lihat tiket GL' : ' · lihat catatan GL')),
                     'status' => $status,
                     'menang' => $menang,
                     'tautan' => $tautan,

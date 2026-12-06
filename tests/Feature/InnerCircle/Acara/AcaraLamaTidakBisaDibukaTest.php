@@ -90,8 +90,9 @@ class AcaraLamaTidakBisaDibukaTest extends TestCase
         $respons->assertDontSee(route('ic.kartu-gl', $lama->kode), false);
         $respons->assertDontSee(route('ic.acara.detail', $lama->kode), false);
 
-        $this->actingAs($m, 'member')->get($catatan)->assertOk()->assertSee('Klub Lama')->assertSee('Menang GL')
-            ->assertDontSee('rahasia-acara')->assertDontSee('wsgl');
+        // Tiket bergaya sama dengan Kartu GL, tanpa username dan sandi acara.
+        $this->actingAs($m, 'member')->get($catatan)->assertOk()->assertSee('Klub Lama')->assertSee('ic-kartu-gl__stub', false)
+            ->assertSee('Menang GL')->assertSee('Sudah selesai')->assertDontSee('rahasia-acara')->assertDontSee('wsgl');
 
         // Catatan GL milik anggota lain tidak bisa dibuka.
         $lain = member::create(['nama' => 'Lain', 'email' => 'b@contoh.test', 'password' => 'rahasia123']);

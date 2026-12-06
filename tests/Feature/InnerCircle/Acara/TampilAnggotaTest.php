@@ -202,10 +202,13 @@ class TampilAnggotaTest extends TestCase
         app(UndianService::class)->jalankanJatuhTempo();
         $this->assertSame(ic_gl_antrean::MENANG, ic_gl_antrean::query()->first()->status);
 
-        // Riwayat membawa pemenang langsung ke halaman Kartu GL, bukan ke halaman acara.
+        // Riwayat membuka GL dari halaman riwayat GL (bukan halaman acara), yang menampilkan Kartu GL yang sama.
+        $idAntrean = ic_gl_antrean::query()->first()->id_antrean;
         $this->actingAs($a, 'member')->get(route('ic.profil'))->assertOk()
-            ->assertSee(route('ic.kartu-gl', $e->kode), false)
+            ->assertSee(route('ic.riwayat-gl', $idAntrean), false)
             ->assertDontSee(route('ic.acara.detail', $e->kode), false);
+        $this->actingAs($a, 'member')->get(route('ic.riwayat-gl', $idAntrean))->assertOk()
+            ->assertSee('wsgl-rahasia')->assertSee('sandi-rahasia-9');
 
         $this->actingAs($a, 'member')->get(route('ic.kartu-gl', $e->kode))->assertOk()
             ->assertSee('wsgl-rahasia')->assertSee('sandi-rahasia-9');
@@ -242,7 +245,7 @@ class TampilAnggotaTest extends TestCase
         $this->actingAs($a, 'member')->get(route('ic.kartu-gl', $e->kode))->assertOk()
             ->assertSee('wsgl-rahasia')->assertSee('sandi-rahasia-9');
         $this->actingAs($a, 'member')->get(route('ic.profil'))->assertOk()
-            ->assertSee(route('ic.kartu-gl', $e->kode), false);
+            ->assertSee(route('ic.riwayat-gl', ic_gl_antrean::query()->first()->id_antrean), false);
 
         // Anggota yang tidak menang, dan kode acara asing, dianggap tidak ada.
         $this->actingAs($this->anggota(), 'member')->get(route('ic.kartu-gl', $e->kode))->assertNotFound();
