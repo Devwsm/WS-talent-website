@@ -134,6 +134,8 @@ Route::prefix('/innercircle')->middleware('icAktif')->name('ic.')->group(functio
         Route::delete('/acara/{kode}/gl', [acaraAnggotaController::class, 'keluar'])->where('kode', '[A-Za-z0-9_-]+')->name('acara.gl.keluar')->middleware('throttle:ic-gl');
         // Kartu GL pemenang sebagai halaman sendiri: tujuan tautan Riwayat aktivitas dan Beranda (tetap terbuka walau acaranya disembunyikan).
         Route::get('/kartu-gl/{kode}', [acaraAnggotaController::class, 'kartu'])->where('kode', '[A-Za-z0-9_-]+')->name('kartu-gl');
+        // Catatan GL gratis milik anggota yang berdiri sendiri: tetap bisa dibuka walau acaranya sudah berlalu atau dihapus.
+        Route::get('/riwayat-gl/{id}', [acaraAnggotaController::class, 'riwayatGl'])->whereNumber('id')->name('riwayat-gl');
         Route::get('/komunitas', [memberController::class, 'komunitas'])->name('komunitas');
         Route::post('/kenangan', [kenanganController::class, 'simpan'])->name('kenangan.simpan')->middleware(['icVerif', 'throttle:ic-kenangan']);
         Route::get('/kenangan/{id}', [kenanganController::class, 'detail'])->whereNumber('id')->name('kenangan.detail');

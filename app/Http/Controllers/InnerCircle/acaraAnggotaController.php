@@ -4,6 +4,7 @@ namespace App\Http\Controllers\InnerCircle;
 
 use App\Http\Controllers\Controller;
 use App\Models\ic_event;
+use App\Models\ic_gl_antrean;
 use App\Models\ic_poin;
 use App\Models\member;
 use App\Services\InnerCircle\CheckinService;
@@ -84,6 +85,28 @@ class acaraAnggotaController extends Controller
     }
 
     /**
+     * Catatan satu GL gratis milik anggota (hasil undian, tanggal, tempat). Berdiri sendiri dari acaranya: tetap bisa
+     * dibuka setelah acara berlalu atau dihapus, memakai ringkasan acara yang disalin ke baris antrean. Hanya pemiliknya
+     * yang bisa membuka; username dan sandi acara tidak pernah ditampilkan di sini.
+     */
+    public function riwayatGl(int $id)
+    {
+        $baris = ic_gl_antrean::query()
+            ->where('member_id', $this->anggota()->getKey())
+            ->with('event')
+            ->findOrFail($id);
+
+        return view('pages.ic.gl-history', [
+            'member' => $this->anggota(),
+            'baris' => $baris,
+            'status' => [
+                ic_gl_antrean::MENANG => 'Menang GL',
+                ic_gl_antrean::TIDAK_TERPILIH => 'Tidak terpilih',
+            ][$baris->status] ?? 'Dalam antrean',
+        ]);
+    }
+
+    /**
      * Kartu GL pemenang sebagai halaman sendiri: tujuan tautan di Riwayat aktivitas dan Beranda, jadi pemenang
      * langsung melihat tiketnya tanpa lewat halaman acara. Sengaja tidak memeriksa apakah acaranya disembunyikan dari
      * daftar anggota: pemenang tetap harus bisa menunjukkan kartu di pintu. Selain pemenang = 404.
@@ -92,6 +115,14 @@ class acaraAnggotaController extends Controller
     {
         $anggota = $this->anggota();
         $event = ic_event::query()->where('kode', $kode)->firstOrFail();
+
+        // Acara sudah berlalu: kartunya tidak dibuka lagi, tetapi catatan GL-nya tetap ada di halaman riwayat GL.
+        if ($event->sudah_berlalu) {
+            $milik = ic_gl_antrean::query()->where('event_id', $event->getKey())->where('member_id', $anggota->getKey())->first();
+            if ($milik) {
+                return redirect()->route('ic.riwayat-gl', $milik->getKey());
+            }
+        }
         $this->tolakBilaBerlalu($event);
 
         // Sama seperti halaman acara: anggota yang membuka sesudah jam undian tetap melihat hasilnya.

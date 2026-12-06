@@ -434,15 +434,14 @@ class memberController extends Controller
                 $menang = $b->status === ic_gl_antrean::MENANG;
                 $dihapus = $b->acara_dihapus;
 
-                // Pemenang langsung dibawa ke halaman Kartu GL, bukan ke halaman acara. Yang lain ke halaman acara,
-                // tetapi acara yang disembunyikan dari anggota tidak punya halaman, jadi barisnya tanpa tautan.
-                // Acara yang sudah dihapus juga tanpa tautan: riwayatnya tetap tampil dari ringkasan yang disalin.
-                // Acara yang sudah berlalu juga tanpa tautan: halaman acara dan Kartu GL-nya tidak bisa dibuka lagi.
-                $tautan = ($dihapus || $b->event->sudah_berlalu)
-                    ? null
+                // Acara masih bisa dibuka: pemenang ke Kartu GL, yang lain ke halaman acara (bila tampil untuk anggota).
+                // Acara sudah berlalu atau dihapus: ke catatan GL yang berdiri sendiri, jadi riwayat selalu bisa dibuka.
+                $acaraBisaDibuka = ! $dihapus && ! $b->event->sudah_berlalu;
+                $tautan = ! $acaraBisaDibuka
+                    ? route('ic.riwayat-gl', $b->getKey())
                     : ($menang
                         ? route('ic.kartu-gl', $b->event->kode)
-                        : ($b->event->bisa_checkin && $b->event->tampil_di_anggota ? route('ic.acara.detail', $b->event->kode) : null));
+                        : ($b->event->bisa_checkin && $b->event->tampil_di_anggota ? route('ic.acara.detail', $b->event->kode) : route('ic.riwayat-gl', $b->getKey())));
 
                 return (object) [
                     'jenis' => 'gl',
@@ -450,7 +449,7 @@ class memberController extends Controller
                     'judul' => 'GL gratis · ' . ($b->acara_venue ?? $b->acara_kode ?? 'Acara'),
                     'tanggal' => $b->updated_at ?? $b->created_at,
                     'keterangan' => ($b->acara_tanggal?->locale('id')->translatedFormat('D, j M Y') ?? '-')
-                        . ($dihapus ? ' · acara sudah dihapus' : ($tautan ? ($menang ? ' · lihat kartu GL' : ' · lihat acara') : '')),
+                        . ($dihapus ? ' · acara sudah dihapus' : (! $acaraBisaDibuka ? ' · lihat catatan GL' : ($menang ? ' · lihat kartu GL' : ' · lihat acara'))),
                     'status' => $status,
                     'menang' => $menang,
                     'tautan' => $tautan,

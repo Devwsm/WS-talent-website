@@ -71,19 +71,31 @@ class AcaraLamaTidakBisaDibukaTest extends TestCase
         $this->assertSame(0, ic_gl_antrean::count());
     }
 
-    public function test_kartu_gl_acara_lama_tidak_bisa_dibuka_tetapi_riwayatnya_tampil_tanpa_tautan(): void
+    public function test_kartu_gl_acara_lama_dialihkan_ke_catatan_gl_yang_tetap_bisa_dibuka(): void
     {
         $lama = $this->acara('2026-12-10', 'Klub Lama');
         $m = $this->anggota();
         ic_gl_antrean::create(['event_id' => $lama->id_event, 'member_id' => $m->id_member, 'status' => ic_gl_antrean::MENANG]);
 
-        $this->actingAs($m, 'member')->get(route('ic.kartu-gl', $lama->kode))->assertRedirect(route('ic.checkin'));
+        $baris = ic_gl_antrean::query()->firstOrFail();
+        $catatan = route('ic.riwayat-gl', $baris->id_antrean);
+
+        // Kartu GL acara lama dialihkan ke catatan GL; riwayat menautkan ke catatan itu, bukan ke acara.
+        $this->actingAs($m, 'member')->get(route('ic.kartu-gl', $lama->kode))->assertRedirect($catatan);
 
         $respons = $this->actingAs($m, 'member')->get(route('ic.profil'))->assertOk();
+        $respons->assertSee($catatan, false);
         $teks = html_entity_decode(strip_tags($respons->getContent()));
         $this->assertStringContainsString('GL gratis · Klub Lama', preg_replace('/\s+/u', ' ', $teks));
         $respons->assertDontSee(route('ic.kartu-gl', $lama->kode), false);
         $respons->assertDontSee(route('ic.acara.detail', $lama->kode), false);
+
+        $this->actingAs($m, 'member')->get($catatan)->assertOk()->assertSee('Klub Lama')->assertSee('Menang GL')
+            ->assertDontSee('rahasia-acara')->assertDontSee('wsgl');
+
+        // Catatan GL milik anggota lain tidak bisa dibuka.
+        $lain = member::create(['nama' => 'Lain', 'email' => 'b@contoh.test', 'password' => 'rahasia123']);
+        $this->actingAs($lain, 'member')->get($catatan)->assertNotFound();
     }
 
     public function test_acara_hari_ini_dan_mendatang_tetap_bisa_dibuka(): void

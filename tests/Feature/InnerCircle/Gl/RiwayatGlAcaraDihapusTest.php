@@ -75,6 +75,12 @@ class RiwayatGlAcaraDihapusTest extends TestCase
         $this->assertStringContainsString('Menang GL', $teks);
         $this->assertStringContainsString('acara sudah dihapus', $teks);
         $respons->assertDontSee(route('ic.kartu-gl', $e->kode), false);
+
+        // Acaranya sudah tidak ada, tetapi catatan GL tetap bisa dibuka lewat riwayat.
+        $baris = ic_gl_antrean::query()->where('member_id', $m->id_member)->firstOrFail();
+        $respons->assertSee(route('ic.riwayat-gl', $baris->id_antrean), false);
+        $this->actingAs($m, 'member')->get(route('ic.riwayat-gl', $baris->id_antrean))
+            ->assertOk()->assertSee('Black Owl')->assertSee('Menang GL')->assertSee('sudah dihapus');
     }
 
     public function test_hapus_massal_juga_menyimpan_riwayat_gl(): void
