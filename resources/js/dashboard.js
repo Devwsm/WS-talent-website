@@ -2,3 +2,4 @@
 import "./sweetalert";
 import "./kunci-popup";
 import "./cms-form";
+import "./panduan-cms";

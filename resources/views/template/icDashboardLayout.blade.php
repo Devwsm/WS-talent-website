@@ -2,7 +2,7 @@
 <html lang="id">
 
 {{-- Kerangka CMS Inner Circle. Sama dengan dashboardLayout (CMS Artis); yang beda hanya class `cms-ic` di <body>,
-     yang mengganti tema warna (biru terang, lihat resources/css/app.css). --}}
+    yang mengganti tema warna (biru terang, lihat resources/css/app.css). --}}
 
 <head>
     <meta charset="UTF-8">
@@ -19,6 +19,8 @@
     <div class="flex flex-col justify-center items-center">
         @yield('content')
     </div>
+    {{-- Tombol panduan (?) di pojok kanan bawah; hanya tampil di halaman yang punya panduan (config/panduan_cms.php). --}}
+    <x-dashboard.panduan />
     @stack('scripts')
 </body>
 
