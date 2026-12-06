@@ -252,6 +252,16 @@ class ic_event extends Model
         return Attribute::get(fn() => $this->tipe !== 'private' && filled($this->venue));
     }
 
+    /**
+     * Acara sudah berlalu dan tidak boleh dibuka lagi oleh anggota (halaman acara dan Kartu GL). Batasnya sama dengan
+     * GL aktif di Beranda: tanggal acara lebih awal dari 12 jam yang lalu, karena check-in klub bisa lewat tengah malam.
+     * Riwayat GL tetap tampil di Riwayat aktivitas sebagai catatan, tanpa tautan.
+     */
+    protected function sudahBerlalu(): Attribute
+    {
+        return Attribute::get(fn() => $this->tanggal->toDateString() < now()->subHours(12)->toDateString());
+    }
+
     /** lewat | hari_ini | akan_datang, menurut tanggal show (zona Asia/Jakarta). */
     protected function statusWaktu(): Attribute
     {

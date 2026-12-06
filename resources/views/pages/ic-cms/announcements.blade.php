@@ -7,7 +7,8 @@
             'judul' => 'Judul pengumuman',
             'isi' => 'Isi pengumuman tampil di sini.',
             'cta_label' => 'Lihat detail',
-            'cta_tujuan' => 'ic.checkin',
+            'cta_tujuan' => 'tanpa',
+            'cta_param' => null,
             'ikon' => 'sparkles',
             'warna' => 'kuning',
             'terbit_pada' => \Carbon\Carbon::today(),
@@ -24,6 +25,9 @@
             'warna' => $ubah?->warna ?? $kosong->warna,
             'cta_label' => $ubah?->cta_label ?? '',
             'cta_tujuan' => $ubah?->cta_tujuan ?? $kosong->cta_tujuan,
+            // Dua isian tujuan terpisah; yang dikirim hanya yang cocok dengan tujuan terpilih (lihat simpanPengumumanRequest).
+            'cta_acara' => $ubah?->cta_tujuan === 'acara' ? (string) $ubah->cta_param : '',
+            'cta_tautan' => $ubah?->cta_tujuan === 'tautan' ? (string) $ubah->cta_param : '',
         ];
         $nilai = fn(string $kunci) => old($kunci, $awal[$kunci]);
         // Kotak centang tidak terkirim bila tidak dicentang, jadi old() kosong tidak boleh jatuh ke nilai awal.
@@ -33,6 +37,7 @@
             'bg-white/5 border border-white/15 text-white placeholder-white/30 p-3 rounded-lg focus:outline-none focus:border-red-900 focus:ring-1 focus:ring-red-900 transition';
         $labelKelas = 'text-sm font-semibold uppercase tracking-widest text-white/60';
         $ctaPengumuman = config('inner_circle.cta_pengumuman');
+        $ctaSaran = config('inner_circle.cta_label_saran');
     @endphp
 
     <div class="relative w-full flex flex-col justify-center items-center overflow-hidden">
@@ -125,16 +130,11 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {{-- Tombol "Lihat detail" opsional. Pilihan tujuan = template: halaman di aplikasi Inner Circle, acara tertentu, atau link sendiri. --}}
+                        <div class="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
                             <div class="flex flex-col gap-1.5">
-                                <label for="p-cta-label" class="{{ $labelKelas }}">Teks tombol <span
-                                        class="text-red-400">*</span></label>
-                                <input type="text" id="p-cta-label" name="cta_label" maxlength="30" required
-                                    value="{{ $nilai('cta_label') }}" placeholder="Contoh: Lihat jadwal acara"
-                                    class="{{ $kelasInput }}" />
-                            </div>
-                            <div class="flex flex-col gap-1.5">
-                                <label for="p-cta-tujuan" class="{{ $labelKelas }}">Tombol menuju</label>
+                                <label for="p-cta-tujuan" class="{{ $labelKelas }}">Tombol "Lihat detail"
+                                    <span class="text-white/30 normal-case tracking-normal">(opsional)</span></label>
                                 <select id="p-cta-tujuan" name="cta_tujuan" class="{{ $kelasInput }} scheme-dark">
                                     @foreach ($ctaPengumuman as $route => $label)
                                         <option class="bg-neutral-900" value="{{ $route }}"
@@ -142,6 +142,44 @@
                                         </option>
                                     @endforeach
                                 </select>
+                                <p class="text-xs text-white/30">Pilih "Tanpa tombol" bila pengumuman cukup dibaca saja.</p>
+                            </div>
+
+                            <div id="p-cta-label-bagian" class="flex flex-col gap-1.5">
+                                <label for="p-cta-label" class="{{ $labelKelas }}">Teks tombol <span
+                                        class="text-red-400">*</span></label>
+                                <input type="text" id="p-cta-label" name="cta_label" maxlength="30"
+                                    value="{{ $nilai('cta_label') }}" placeholder="Contoh: Lihat jadwal acara"
+                                    class="{{ $kelasInput }}" />
+                            </div>
+
+                            <div id="p-cta-acara-bagian" class="flex flex-col gap-1.5" hidden>
+                                <label for="p-cta-acara" class="{{ $labelKelas }}">Acara tujuan <span
+                                        class="text-red-400">*</span></label>
+                                <select id="p-cta-acara" name="cta_acara" class="{{ $kelasInput }} scheme-dark">
+                                    <option class="bg-neutral-900" value="">Pilih acara...</option>
+                                    @foreach ($acaraPilihan as $acara)
+                                        <option class="bg-neutral-900" value="{{ $acara->kode }}"
+                                            @selected($acara->kode === $nilai('cta_acara'))>
+                                            {{ $acara->tanggal->locale('id')->translatedFormat('D, j M Y') }} ·
+                                            {{ $acara->venue }}{{ $acara->kota ? ', ' . $acara->kota : '' }}</option>
+                                    @endforeach
+                                </select>
+                                <p class="text-xs text-white/30">Hanya acara yang masih bisa dibuka anggota. Bila acaranya
+                                    nanti
+                                    lewat atau dihapus, tombol otomatis mengarah ke daftar acara.</p>
+                            </div>
+
+                            <div id="p-cta-tautan-bagian" class="flex flex-col gap-1.5" hidden>
+                                <label for="p-cta-tautan" class="{{ $labelKelas }}">Link tujuan <span
+                                        class="text-red-400">*</span></label>
+                                <input type="text" id="p-cta-tautan" name="cta_tautan" maxlength="500"
+                                    value="{{ $nilai('cta_tautan') }}"
+                                    placeholder="https://contoh.com atau /innercircle/hadiah"
+                                    class="{{ $kelasInput }}" />
+                                <p class="text-xs text-white/30">Awali dengan https:// untuk link luar (dibuka di tab
+                                    baru),
+                                    atau / untuk halaman di situs ini.</p>
                             </div>
                         </div>
 
@@ -285,6 +323,7 @@
             window.icIkonPeta = @json($ikonPeta);
 
             const KOSONG = @json($kosong);
+            const SARAN_LABEL = @json($ctaSaran);
             const $ = (id) => document.getElementById(id);
             const form = $('form-pengumuman');
 
@@ -303,6 +342,8 @@
                 const judul = isi('p-judul', KOSONG.judul);
                 const teks = isi('p-isi', KOSONG.isi);
                 const label = isi('p-cta-label', KOSONG.cta_label);
+                const tujuan = $('p-cta-tujuan').value;
+                const adaTombol = tujuan !== 'tanpa';
                 const ikon = $('p-ikon').value;
                 const warna = $('p-warna').value;
                 const besar = $('p-unggulan').checked;
@@ -315,11 +356,21 @@
                 unggulan.querySelector('.ic-unggulan__judul').textContent = judul;
                 unggulan.querySelector('.ic-unggulan__isi').textContent = teks;
                 setTombol(unggulan.querySelector('.ic-tombol'), label);
+                unggulan.querySelector('.ic-tombol').hidden = !adaTombol;
 
                 item.querySelector('.ic-pengumuman__meta').textContent = `${awalan}${window.icTanggal($('p-terbit').value)}`;
                 item.querySelector('.ic-pengumuman__judul').textContent = judul;
                 item.querySelector('.ic-pengumuman__isi').textContent = teks;
                 setTombol(item.querySelector('.ic-tombol'), label);
+                item.querySelector('.ic-tombol').hidden = !adaTombol;
+
+                // Bagian isian mengikuti tujuan: teks tombol hanya bila ada tombol, pilih acara / link sesuai template.
+                $('p-cta-label-bagian').hidden = !adaTombol;
+                $('p-cta-acara-bagian').hidden = tujuan !== 'acara';
+                $('p-cta-tautan-bagian').hidden = tujuan !== 'tautan';
+                $('p-cta-label').required = adaTombol;
+                $('p-cta-acara').required = tujuan === 'acara';
+                $('p-cta-tautan').required = tujuan === 'tautan';
 
                 const bulat = item.querySelector('.ic-pengumuman__ikon');
                 bulat.className = bulat.className.replace(/ic-warna-\S+/g, '').trim() + ` ic-warna-${warna}`;
@@ -327,6 +378,17 @@
 
                 $('p-isi-hitung').textContent = $('p-isi').value.length;
             }
+
+            // Ganti tujuan: isi saran teks tombol bila teks masih kosong atau masih saran dari tujuan sebelumnya.
+            let tujuanAwal = $('p-cta-tujuan').value;
+            $('p-cta-tujuan').addEventListener('change', () => {
+                const kolom = $('p-cta-label');
+                const lama = SARAN_LABEL[tujuanAwal] ?? '';
+                if (kolom.value.trim() === '' || kolom.value.trim() === lama) {
+                    kolom.value = SARAN_LABEL[$('p-cta-tujuan').value] ?? '';
+                }
+                tujuanAwal = $('p-cta-tujuan').value;
+            });
 
             form.addEventListener('input', perbaruiPreview);
             form.addEventListener('change', perbaruiPreview);

@@ -83,7 +83,7 @@
 
     <div class="ic-poster-grid">
         @forelse ($events as $event)
-            <x-ic.poster-card :event="$event" :href="route('ic.acara.detail', $event->kode)" />
+            <x-ic.poster-card :event="$event" :href="$event->sudah_berlalu ? null : route('ic.acara.detail', $event->kode)" />
         @empty
             <div class="ic-panel ic-kosong ic-poster-grid__kosong">
                 <b>Belum ada jadwal yang cocok.</b>
@@ -94,6 +94,5 @@
 @endsection
 
 @push('modal')
-    <x-ic.checkin-sheet :event-dipilih="$eventDipilih" :kode-isian="$kodeIsian" :galat-halaman="$galatHalaman" :boleh-mandiri="$bolehMandiri"
-        :ajukan="$ajukan" />
+    <x-ic.checkin-sheet :event-dipilih="$eventDipilih" :kode-isian="$kodeIsian" :galat-halaman="$galatHalaman" :boleh-mandiri="$bolehMandiri" :ajukan="$ajukan" />
 @endpush

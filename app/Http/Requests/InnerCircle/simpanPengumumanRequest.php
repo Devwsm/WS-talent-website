@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\InnerCircle;
 
+use App\Models\ic_broadcast;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +26,11 @@ class simpanPengumumanRequest extends FormRequest
             'judul' => $teks('judul'),
             'isi' => $teks('isi'),
             'cta_label' => $teks('cta_label'),
+            'cta_param' => match ($this->input('cta_tujuan')) {
+                'acara' => $teks('cta_acara'),
+                'tautan' => $teks('cta_tautan'),
+                default => null,
+            },
             'unggulan' => $this->boolean('unggulan'),
         ]);
     }
@@ -46,8 +52,18 @@ class simpanPengumumanRequest extends FormRequest
             'isi' => ['required', 'string', 'max:220'],
             'ikon' => ['required', Rule::in(array_keys(config('inner_circle.ikon_pilihan')))],
             'warna' => ['required', Rule::in(array_keys(config('inner_circle.warna_kartu')))],
-            'cta_label' => ['required', 'string', 'max:30'],
+            // Tombol opsional: tujuan `tanpa` = tanpa tombol, teks dan isian tujuan tidak diperlukan.
             'cta_tujuan' => ['required', Rule::in(array_keys(config('inner_circle.cta_pengumuman')))],
+            'cta_label' => [Rule::requiredIf(fn() => $this->input('cta_tujuan') !== 'tanpa'), 'nullable', 'string', 'max:30'],
+            'cta_param' => match ($this->input('cta_tujuan')) {
+                'acara' => ['required', 'string', Rule::exists('ic_events', 'kode')],
+                'tautan' => ['required', 'string', 'max:500', function (string $attribute, mixed $value, \Closure $fail) {
+                    if (ic_broadcast::alamatAman($value) === null) {
+                        $fail('Link tombol harus diawali https:// atau http:// (atau / untuk halaman di situs ini) dan tanpa spasi.');
+                    }
+                }],
+                default => ['nullable'],
+            },
             'unggulan' => ['boolean'],
         ];
     }
@@ -63,6 +79,7 @@ class simpanPengumumanRequest extends FormRequest
             'warna' => 'Warna',
             'cta_label' => 'Teks tombol',
             'cta_tujuan' => 'Tujuan tombol',
+            'cta_param' => 'Tujuan tombol',
         ];
     }
 
@@ -70,6 +87,8 @@ class simpanPengumumanRequest extends FormRequest
     {
         return [
             'required' => ':attribute wajib diisi.',
+            'cta_param.required' => 'Pilih acara atau isi link untuk tujuan tombol.',
+            'cta_param.exists' => 'Acara tujuan tombol tidak ditemukan.',
             'in' => ':attribute tidak dikenal.',
             'max' => ':attribute terlalu panjang (maksimal :max karakter).',
             'date_format' => ':attribute tidak valid.',

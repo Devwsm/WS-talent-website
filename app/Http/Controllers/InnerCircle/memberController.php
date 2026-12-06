@@ -437,7 +437,8 @@ class memberController extends Controller
                 // Pemenang langsung dibawa ke halaman Kartu GL, bukan ke halaman acara. Yang lain ke halaman acara,
                 // tetapi acara yang disembunyikan dari anggota tidak punya halaman, jadi barisnya tanpa tautan.
                 // Acara yang sudah dihapus juga tanpa tautan: riwayatnya tetap tampil dari ringkasan yang disalin.
-                $tautan = $dihapus
+                // Acara yang sudah berlalu juga tanpa tautan: halaman acara dan Kartu GL-nya tidak bisa dibuka lagi.
+                $tautan = ($dihapus || $b->event->sudah_berlalu)
                     ? null
                     : ($menang
                         ? route('ic.kartu-gl', $b->event->kode)
@@ -449,7 +450,7 @@ class memberController extends Controller
                     'judul' => 'GL gratis · ' . ($b->acara_venue ?? $b->acara_kode ?? 'Acara'),
                     'tanggal' => $b->updated_at ?? $b->created_at,
                     'keterangan' => ($b->acara_tanggal?->locale('id')->translatedFormat('D, j M Y') ?? '-')
-                        . ($dihapus ? ' · acara sudah dihapus' : ($menang ? ' · lihat kartu GL' : ($tautan ? ' · lihat acara' : ''))),
+                        . ($dihapus ? ' · acara sudah dihapus' : ($tautan ? ($menang ? ' · lihat kartu GL' : ' · lihat acara') : '')),
                     'status' => $status,
                     'menang' => $menang,
                     'tautan' => $tautan,

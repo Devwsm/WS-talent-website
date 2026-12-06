@@ -11,6 +11,7 @@ use App\Services\InnerCircle\GlGagal;
 use App\Services\InnerCircle\GlService;
 use App\Services\InnerCircle\PemeriksaanService;
 use App\Services\InnerCircle\UndianService;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
@@ -91,6 +92,7 @@ class acaraAnggotaController extends Controller
     {
         $anggota = $this->anggota();
         $event = ic_event::query()->where('kode', $kode)->firstOrFail();
+        $this->tolakBilaBerlalu($event);
 
         // Sama seperti halaman acara: anggota yang membuka sesudah jam undian tetap melihat hasilnya.
         app(UndianService::class)->pengamanKunjungan();
@@ -119,8 +121,22 @@ class acaraAnggotaController extends Controller
     {
         $event = ic_event::query()->where('kode', $kode)->firstOrFail();
         abort_unless($event->bisa_checkin && $event->tampil_di_anggota, 404);
+        $this->tolakBilaBerlalu($event);
 
         return $event;
+    }
+
+    /**
+     * Acara yang sudah berlalu tidak bisa dibuka lagi (halaman acara, antre/keluar GL, dan Kartu GL). Anggota dibawa
+     * ke daftar acara dengan pesan singkat; riwayat GL-nya tetap ada di Riwayat aktivitas.
+     */
+    private function tolakBilaBerlalu(ic_event $event): void
+    {
+        if ($event->sudah_berlalu) {
+            throw new HttpResponseException(
+                redirect()->route('ic.checkin')->with('ic_toast_galat', 'Acara ini sudah lewat dan tidak bisa dibuka lagi.')
+            );
+        }
     }
 
     private function kembali(ic_event $event): RedirectResponse

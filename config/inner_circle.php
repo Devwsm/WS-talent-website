@@ -335,11 +335,32 @@ return [
         'merah' => 'Nila',
     ],
 
-    /* Tujuan tombol (CTA) pengumuman: nama route anggota => label di form admin. */
+    /*
+    | Tujuan tombol (CTA) "Lihat detail" pengumuman: kunci => label di form admin. Tombolnya opsional.
+    | Kunci berupa nama route anggota (ic.*) atau salah satu kunci khusus yang diterjemahkan ic_broadcast::cta_url:
+    | `tanpa` (tanpa tombol), `acara` (acara tertentu, kode di cta_param), `kenangan` (Galeri Kenangan),
+    | `tautan` (link sendiri, alamat di cta_param).
+    */
     'cta_pengumuman' => [
-        'ic.checkin' => 'Check-in',
+        'tanpa' => 'Tanpa tombol',
+        'ic.checkin' => 'Daftar acara',
+        'acara' => 'Acara tertentu',
+        'ic.game' => 'Game',
+        'kenangan' => 'Galeri Kenangan',
+        'ic.komunitas' => 'Pengumuman (Komunitas)',
         'ic.hadiah' => 'Hadiah',
-        'ic.komunitas' => 'Komunitas',
+        'tautan' => 'Link sendiri',
+    ],
+
+    /* Saran teks tombol yang terisi otomatis saat tujuan dipilih (hanya bila teks tombol masih kosong atau masih saran). */
+    'cta_label_saran' => [
+        'ic.checkin' => 'Lihat jadwal acara',
+        'acara' => 'Lihat acara',
+        'ic.game' => 'Main sekarang',
+        'kenangan' => 'Lihat kenangan',
+        'ic.komunitas' => 'Buka komunitas',
+        'ic.hadiah' => 'Lihat hadiah',
+        'tautan' => 'Buka tautan',
     ],
 
     /*

@@ -15,12 +15,13 @@ class PengumumanService
     /**
      * Buat pengumuman baru, atau ubah yang sudah ada bila $pengumuman diberikan.
      *
-     * @param  array{judul: string, isi: string, tag?: ?string, ikon: string, warna: string, cta_label: string, cta_tujuan: string, terbit_pada: string, unggulan?: bool}  $data
+     * @param  array{judul: string, isi: string, tag?: ?string, ikon: string, warna: string, cta_label?: ?string, cta_tujuan: string, cta_param?: ?string, terbit_pada: string, unggulan?: bool}  $data
      */
     public function simpan(array $data, ?ic_broadcast $pengumuman = null): ic_broadcast
     {
         return DB::transaction(function () use ($data, $pengumuman) {
             $unggulan = (bool) ($data['unggulan'] ?? false);
+            $tanpaTombol = $data['cta_tujuan'] === 'tanpa';
 
             if ($unggulan) {
                 ic_broadcast::query()
@@ -35,8 +36,9 @@ class PengumumanService
                 'tag' => ($data['tag'] ?? null) ?: null,
                 'ikon' => $data['ikon'],
                 'warna' => $data['warna'],
-                'cta_label' => $data['cta_label'],
+                'cta_label' => $tanpaTombol ? null : $data['cta_label'],
                 'cta_tujuan' => $data['cta_tujuan'],
+                'cta_param' => in_array($data['cta_tujuan'], ['acara', 'tautan'], true) ? ($data['cta_param'] ?? null) : null,
                 'terbit_pada' => $data['terbit_pada'],
                 'unggulan' => $unggulan,
             ];

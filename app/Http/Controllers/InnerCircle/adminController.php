@@ -460,7 +460,26 @@ class adminController extends Controller
                 ->withQueryString(),
             'ubah' => $idUbah > 0 ? ic_broadcast::query()->find($idUbah) : null,
             'ikonPeta' => $this->ikonPeta(),
+            'acaraPilihan' => $this->acaraPilihanTombol($idUbah),
         ]);
+    }
+
+    /**
+     * Acara yang bisa jadi tujuan tombol pengumuman: yang masih bisa dibuka anggota (belum berlalu, bukan privat,
+     * punya venue, tampil di anggota). Acara tujuan pengumuman yang sedang diubah ikut disertakan walau sudah berlalu,
+     * supaya pilihannya tidak hilang diam-diam di form.
+     */
+    private function acaraPilihanTombol(int $idUbah)
+    {
+        $kodeTerpilih = $idUbah > 0 ? ic_broadcast::query()->whereKey($idUbah)->where('cta_tujuan', 'acara')->value('cta_param') : null;
+
+        return ic_event::query()
+            ->where(fn($q) => $q->where('tipe', '!=', 'private')->whereNotNull('venue')->tampilDiAnggota()
+                ->whereDate('tanggal', '>=', now()->subHours(12)->toDateString()))
+            ->when($kodeTerpilih, fn($q) => $q->orWhere('kode', $kodeTerpilih))
+            ->orderBy('tanggal')
+            ->limit(100)
+            ->get(['kode', 'tanggal', 'venue', 'kota']);
     }
 
     public function simpanPengumuman(simpanPengumumanRequest $request, PengumumanService $pengumuman): RedirectResponse

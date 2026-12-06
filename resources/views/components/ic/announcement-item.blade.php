@@ -9,8 +9,11 @@
         </p>
         <h3 class="ic-pengumuman__judul">{{ $pengumuman->judul }}</h3>
         <p class="ic-pengumuman__isi">{{ $pengumuman->isi }}</p>
-        <a class="ic-tombol ic-tombol--kecil ic-tombol--krem"
-            href="{{ $pengumuman->cta_url ?? route($pengumuman->cta_tujuan) }}">{{ $pengumuman->cta_label }}
-            <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        {{-- Tombol opsional: pengumuman tanpa tombol (cta_aktif false) tidak menampilkannya. Pratinjau CMS tidak punya cta_aktif, jadi tampil. --}}
+        @if ($pengumuman->cta_aktif ?? true)
+            <a class="ic-tombol ic-tombol--kecil ic-tombol--krem" href="{{ $pengumuman->cta_url ?? '#' }}"
+                @if ($pengumuman->cta_eksternal ?? false) target="_blank" rel="noopener noreferrer" @endif>{{ $pengumuman->cta_label }}
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        @endif
     </div>
 </article>
