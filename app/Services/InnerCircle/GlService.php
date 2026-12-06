@@ -131,6 +131,8 @@ class GlService
     {
         $event = $baris->event;
         $menang = $baris->status === ic_gl_antrean::MENANG;
+        // Acara dianggap selesai bila sudah dihapus, sudah lewat harinya, atau sudah melewati batas buka (ic_event::sudah_berlalu).
+        $selesai = ! $event || $event->sudah_berlalu || $event->status_waktu === 'lewat';
 
         $tiket = [
             'anggota' => (string) $anggota->nama,
@@ -153,9 +155,15 @@ class GlService
                 ic_gl_antrean::TIDAK_TERPILIH => 'Tidak terpilih',
                 default => 'Dalam antrean',
             },
+            'status_acara' => match (true) {
+                $selesai => 'Sudah selesai',
+                $event->status_waktu === 'hari_ini' => 'Hari ini',
+                default => 'Akan datang',
+            },
             'catatan_tutup' => match (true) {
                 $menang => 'Acara ini sudah selesai. Tiket GL gratismu tetap tersimpan di riwayat sebagai kenang-kenangan.',
                 $baris->status === ic_gl_antrean::TIDAK_TERPILIH => 'Kamu belum terpilih GL gratis untuk acara ini. Catatannya tetap tersimpan di riwayat.',
+                ! $selesai => 'Kamu masih dalam antrean GL. Hasil undian diumumkan ' . $event->undian_efektif->locale('id')->translatedFormat('D, j M \\p\\u\\k\\u\\l H.i') . ' WIB.',
                 default => 'Catatan antreanmu untuk acara ini tersimpan di riwayat.',
             },
         ];

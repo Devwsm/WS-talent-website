@@ -81,7 +81,7 @@
                 </div>
                 <div>
                     <dt>Acara</dt>
-                    <dd>Sudah selesai</dd>
+                    <dd>{{ $kartu['status_acara'] ?? 'Sudah selesai' }}</dd>
                 </div>
             </dl>
         @endif

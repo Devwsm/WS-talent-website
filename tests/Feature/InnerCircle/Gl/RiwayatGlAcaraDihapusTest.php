@@ -120,4 +120,16 @@ class RiwayatGlAcaraDihapusTest extends TestCase
         $this->assertStringContainsString('GL gratis · Black Owl Baru', $this->teks($respons));
         $respons->assertSee(route('ic.riwayat-gl', ic_gl_antrean::query()->first()->id_antrean), false);
     }
+
+    public function test_tiket_antrean_acara_yang_belum_selesai_tidak_menulis_sudah_selesai(): void
+    {
+        $m = $this->anggota();
+        $e = $this->acara('Black Owl');
+        $baris = ic_gl_antrean::create(['event_id' => $e->id_event, 'member_id' => $m->id_member, 'status' => ic_gl_antrean::ANTRI]);
+
+        $respons = $this->actingAs($m, 'member')->get(route('ic.riwayat-gl', $baris->id_antrean))->assertOk();
+
+        $respons->assertSee('ic-kartu-gl__stub', false)->assertSee('Dalam antrean')->assertSee('Akan datang')
+            ->assertSee('Hasil undian diumumkan')->assertSee('pukul 18.00')->assertDontSee('Sudah selesai');
+    }
 }
