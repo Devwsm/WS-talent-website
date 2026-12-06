@@ -172,13 +172,16 @@ class FondasiAcaraTest extends TestCase
         $this->assertSame($m->id_member, $baris->anggota->id_member);
     }
 
-    public function test_menghapus_acara_ikut_menghapus_antreannya(): void
+    public function test_menghapus_acara_tidak_menghapus_antreannya_dan_menyimpan_ringkasannya(): void
     {
         $e = $this->acara();
         $m = $this->anggota();
         ic_gl_antrean::create(['event_id' => $e->id_event, 'member_id' => $m->id_member]);
 
         $this->admin()->delete(route('ic.admin.acara.hapus', $e->kode))->assertSessionHas('success');
-        $this->assertSame(0, ic_gl_antrean::count());
+        $this->assertSame(1, ic_gl_antrean::count());
+        $baris = ic_gl_antrean::query()->firstOrFail();
+        $this->assertNull($baris->event_id);
+        $this->assertSame($e->kode, $baris->event_kode);
     }
 }

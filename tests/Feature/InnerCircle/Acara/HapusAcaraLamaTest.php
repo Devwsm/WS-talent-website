@@ -115,7 +115,7 @@ class HapusAcaraLamaTest extends TestCase
         $this->assertTrue($this->ada($des));
     }
 
-    public function test_hapus_massal_ikut_menghapus_antrean_gl_acaranya(): void
+    public function test_hapus_massal_menyisakan_antrean_gl_acaranya_sebagai_riwayat(): void
     {
         $e = $this->acara('2026-11-10', 'Klub November', ['kuota_gl' => 5]);
         $m = member::create(['nama' => 'Peserta', 'email' => 'peserta@contoh.test', 'password' => 'rahasia123']);
@@ -124,7 +124,8 @@ class HapusAcaraLamaTest extends TestCase
         $this->admin()->post(route('ic.admin.acara.hapus-massal', 'bulan-lalu'))->assertSessionHas('success');
 
         $this->assertFalse($this->ada($e));
-        $this->assertSame(0, \App\Models\ic_gl_antrean::query()->count());
+        $this->assertSame(1, \App\Models\ic_gl_antrean::query()->count());
+        $this->assertNull(\App\Models\ic_gl_antrean::query()->first()->event_id);
         $this->assertNotNull(member::find($m->id_member));
     }
 

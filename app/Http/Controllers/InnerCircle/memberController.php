@@ -425,7 +425,6 @@ class memberController extends Controller
             ->orderByDesc('id_antrean')
             ->limit($batas)
             ->get()
-            ->filter(fn($b) => $b->event !== null)
             ->map(function ($b) {
                 $status = match ($b->status) {
                     ic_gl_antrean::MENANG => 'Menang GL',
@@ -433,19 +432,24 @@ class memberController extends Controller
                     default => 'Dalam antrean',
                 };
                 $menang = $b->status === ic_gl_antrean::MENANG;
+                $dihapus = $b->acara_dihapus;
 
                 // Pemenang langsung dibawa ke halaman Kartu GL, bukan ke halaman acara. Yang lain ke halaman acara,
                 // tetapi acara yang disembunyikan dari anggota tidak punya halaman, jadi barisnya tanpa tautan.
-                $tautan = $menang
-                    ? route('ic.kartu-gl', $b->event->kode)
-                    : ($b->event->bisa_checkin && $b->event->tampil_di_anggota ? route('ic.acara.detail', $b->event->kode) : null);
+                // Acara yang sudah dihapus juga tanpa tautan: riwayatnya tetap tampil dari ringkasan yang disalin.
+                $tautan = $dihapus
+                    ? null
+                    : ($menang
+                        ? route('ic.kartu-gl', $b->event->kode)
+                        : ($b->event->bisa_checkin && $b->event->tampil_di_anggota ? route('ic.acara.detail', $b->event->kode) : null));
 
                 return (object) [
                     'jenis' => 'gl',
                     'ikon' => 'ticket',
-                    'judul' => 'GL gratis · ' . ($b->event->venue ?? $b->event->kode),
+                    'judul' => 'GL gratis · ' . ($b->acara_venue ?? $b->acara_kode ?? 'Acara'),
                     'tanggal' => $b->updated_at ?? $b->created_at,
-                    'keterangan' => $b->event->tanggal->locale('id')->translatedFormat('D, j M Y') . ($menang ? ' · lihat kartu GL' : ($tautan ? ' · lihat acara' : '')),
+                    'keterangan' => ($b->acara_tanggal?->locale('id')->translatedFormat('D, j M Y') ?? '-')
+                        . ($dihapus ? ' · acara sudah dihapus' : ($menang ? ' · lihat kartu GL' : ($tautan ? ' · lihat acara' : ''))),
                     'status' => $status,
                     'menang' => $menang,
                     'tautan' => $tautan,

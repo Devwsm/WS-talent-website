@@ -39,8 +39,9 @@ class AcaraService
     /**
      * Hapus banyak acara sekaligus (tombol hapus massal di CMS dan hapus otomatis harian). Acara yang sudah punya
      * check-in anggota dilewati: riwayat poin anggota harus tetap ada (relasi ic_poin ke acara bersifat restrict,
-     * sama seperti aturan hapus satu acara). Antrean GL, pemeriksaan, dan penanda acara ikut terhapus bersama
-     * acaranya. Berkas poster ikut dibersihkan dari disk.
+     * sama seperti aturan hapus satu acara). Pemeriksaan dan penanda acara ikut terhapus bersama
+     * acaranya. Antrean GL TIDAK ikut terhapus: barisnya tetap jadi riwayat anggota (lihat ic_event::booted).
+     * Berkas poster ikut dibersihkan dari disk.
      *
      * @param  Builder<ic_event>  $acara
      * @return array{dihapus: int, dilewati: int}

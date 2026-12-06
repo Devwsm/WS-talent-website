@@ -120,7 +120,7 @@
                         @foreach ($tombolMassal as $t)
                             <form method="POST" action="{{ route('ic.admin.acara.hapus-massal', $t['jenis']) }}"
                                 class="inline-flex" data-swal-confirm data-confirm-title="{{ $t['judul'] }}"
-                                data-confirm-message="{{ $t['data']['bisa'] }} acara {{ $t['sebutan'] }} akan dihapus dari jadwal, beserta antrean GL-nya.{{ $t['data']['terkunci'] > 0 ? ' ' . $t['data']['terkunci'] . ' acara yang sudah punya check-in anggota tidak ikut dihapus.' : '' }}"
+                                data-confirm-message="{{ $t['data']['bisa'] }} acara {{ $t['sebutan'] }} akan dihapus dari jadwal. Riwayat GL anggota tetap tersimpan.{{ $t['data']['terkunci'] > 0 ? ' ' . $t['data']['terkunci'] . ' acara yang sudah punya check-in anggota tidak ikut dihapus.' : '' }}"
                                 data-confirm-button="Ya, hapus semua" data-confirm-loading="Menghapus...">
                                 @csrf
                                 <button type="submit" @disabled($t['data']['bisa'] === 0)

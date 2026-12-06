@@ -67,6 +67,23 @@ class ic_event extends Model
 
     protected $hidden = ['token', 'sandi_acara'];
 
+    /**
+     * Sesaat sebelum acara dihapus, ringkasannya (kode, tanggal, venue, kota) disalin ke semua pendaftaran GL-nya.
+     * Kunci asing `ic_gl_antrean.event_id` nullOnDelete, jadi barisnya tetap ada dan Riwayat aktivitas anggota
+     * masih bisa menampilkan GL gratis itu. Username dan sandi acara sengaja tidak disalin.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (ic_event $event) {
+            ic_gl_antrean::query()->where('event_id', $event->getKey())->update([
+                'event_kode' => $event->kode,
+                'event_tanggal' => $event->tanggal?->toDateString(),
+                'event_venue' => $event->venue,
+                'event_kota' => $event->kota,
+            ]);
+        });
+    }
+
     protected function casts(): array
     {
         return [
