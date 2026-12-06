@@ -18,11 +18,14 @@ use App\Services\InnerCircle\PemeriksaanService;
 use App\Support\SidikPerangkat;
 use App\Services\InnerCircle\ClaimService;
 use App\Services\InnerCircle\GameService;
+use App\Services\InnerCircle\GlService;
 use App\Services\InnerCircle\IcGame;
 use App\Services\InnerCircle\KenanganService;
 use App\Services\InnerCircle\KlaimGagal;
 use App\Services\InnerCircle\UndianService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -328,7 +331,7 @@ class memberController extends Controller
                 'poin_tertahan' => $klaim->dompet($anggota)->tertahan,
                 'jumlah_klaim' => $pengajuan->count(),
             ],
-            'riwayat' => $this->riwayatAktivitas($anggota, 100),
+            'riwayat' => $this->riwayatAktivitas($anggota, 5),
             'klaim' => $pengajuan->all(),
         ]);
     }
@@ -403,59 +406,111 @@ class memberController extends Controller
     }
 
     /**
-     * Riwayat aktivitas: poin (check-in, poin manual, penukaran, koreksi) dan GL gratis (antri, menang, tidak terpilih)
-     * dalam satu daftar, terbaru di atas. Baris GL berupa objek sederhana dengan `jenis = gl` (lihat komponen
-     * baris-aktivitas); baris poin tetap model ic_poin.
+     * Halaman Riwayat aktivitas lengkap: semua poin dan GL, terbaru di atas, dengan tanggal dan jam, dipotong per halaman.
+     * Riwayat di Profil dan Beranda hanya teaser (5 terbaru) dengan tautan ke halaman ini.
+     */
+    public function riwayat(Request $request)
+    {
+        $anggota = $this->anggota();
+        $semua = $this->kumpulkanAktivitas($anggota);
+        $perHalaman = 15;
+        $halaman = max(1, (int) $request->query('page', 1));
+
+        $paginator = new LengthAwarePaginator(
+            $this->lengkapiGl($semua->forPage($halaman, $perHalaman)->values(), $anggota)->all(),
+            $semua->count(),
+            $perHalaman,
+            $halaman,
+            ['path' => route('ic.riwayat')],
+        );
+
+        return view('pages.ic.history', ['member' => $anggota, 'riwayat' => $paginator]);
+    }
+
+    /**
+     * Riwayat aktivitas ringkas (teaser): `$batas` baris terbaru dari poin dan GL gratis. Baris GL berupa objek
+     * sederhana dengan `jenis = gl` dan membawa tiketnya untuk popup (lihat komponen aktivitas); baris poin tetap
+     * model ic_poin dengan `kategori` (checkin, checkin_gl, game, manual, hadiah, koreksi) untuk membedakan gayanya.
      *
      * @return array<int, object>
      */
     private function riwayatAktivitas(member $anggota, int $batas): array
     {
+        return $this->lengkapiGl($this->kumpulkanAktivitas($anggota)->take($batas)->values(), $anggota)->all();
+    }
+
+    /** Semua baris riwayat (poin + GL) terbaru di atas, tanpa tiket GL (tiket dilengkapi hanya untuk baris yang tampil). */
+    private function kumpulkanAktivitas(member $anggota): Collection
+    {
+        // Check-in oleh pemenang GL dibedakan dari check-in biasa; acara check-in tidak bisa dihapus, jadi event_id selalu ada.
+        $acaraMenang = ic_gl_antrean::query()
+            ->where('member_id', $anggota->getKey())
+            ->where('status', ic_gl_antrean::MENANG)
+            ->whereNotNull('event_id')
+            ->pluck('event_id')
+            ->all();
+
         $poin = ic_poin::query()
             ->where('member_id', $anggota->getKey())
             ->orderByDesc('created_at')
             ->orderByDesc('id_poin')
-            ->limit($batas)
-            ->get();
+            ->get()
+            ->each(fn($p) => $p->setAttribute('kategori', match ($p->sumber) {
+                'checkin' => in_array($p->event_id, $acaraMenang, true) ? 'checkin_gl' : 'checkin',
+                'game' => 'game',
+                'manual' => 'manual',
+                'tukar', 'kembali' => 'hadiah',
+                'koreksi' => 'koreksi',
+                default => $p->koreksi() ? 'koreksi' : 'manual',
+            }));
 
         $gl = ic_gl_antrean::query()
             ->with('event')
             ->where('member_id', $anggota->getKey())
             ->orderByDesc('updated_at')
             ->orderByDesc('id_antrean')
-            ->limit($batas)
             ->get()
             ->map(function ($b) {
-                $status = match ($b->status) {
-                    ic_gl_antrean::MENANG => 'Menang GL',
-                    ic_gl_antrean::TIDAK_TERPILIH => 'Tidak terpilih',
-                    default => 'Dalam antrean',
-                };
                 $menang = $b->status === ic_gl_antrean::MENANG;
                 $dihapus = $b->acara_dihapus;
 
-                // GL selalu dibuka dari riwayat (halaman riwayat GL), bukan dari halaman acaranya, supaya tiket GL
-                // terkumpul di satu tempat dan tetap bisa dibuka setelah acara selesai atau dihapus.
-                $tautan = route('ic.riwayat-gl', $b->getKey());
-
                 return (object) [
                     'jenis' => 'gl',
+                    'kategori' => 'gl',
+                    'id' => $b->getKey(),
+                    'baris' => $b,
                     'ikon' => 'ticket',
                     'judul' => 'GL gratis · ' . ($b->acara_venue ?? $b->acara_kode ?? 'Acara'),
                     'tanggal' => $b->updated_at ?? $b->created_at,
                     'keterangan' => ($b->acara_tanggal?->locale('id')->translatedFormat('D, j M Y') ?? '-')
                         . ($dihapus ? ' · acara sudah dihapus' : ($menang ? ' · lihat tiket GL' : ' · lihat catatan GL')),
-                    'status' => $status,
+                    'status' => match ($b->status) {
+                        ic_gl_antrean::MENANG => 'Menang GL',
+                        ic_gl_antrean::TIDAK_TERPILIH => 'Tidak terpilih',
+                        default => 'Dalam antrean',
+                    },
                     'menang' => $menang,
-                    'tautan' => $tautan,
+                    // Tanpa JavaScript, baris tetap membuka catatan GL di halaman sendiri; dengan JavaScript jadi popup.
+                    'tautan' => route('ic.riwayat-gl', $b->getKey()),
+                    'tiket' => null,
                 ];
             });
 
         return $poin->concat($gl)
             ->sortByDesc(fn($a) => $a->tanggal->getTimestamp())
-            ->take($batas)
-            ->values()
-            ->all();
+            ->values();
+    }
+
+    /** Isi tiket (data popup) untuk baris GL yang akan ditampilkan. */
+    private function lengkapiGl(Collection $baris, member $anggota): Collection
+    {
+        $gl = app(GlService::class);
+
+        return $baris->each(function ($a) use ($gl, $anggota) {
+            if (data_get($a, 'jenis') === 'gl') {
+                $a->tiket = $gl->tiket($anggota, $a->baris);
+            }
+        });
     }
 
     /** Ambil parameter query sebagai teks; array atau nilai aneh dianggap kosong. */

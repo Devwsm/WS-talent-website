@@ -32,6 +32,10 @@
             <p class="ic-bantuan">{{ ic_html('profil.riwayat.kosong') }}</p>
         @endforelse
     </div>
+    @if (count($riwayat) > 0)
+        {{-- Profil hanya menampilkan 5 aktivitas terbaru (teaser); selebihnya di halaman Riwayat aktivitas. --}}
+        <a class="ic-tautan" href="{{ route('ic.riwayat') }}">Lihat semua riwayat →</a>
+    @endif
 
     <h2 class="ic-judul-bagian">{{ ic_teks('profil.klaim.judul') }}</h2>
     <div class="ic-panel ic-klaim-daftar">

@@ -5051,3 +5051,72 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
         gap: 10px;
     }
 }
+
+/* ---------- Riwayat aktivitas: jenis poin dan GL dibedakan lewat lencana dan garis di tepi kiri ---------- */
+.ic-aktivitas {
+    border-left: 4px solid transparent;
+}
+.ic-aktivitas--jenis-checkin {
+    border-left-color: #2a9be0;
+}
+.ic-aktivitas--jenis-checkin-gl {
+    border-left-color: #d6336c;
+}
+.ic-aktivitas--jenis-game {
+    border-left-color: #6f4fe0;
+}
+.ic-aktivitas--jenis-manual {
+    border-left-color: #e0a100;
+}
+.ic-aktivitas--jenis-hadiah {
+    border-left-color: #2f9e5b;
+}
+.ic-aktivitas--jenis-koreksi {
+    border-left-color: #d64545;
+}
+.ic-aktivitas--jenis-gl {
+    border-left-color: #d6336c;
+}
+.ic-aktivitas__jenis {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+.ic-aktivitas__jenis--checkin {
+    background: #dff1fb;
+    color: #0b5f8f;
+}
+.ic-aktivitas__jenis--checkin-gl {
+    background: #fde4ef;
+    color: #b0245f;
+}
+.ic-aktivitas__jenis--game {
+    background: #e8e4fb;
+    color: #4c35b5;
+}
+.ic-aktivitas__jenis--manual {
+    background: #fff1d6;
+    color: #8a5a00;
+}
+.ic-aktivitas__jenis--hadiah {
+    background: #dff6e6;
+    color: #1d7a3f;
+}
+.ic-aktivitas__jenis--koreksi {
+    background: #fde3e3;
+    color: #a02525;
+}
+.ic-aktivitas__jenis--gl {
+    background: #fde4ef;
+    color: #b0245f;
+}
+.ic-aktivitas__legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 12px;
+}

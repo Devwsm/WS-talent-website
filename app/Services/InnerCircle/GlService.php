@@ -4,6 +4,7 @@ namespace App\Services\InnerCircle;
 
 use App\Models\ic_event;
 use App\Models\ic_gl_antrean;
+use App\Models\ic_poin;
 use App\Models\member;
 use Carbon\Carbon;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -161,6 +162,7 @@ class GlService
                 default => 'Akan datang',
             },
             'catatan_tutup' => match (true) {
+                $menang && ! $selesai => 'Kamu terpilih GL gratis. Kartu GL-mu belum bisa ditampilkan karena data akses acara belum lengkap. Tim WSM akan mengabari lewat email dan halaman ini.',
                 $menang => 'Acara ini sudah selesai. Tiket GL gratismu tetap tersimpan di riwayat sebagai kenang-kenangan.',
                 $baris->status === ic_gl_antrean::TIDAK_TERPILIH => 'Kamu belum terpilih GL gratis untuk acara ini. Catatannya tetap tersimpan di riwayat.',
                 ! $selesai => 'Kamu masih dalam antrean GL. Hasil undian diumumkan ' . $event->undian_efektif->locale('id')->translatedFormat('D, j M \\p\\u\\k\\u\\l H.i') . ' WIB.',
@@ -169,6 +171,25 @@ class GlService
         ];
 
         if ($menang && $event && ! $event->sudah_berlalu && ($kartu = $this->kartu($anggota, $event))) {
+            // Info check-in untuk tombol di popup tiket: pemenang yang masih dalam waktu acara bisa check-in dari riwayat
+            // maupun dari halaman acara (tombolnya membuka pemindai QR di halaman acara).
+            $event->setAttribute('sudah_checkin', ic_poin::query()
+                ->where('member_id', $anggota->getKey())
+                ->where('event_id', $event->getKey())
+                ->exists());
+            $statusCheckin = $event->statusCheckin();
+            $kartu['checkin'] = [
+                'status' => $statusCheckin,
+                'label' => match ($statusCheckin) {
+                    'sudah' => 'Sudah check-in',
+                    'belum' => 'Check-in dibuka ' . $event->jendela_buka->locale('id')->translatedFormat('j M H.i'),
+                    'tutup' => 'Check-in ditutup',
+                    default => 'Pindai QR acara',
+                },
+                'poin' => app(CheckinService::class)->poinUntuk($event, true),
+                'url' => route('ic.acara.detail', $event->kode) . '?pindai=1',
+            ];
+
             return $kartu + ['terbuka' => true, 'lencana' => 'GL gratis'] + $tiket;
         }
 

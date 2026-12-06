@@ -182,8 +182,7 @@
 
 @push('modal')
     @if (in_array($statusGl, ['menang', 'tidak_terpilih'], true))
-        <x-ic.modal id="modal-gl" class="ic-modal--tiket" :judul="$statusGl === 'menang' ? 'Kamu menang GL gratis 🎉' : 'Hasil undian GL'" :eyebrow="$statusGl === 'menang' ? 'Kartu GL' : 'Hasil undian'" lembar
-            :terbuka="$statusGl === 'menang' && request()->boolean('kartu')">
+        <x-ic.modal id="modal-gl" class="ic-modal--tiket" :judul="$statusGl === 'menang' ? 'Kamu menang GL gratis 🎉' : 'Hasil undian GL'" :eyebrow="$statusGl === 'menang' ? 'Kartu GL' : 'Hasil undian'" lembar :terbuka="$statusGl === 'menang' && request()->boolean('kartu')">
             @if ($kartu)
                 <x-ic.guest-list-card :kartu="$kartu" />
 
@@ -212,6 +211,6 @@
         </x-ic.modal>
     @endif
 
-    <x-ic.checkin-sheet :event-dipilih="$event" :galat-halaman="$galatCheckin" :boleh-mandiri="$bolehMandiri" :buka-awal="(bool) $galatCheckin" :ajukan="$ajukan"
+    <x-ic.checkin-sheet :event-dipilih="$event" :galat-halaman="$galatCheckin" :boleh-mandiri="$bolehMandiri" :buka-awal="(bool) $galatCheckin || (request()->boolean('pindai') && $statusCheckin === 'siap' && $terverifikasi)" :ajukan="$ajukan"
         kembali-ke-detail />
 @endpush

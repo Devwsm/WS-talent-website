@@ -115,6 +115,8 @@ Route::prefix('/innercircle')->middleware('icAktif')->name('ic.')->group(functio
 
         Route::get('/', [memberController::class, 'beranda'])->name('beranda');
         Route::get('/hadiah', [memberController::class, 'hadiah'])->name('hadiah');
+        // Riwayat aktivitas lengkap (poin dan GL); Profil dan Beranda hanya menampilkan 5 terbaru.
+        Route::get('/riwayat', [memberController::class, 'riwayat'])->name('riwayat');
         // Fase 8: tukar poin dengan hadiah (id hadiah), batalkan penukaran sendiri, dan daftar tunggu stok habis.
         Route::post('/hadiah/{id}/tukar', [memberController::class, 'ajukanKlaim'])->whereNumber('id')->name('hadiah.tukar')->middleware('throttle:ic-klaim');
         Route::delete('/penukaran/{id}', [memberController::class, 'batalkanKlaim'])->whereNumber('id')->name('penukaran.batal')->middleware('throttle:ic-klaim');
