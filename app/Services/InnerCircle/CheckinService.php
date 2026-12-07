@@ -94,7 +94,7 @@ class CheckinService
 
         $token = self::normalisasiToken($masukanKode);
         if ($token === null) {
-            throw new CheckinGagal('Kode check-in tidak valid. Periksa lagi kode dari panitia atau pindai ulang QR.');
+            throw new CheckinGagal('Kode check-in belum cocok. Cek lagi kodenya atau pindai ulang QR.');
         }
 
         $event = $this->tentukanEvent($token, $kodeAcara, $sekarang);
@@ -102,7 +102,7 @@ class CheckinService
         // QR hanya untuk pemenang GL gratis (Kartu GL ditunjukkan ke staf, lalu QR dipindai untuk poin). Anggota lain
         // check-in lewat lokasi saja, jadi QR yang bocor tidak bisa dipakai untuk mengumpulkan poin.
         if (! $this->pemenangGl($anggota, $event)) {
-            throw new CheckinGagal('Pemindaian QR hanya untuk pemenang GL gratis. Check-in biasa tidak perlu QR: tekan Check-in dan izinkan akses lokasi.');
+            throw new CheckinGagal('QR khusus pemenang GL. Check-in biasa tanpa QR: tekan Check-in dan izinkan akses lokasi.');
         }
 
         return $this->catat($anggota, $event, $lokasi, $sidik);
@@ -128,7 +128,7 @@ class CheckinService
         $this->pastikanBisaCheckin($event, $sekarang);
 
         if ($this->pemenangGl($anggota, $event)) {
-            throw new CheckinGagal('Kamu terpilih GL gratis di acara ini, jadi check-in dilakukan dengan memindai QR di pintu. Tombol check-in mandiri ditutup supaya poinmu tidak dobel.');
+            throw new CheckinGagal('Kamu menang GL di acara ini, jadi check-in lewat pindai QR di pintu.');
         }
 
         return $this->catat($anggota, $event, $lokasi, $sidik);
@@ -179,7 +179,7 @@ class CheckinService
                     ->where('event_id', $event->getKey())
                     ->exists();
                 if ($sudah) {
-                    throw new CheckinGagal('Kamu sudah check-in di acara ini. Satu acara hanya memberi poin satu kali.');
+                    throw new CheckinGagal('Kamu sudah check-in di acara ini. Poin acara hanya diberikan sekali.');
                 }
 
                 $tipe = app(IcPilihan::class)->tipeEvent()[$event->tipe] ?? null;
@@ -202,7 +202,7 @@ class CheckinService
 
             return $poin;
         } catch (UniqueConstraintViolationException) {
-            throw new CheckinGagal('Kamu sudah check-in di acara ini. Satu acara hanya memberi poin satu kali.');
+            throw new CheckinGagal('Kamu sudah check-in di acara ini. Poin acara hanya diberikan sekali.');
         } finally {
             // Instance anggota dari guard masih membawa angka lama.
             $anggota->refresh();
@@ -229,20 +229,20 @@ class CheckinService
         if ($pilihan) {
             $this->pastikanBisaCheckin($pilihan, $sekarang);
 
-            throw new CheckinGagal('Kode tidak cocok dengan acara ini. Pastikan memakai QR terbaru dari panitia di lokasi.');
+            throw new CheckinGagal('Kode ini bukan untuk acara ini. Pakai QR terbaru dari staf di lokasi.');
         }
 
-        throw new CheckinGagal('QR atau kode ini tidak cocok dengan acara yang sedang dibuka untuk check-in. Mungkin sudah diganti panitia atau acaranya belum dimulai.');
+        throw new CheckinGagal('QR atau kode ini belum cocok dengan acara yang sedang buka. Mungkin sudah diganti, atau acaranya belum mulai.');
     }
 
     private function pastikanBisaCheckin(ic_event $event, Carbon $sekarang): void
     {
         if ($event->tipe === 'private') {
-            throw new CheckinGagal('Acara privat tidak bisa dipakai untuk check-in.');
+            throw new CheckinGagal('Acara privat tidak punya check-in.');
         }
 
         if (blank($event->venue)) {
-            throw new CheckinGagal('Venue acara ini belum diumumkan, jadi check-in belum dibuka.');
+            throw new CheckinGagal('Venue belum diumumkan, jadi check-in belum dibuka.');
         }
 
         if ($sekarang->lessThan($event->jendela_buka)) {
@@ -252,7 +252,7 @@ class CheckinService
         }
 
         if ($sekarang->greaterThan($event->jendela_tutup)) {
-            throw new CheckinGagal('Check-in untuk acara ini sudah ditutup.');
+            throw new CheckinGagal('Check-in acara ini sudah ditutup.');
         }
     }
 }

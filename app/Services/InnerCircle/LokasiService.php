@@ -59,12 +59,12 @@ class LokasiService
     public function periksa(ic_event $event, ?array $lokasi): array
     {
         if (! $event->lokasi_aktif) {
-            throw new CheckinGagal('Check-in acara ini belum bisa dibuka karena titik lokasi venue belum disiapkan tim WSM. Coba lagi nanti atau tanyakan ke panitia di venue.');
+            throw new CheckinGagal('Check-in acara ini belum bisa dibuka karena titik lokasi venue belum disiapkan. Coba lagi nanti atau tanya staf di venue.');
         }
 
         if (! $lokasi || ! self::koordinatValid($lokasi['lat'] ?? null, $lokasi['lng'] ?? null)) {
             throw new CheckinGagal(
-                'Lokasimu belum terbaca. Izinkan akses lokasi di browser dan nyalakan GPS, lalu coba lagi. Kalau tetap tidak bisa, ajukan pemeriksaan ke tim WSM.',
+                'Lokasimu belum terbaca. Izinkan akses lokasi dan nyalakan GPS, lalu coba lagi. Masih gagal? Ajukan pemeriksaan.',
                 alasan: 'tidak_tersedia',
                 kodeAcara: $event->kode,
             );
@@ -89,7 +89,7 @@ class LokasiService
         if ($jarak - $keringanan > $event->radius_efektif) {
             throw new CheckinGagal(
                 'Kamu berjarak sekitar ' . self::formatJarak($jarak) . ' dari lokasi acara (batas ' . $event->radius_efektif .
-                    ' m). Check-in hanya bisa dilakukan di venue.',
+                    '  m). Check-in hanya bisa di venue.',
                 alasan: 'di_luar_radius',
                 jarak: (int) round($jarak),
                 akurasi: (int) round($akurasi),

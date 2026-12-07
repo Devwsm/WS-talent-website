@@ -91,9 +91,85 @@ class dashboardController extends Controller
                 ->get(),
         ];
 
+        // "Perlu perhatian": hal yang sebaiknya diurus dulu, yang paling mendesak di atas.
+        $perhatian = [];
+        if ($log->error_terbuka > 0) {
+            $perhatian[] = [
+                'tingkat' => 'mendesak',
+                'ikon' => 'bi-exclamation-triangle-fill',
+                'judul' => 'Ada masalah di log',
+                'ket' => $log->error_terbuka . ' masalah belum ditandai selesai.',
+                'angka' => $log->error_terbuka,
+                'href' => route('log.index'),
+                'cta' => 'Cek log',
+            ];
+        }
+        if ($log->login_gagal >= 3) {
+            $perhatian[] = [
+                'tingkat' => 'mendesak',
+                'ikon' => 'bi-shield-exclamation',
+                'judul' => 'Banyak login gagal',
+                'ket' => $log->login_gagal . 'x login gagal dalam 24 jam terakhir. Pastikan itu memang kalian.',
+                'angka' => $log->login_gagal,
+                'href' => route('log.index', ['tab' => 'aktivitas', 'kategori' => 'akses']),
+                'cta' => 'Lihat log akses',
+            ];
+        }
+        if ($headerTotal === 0) {
+            $perhatian[] = [
+                'tingkat' => 'penting',
+                'ikon' => 'bi-card-image',
+                'judul' => 'Header beranda masih kosong',
+                'ket' => 'Tambah header supaya halaman depan situs tidak polos.',
+                'href' => route('headers'),
+                'cta' => 'Tambah header',
+            ];
+        }
+        if (! $profil->hero) {
+            $perhatian[] = [
+                'tingkat' => 'penting',
+                'ikon' => 'bi-person-fill',
+                'judul' => 'Hero profil belum diisi',
+                'ket' => 'Halaman Profil butuh nama, tagline, dan foto utama.',
+                'href' => route('dashboard.profile'),
+                'cta' => 'Isi profil',
+            ];
+        }
+        if (! $profil->bio) {
+            $perhatian[] = [
+                'tingkat' => 'info',
+                'ikon' => 'bi-card-text',
+                'judul' => 'Bio belum diisi',
+                'ket' => 'Bio singkat membantu pengunjung mengenal Whisnu Santika.',
+                'href' => route('dashboard.profile'),
+                'cta' => 'Tulis bio',
+            ];
+        }
+        if ($bannerTotal === 0) {
+            $perhatian[] = [
+                'tingkat' => 'info',
+                'ikon' => 'bi-images',
+                'judul' => 'Belum ada banner',
+                'ket' => 'Banner bisa dipakai untuk mengabarkan rilisan atau acara terbaru.',
+                'href' => route('banner'),
+                'cta' => 'Tambah banner',
+            ];
+        }
+        if ($newsTotal === 0) {
+            $perhatian[] = [
+                'tingkat' => 'info',
+                'ikon' => 'bi-newspaper',
+                'judul' => 'Belum ada berita',
+                'ket' => 'Bagian berita di beranda masih kosong.',
+                'href' => route('news'),
+                'cta' => 'Tambah berita',
+            ];
+        }
+
         return view(
             'pages.cms.dashboard',
             compact(
+                'perhatian',
                 'bannerTotal',
                 'bannerPertama',
                 'headerTotal',

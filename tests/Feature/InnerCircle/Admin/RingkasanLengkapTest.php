@@ -30,7 +30,7 @@ class RingkasanLengkapTest extends TestCase
         $this->assertStringContainsString('staff@ws', $html);
         $this->assertStringContainsString('Buka Inner Circle', $html);
         $this->assertStringContainsString('href="' . route('ic.beranda') . '"', $html);
-        $this->assertStringContainsString('Gambaran komunitas Inner Circle hari ini', $html);
+        $this->assertStringContainsString('Ini yang perlu kamu urus dulu', $html);
     }
 
     public function test_menampilkan_ringkasan_tiap_bagian(): void
@@ -40,11 +40,10 @@ class RingkasanLengkapTest extends TestCase
         ic_memory::create(['member_id' => $anggota->id_member, 'caption' => 'Seru banget', 'kategori' => 'festival', 'status' => 'tayang']);
 
         $this->admin()->get(route('ic.admin.ringkasan'))->assertOk()
-            ->assertSee('Anggota terbaru')->assertSee('Budi Santoso')
-            ->assertSee('Tahap hadiah')
-            ->assertSee('Pengumuman terbaru')->assertSee('Kabar Gembira')
-            ->assertSee('Kenangan terbaru')->assertSee('Seru banget')
-            ->assertSee('Log Inner Circle')->assertSee('Pengaturan cepat');
+            ->assertSee('Perlu perhatian')->assertSee('Acara 7 hari ke depan')
+            ->assertSee('Anggota baru')->assertSee('Budi Santoso')
+            ->assertSee('Pengumuman tayang')->assertSee('Kenangan tayang')
+            ->assertSee('Log Inner Circle')->assertSee('Pintasan')->assertSee('Lihat tren');
     }
 
     public function test_kartu_log_hanya_memuat_area_inner_circle(): void
@@ -64,7 +63,8 @@ class RingkasanLengkapTest extends TestCase
     {
         $this->admin()->get(route('ic.admin.ringkasan'))->assertOk()
             ->assertSee('Belum ada anggota yang mendaftar.')
-            ->assertSee('Belum ada pengumuman.')
+            ->assertSee('Semua beres')
+            ->assertSee('Belum ada acara dalam 7 hari ke depan.')
             ->assertSee('Tidak ada masalah yang terbuka');
     }
 }

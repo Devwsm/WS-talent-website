@@ -42,16 +42,16 @@ class GlService
     public function alasanTidakBisaAntri(member $anggota, ic_event $event, ?Carbon $sekarang = null): ?string
     {
         if (! $event->punya_gl) {
-            return 'Acara ini tidak punya antrean GL gratis.';
+            return 'Acara ini tidak ada GL gratis.';
         }
         if ($anggota->diblokir()) {
-            return 'Akunmu sedang dinonaktifkan, jadi belum bisa ikut antrean GL.';
+            return 'Akunmu sedang nonaktif, jadi belum bisa antri GL.';
         }
         if ($anggota->email_verified_at === null) {
-            return 'Verifikasi emailmu dulu untuk ikut antrean GL.';
+            return 'Verifikasi emailmu dulu untuk antri GL.';
         }
         if ($this->antreanTutup($event, $sekarang)) {
-            return 'Antrean GL untuk acara ini sudah ditutup.';
+            return 'Antrean GL acara ini sudah ditutup.';
         }
 
         return null;
@@ -162,7 +162,7 @@ class GlService
                 default => 'Akan datang',
             },
             'catatan_tutup' => match (true) {
-                $menang && ! $selesai => 'Kamu terpilih GL gratis. Kartu GL-mu belum bisa ditampilkan karena data akses acara belum lengkap. Tim WSM akan mengabari lewat email dan halaman ini.',
+                $menang && ! $selesai => 'Kamu menang GL gratis! Kartunya belum siap karena data akses acara belum lengkap. Kami kabari lewat email dan halaman ini.',
                 $menang => 'Acara ini sudah selesai. Tiket GL gratismu tetap tersimpan di riwayat sebagai kenang-kenangan.',
                 $baris->status === ic_gl_antrean::TIDAK_TERPILIH => 'Kamu belum terpilih GL gratis untuk acara ini. Catatannya tetap tersimpan di riwayat.',
                 ! $selesai => 'Kamu masih dalam antrean GL. Hasil undian diumumkan ' . $event->undian_efektif->locale('id')->translatedFormat('D, j M \\p\\u\\k\\u\\l H.i') . ' WIB.',

@@ -7,7 +7,6 @@
             now()->hour < 18 => 'Selamat sore',
             default => 'Selamat malam',
         };
-        $statusKlaim = config('inner_circle.status_klaim');
         $lencana = [
             'hijau' => 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200',
             'merah' => 'border-red-400/30 bg-red-400/10 text-red-300',
@@ -18,7 +17,7 @@
             [
                 'ikon' => 'bi-people-fill',
                 'angka' => $ringkasan->anggota_total,
-                'label' => 'Anggota terdaftar',
+                'label' => 'Anggota',
                 'href' => route('ic.admin.anggota'),
             ],
             [
@@ -26,24 +25,6 @@
                 'angka' => $ringkasan->kehadiran_terverifikasi,
                 'label' => 'Kehadiran terverifikasi',
                 'href' => route('ic.admin.anggota'),
-            ],
-            [
-                'ikon' => 'bi-inbox-fill',
-                'angka' => $ringkasan->klaim_menunggu,
-                'label' => 'Penukaran menunggu',
-                'href' => route('ic.admin.klaim'),
-            ],
-            [
-                'ikon' => 'bi-chat-left-text-fill',
-                'angka' => $ringkasan->pengaduan_terbuka,
-                'label' => 'Pengaduan terbuka',
-                'href' => route('ic.admin.anggota', ['pengaduan' => 'terbuka']),
-            ],
-            [
-                'ikon' => 'bi-broadcast',
-                'angka' => $ringkasan->acara_aktif,
-                'label' => 'Acara aktif hari ini',
-                'href' => route('ic.admin.acara'),
             ],
             [
                 'ikon' => 'bi-megaphone-fill',
@@ -59,11 +40,6 @@
             ],
         ];
     @endphp
-
-    @push('head')
-        {{-- CSS area anggota, dipakai kartu acara di bawah (semua class-nya di bawah .ic-app). --}}
-        @vite('resources/css/inner-circle.css')
-    @endpush
 
     <div class="relative w-full flex flex-col justify-center items-center overflow-hidden">
         @include('partials/cms/navbar')
@@ -91,7 +67,7 @@
                         👋
                     </h1>
                     <p class="text-white/50 mt-1 text-sm md:text-base">
-                        Gambaran komunitas Inner Circle hari ini: anggota, kehadiran, hadiah, dan kabar terbaru.
+                        {{ now()->locale('id')->translatedFormat('l, j F Y') }}. Ini yang perlu kamu urus dulu.
                     </p>
                 </div>
                 <a href="{{ route('ic.beranda') }}" target="_blank" rel="noopener noreferrer"
@@ -104,109 +80,92 @@
             @include('partials/flash/errors')
             @include('partials/flash/success')
 
-            {{-- Enam angka utama, masing-masing menuju tab-nya --}}
-            <ul class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+            {{-- 1. Yang menunggu tindakan, urut dari paling mendesak --}}
+            @include('partials/cms/perhatian', [
+                'perhatian' => $perhatian,
+                'kosong' => 'Acara, GL, dan antrean kerja sudah aman.',
+            ])
+
+            {{-- 2. Acara 7 hari ke depan beserta kesiapannya --}}
+            @component('components.cms.card', [
+                'title' => 'Acara 7 hari ke depan',
+                'href' => route('ic.admin.acara'),
+                'icon' => 'bi-calendar-event-fill',
+            ])
+                @if ($acaraDekat->isEmpty())
+                    @include('partials/cms/empty-state', [
+                        'message' => 'Belum ada acara dalam 7 hari ke depan.',
+                        'cta_href' => route('ic.admin.acara'),
+                        'cta_label' => 'Kelola acara',
+                    ])
+                @else
+                    <ul class="flex flex-col gap-3">
+                        @foreach ($acaraDekat as $e)
+                            <li class="min-w-0">
+                                <a href="{{ route('ic.admin.acara.harih.detail', $e->kode) }}"
+                                    class="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/5 p-3 md:p-4 transition-colors hover:border-white/20 hover:bg-white/10">
+                                    <span class="min-w-0">
+                                        <span class="block text-sm font-semibold truncate">{{ $e->venue }}
+                                            @if ($e->kota)
+                                                <span class="text-white/40 font-normal">· {{ $e->kota }}</span>
+                                            @endif
+                                        </span>
+                                        <span class="block text-xs text-white/50">
+                                            {{ $e->tanggal->locale('id')->translatedFormat('D, j M') }}@if ($e->status_waktu === 'hari_ini')
+                                                · Hari ini
+                                            @endif
+                                        </span>
+                                    </span>
+                                    <span class="flex flex-wrap gap-2 text-xs font-semibold">
+                                        <span
+                                            class="rounded-full border px-2.5 py-1 {{ $e->lokasi_aktif ? $lencana['hijau'] : $lencana['merah'] }}">
+                                            {{ $e->lokasi_aktif ? 'Titik lokasi siap' : 'Belum ada titik lokasi' }}</span>
+                                        @if (!$e->punya_gl)
+                                            <span class="rounded-full border px-2.5 py-1 {{ $lencana['netral'] }}">Tanpa
+                                                GL</span>
+                                        @elseif ($e->status_undian === \App\Models\ic_event::UNDIAN_SELESAI)
+                                            <span class="rounded-full border px-2.5 py-1 {{ $lencana['hijau'] }}">Undian
+                                                selesai</span>
+                                        @elseif (in_array($e->status_undian, [\App\Models\ic_event::UNDIAN_DITUNDA, \App\Models\ic_event::UNDIAN_TERTUNDA], true))
+                                            <span class="rounded-full border px-2.5 py-1 {{ $lencana['merah'] }}">Undian
+                                                tertunda</span>
+                                        @elseif ($e->glLengkap())
+                                            <span class="rounded-full border px-2.5 py-1 {{ $lencana['hijau'] }}">GL siap ·
+                                                {{ $e->antrean_gl_count }} antre</span>
+                                        @else
+                                            <span class="rounded-full border px-2.5 py-1 {{ $lencana['kuning'] }}">GL belum
+                                                lengkap
+                                                · {{ $e->antrean_gl_count }} antre</span>
+                                        @endif
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            @endcomponent
+
+            {{-- 3. Angka singkat --}}
+            <ul class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 @foreach ($kartu as $k)
                     <li class="min-w-0">
                         <a href="{{ $k['href'] }}"
-                            class="block h-full rounded-3xl border border-white/10 bg-white/5 p-5 md:p-6 transition-colors hover:border-white/20 hover:bg-white/10">
+                            class="flex h-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 transition-colors hover:border-white/20 hover:bg-white/10">
                             <i class="bi {{ $k['ikon'] }} text-white/40 text-xl" aria-hidden="true"></i>
-                            <p class="text-3xl md:text-4xl font-bold mt-3">{{ number_format($k['angka'], 0, ',', '.') }}</p>
-                            <p class="text-xs text-white/50 mt-1">{{ $k['label'] }}</p>
+                            <span class="min-w-0">
+                                <span
+                                    class="block text-xl md:text-2xl font-bold">{{ number_format($k['angka'], 0, ',', '.') }}</span>
+                                <span class="block text-xs text-white/50 truncate">{{ $k['label'] }}</span>
+                            </span>
                         </a>
                     </li>
                 @endforeach
             </ul>
 
-            {{-- Tren: pendaftaran per minggu dan check-in per acara, supaya Ringkasan bukan hanya angka total --}}
+            {{-- 4. Anggota baru dan aktivitas tim --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                 @component('components.cms.card', [
-                    'title' => 'Pendaftaran per minggu',
-                    'icon' => 'bi-person-plus-fill',
-                    'href' => route('ic.admin.anggota'),
-                ])
-                    <x-ic-cms.bar-chart :data="$tren->pendaftaran" satuan="pendaftar"
-                        kosong="Belum ada pendaftaran." />
-                    <p class="text-xs text-white/30 mt-3">12 minggu terakhir, Senin sampai Minggu.</p>
-                @endcomponent
-
-                @component('components.cms.card', [
-                    'title' => 'Check-in per acara',
-                    'icon' => 'bi-geo-alt-fill',
-                    'href' => route('ic.admin.acara'),
-                ])
-                    <x-ic-cms.bar-chart :data="$tren->checkin" satuan="check-in"
-                        kosong="Belum ada acara yang sudah berlangsung." />
-                    <p class="text-xs text-white/30 mt-3">8 acara terakhir yang tanggalnya sudah tiba, lama ke baru.</p>
-                @endcomponent
-            </div>
-
-            {{-- Baris 1: Klaim menunggu + Acara berikutnya --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-
-                @component('components.cms.card', [
-                    'title' => 'Penukaran menunggu (' . $ringkasan->klaim_menunggu . ')',
-                    'href' => route('ic.admin.klaim'),
-                    'icon' => 'bi-inbox-fill',
-                ])
-                    @if (empty($klaimMenunggu))
-                        @include('partials/cms/empty-state', [
-                            'message' => 'Tidak ada penukaran yang menunggu.',
-                        ])
-                    @else
-                        <ul class="flex flex-col gap-3">
-                            @foreach ($klaimMenunggu as $k)
-                                <li class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 min-w-0">
-                                    <div class="min-w-0 flex-1">
-                                        <p class="font-semibold text-sm truncate">{{ $k->nama_member }}
-                                            <span class="text-white/40 font-normal">· {{ $k->kode_member }}</span>
-                                        </p>
-                                        <p class="text-xs text-white/50 truncate">{{ ic_angka($k->harga_poin) }} poin ·
-                                            {{ $k->judul }} ·
-                                            {{ $k->diajukan_pada->locale('id')->translatedFormat('j M Y') }}</p>
-                                    </div>
-                                    <span
-                                        class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold {{ $lencana['kuning'] }}">{{ $statusKlaim[$k->status]['label'] }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                @endcomponent
-
-                {{-- Acara berikutnya: kartu yang sama dengan yang dilihat anggota di halaman Check-in --}}
-                @component('components.cms.card', [
-                    'title' => 'Acara berikutnya',
-                    'href' => route('ic.admin.acara'),
-                    'icon' => 'bi-calendar-event-fill',
-                ])
-                    @if ($ringkasan->acara_berikutnya)
-                        @php $e = $ringkasan->acara_berikutnya; @endphp
-                        <div class="ic-app rounded-3xl p-1 sm:p-4" inert>
-                            <x-ic.event-card :event="$e" href="#" />
-                        </div>
-                        <p class="text-xs text-white/40 mt-3">
-                            Jendela check-in:
-                            {{ $e->jendela_buka->locale('id')->translatedFormat('D, j M') }} pukul
-                            {{ $e->jendela_buka->format('H.i') }}
-                            sampai
-                            {{ $e->jendela_tutup->locale('id')->translatedFormat('D, j M') }} pukul
-                            {{ $e->jendela_tutup->format('H.i') }} WIB.
-                        </p>
-                    @else
-                        @include('partials/cms/empty-state', [
-                            'message' => 'Belum ada acara yang akan datang.',
-                            'cta_href' => route('ic.admin.acara'),
-                            'cta_label' => 'Kelola acara',
-                        ])
-                    @endif
-                @endcomponent
-            </div>
-
-            {{-- Baris 2: Anggota terbaru + Tahap hadiah --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-
-                @component('components.cms.card', [
-                    'title' => 'Anggota terbaru',
+                    'title' => 'Anggota baru',
                     'href' => route('ic.admin.anggota'),
                     'icon' => 'bi-people-fill',
                 ])
@@ -236,116 +195,6 @@
                         </ul>
                     @endif
                 @endcomponent
-
-                @component('components.cms.card', [
-                    'title' => 'Tahap hadiah (' . $hadiahTahap->count() . ')',
-                    'href' => route('ic.admin.hadiah'),
-                    'icon' => 'bi-gift-fill',
-                ])
-                    @if ($hadiahTahap->isEmpty())
-                        @include('partials/cms/empty-state', [
-                            'message' => 'Belum ada tahap hadiah.',
-                        ])
-                    @else
-                        <ul class="flex flex-col gap-3">
-                            @foreach ($hadiahTahap as $h)
-                                <li
-                                    class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 min-w-0 {{ $h->aktif ? '' : 'opacity-60' }}">
-                                    <span
-                                        class="shrink-0 min-w-12 text-center rounded-xl bg-white/10 px-2 py-1.5 text-sm font-bold">{{ ic_angka($h->harga_poin) }}</span>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="font-semibold text-sm truncate">{{ $h->judul }}</p>
-                                        <p class="text-xs text-white/50 truncate">{{ $h->deskripsi }}</p>
-                                    </div>
-                                    @if ($h->klaim_menunggu > 0)
-                                        <span
-                                            class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold {{ $lencana['kuning'] }}">{{ $h->klaim_menunggu }}
-                                            menunggu</span>
-                                    @elseif (!$h->aktif)
-                                        <span
-                                            class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold {{ $lencana['netral'] }}">Disembunyikan</span>
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                @endcomponent
-            </div>
-
-            {{-- Baris 3: Pengumuman terbaru + Kenangan terbaru --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-
-                @component('components.cms.card', [
-                    'title' => 'Pengumuman terbaru',
-                    'href' => route('ic.admin.pengumuman'),
-                    'icon' => 'bi-megaphone-fill',
-                ])
-                    @if ($pengumumanTerbaru->isEmpty())
-                        @include('partials/cms/empty-state', [
-                            'message' => 'Belum ada pengumuman.',
-                            'cta_href' => route('ic.admin.pengumuman'),
-                            'cta_label' => 'Tambah pengumuman',
-                        ])
-                    @else
-                        <ul class="flex flex-col gap-3">
-                            @foreach ($pengumumanTerbaru as $p)
-                                <li class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 min-w-0">
-                                    <div class="min-w-0 flex-1">
-                                        <p class="font-semibold text-sm truncate">{{ $p->judul }}</p>
-                                        <p class="text-xs text-white/50 truncate">
-                                            {{ $p->terbit_pada->locale('id')->translatedFormat('j M Y') }}@if ($p->tag)
-                                                · {{ $p->tag }}
-                                            @endif
-                                        </p>
-                                    </div>
-                                    @if (!$p->aktif)
-                                        <span
-                                            class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold {{ $lencana['netral'] }}">Nonaktif</span>
-                                    @elseif ($p->terjadwal)
-                                        <span
-                                            class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold {{ $lencana['kuning'] }}">Terjadwal</span>
-                                    @else
-                                        <span
-                                            class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold {{ $lencana['hijau'] }}">Tayang</span>
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                @endcomponent
-
-                @component('components.cms.card', [
-                    'title' => 'Kenangan terbaru',
-                    'href' => route('ic.admin.kenangan'),
-                    'icon' => 'bi-images',
-                ])
-                    @if ($kenanganTerbaru->isEmpty())
-                        @include('partials/cms/empty-state', [
-                            'message' => 'Belum ada kenangan yang diunggah anggota.',
-                        ])
-                    @else
-                        <ul class="flex flex-col gap-3">
-                            @foreach ($kenanganTerbaru as $k)
-                                <li class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 min-w-0">
-                                    <div class="min-w-0 flex-1">
-                                        <p class="font-semibold text-sm truncate">{{ $k->caption }}</p>
-                                        <p class="text-xs text-white/50 truncate">{{ $k->member->nama ?? 'Anggota' }} ·
-                                            {{ $k->created_at->locale('id')->translatedFormat('j M Y') }}</p>
-                                    </div>
-                                    <span
-                                        class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold {{ $k->disembunyikan ? $lencana['merah'] : $lencana['hijau'] }}">{{ $k->disembunyikan ? 'Disembunyikan' : 'Tayang' }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                        <p class="text-xs text-white/40 mt-4">{{ number_format($angka->kenangan_tayang, 0, ',', '.') }} tayang
-                            ·
-                            {{ number_format($angka->kenangan_disembunyikan, 0, ',', '.') }} disembunyikan</p>
-                    @endif
-                @endcomponent
-            </div>
-
-            {{-- Baris 4: Log + pintasan Konten dan Email --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
 
                 @component('components.cms.card', [
                     'title' => 'Log Inner Circle',
@@ -378,26 +227,55 @@
                         </ul>
                     @endif
                 @endcomponent
-
-                @component('components.cms.card', [
-                    'title' => 'Pengaturan cepat',
-                    'icon' => 'bi-sliders',
-                ])
-                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        @foreach ([['route' => 'ic.admin.konten', 'ikon' => 'bi-pencil-square', 'judul' => 'Konten', 'ket' => 'Ubah teks halaman, tipe acara, aturan check-in, dan tampilan.'], ['route' => 'ic.admin.email', 'ikon' => 'bi-envelope-fill', 'judul' => 'Email', 'ket' => 'Atur isi email ke anggota dan kirim email tes.']] as $t)
-                            <li>
-                                <a href="{{ route($t['route']) }}"
-                                    class="flex h-full flex-col gap-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-white/70
-                                    hover:border-white/20 hover:bg-white/10 hover:text-white transition-colors">
-                                    <i class="bi {{ $t['ikon'] }} text-2xl" aria-hidden="true"></i>
-                                    <span class="text-sm font-semibold">{{ $t['judul'] }}</span>
-                                    <span class="text-xs text-white/50">{{ $t['ket'] }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endcomponent
             </div>
+
+            {{-- 5. Tren: dilipat supaya ringkasan tidak penuh grafik --}}
+            <details class="group rounded-3xl border border-white/10 bg-white/5 overflow-hidden">
+                <summary
+                    class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-sm font-bold uppercase tracking-wide">
+                    <span class="flex items-center gap-2"><i class="bi bi-graph-up text-white/50" aria-hidden="true"></i>
+                        Lihat tren</span>
+                    <i class="bi bi-chevron-down text-white/50 transition-transform group-open:rotate-180"
+                        aria-hidden="true"></i>
+                </summary>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch px-4 pb-4 md:px-6 md:pb-6">
+                    @component('components.cms.card', [
+                        'title' => 'Pendaftaran per minggu',
+                        'icon' => 'bi-person-plus-fill',
+                        'href' => route('ic.admin.anggota'),
+                    ])
+                        <x-ic-cms.bar-chart :data="$tren->pendaftaran" satuan="pendaftar" kosong="Belum ada pendaftaran." />
+                        <p class="text-xs text-white/30 mt-3">12 minggu terakhir, Senin sampai Minggu.</p>
+                    @endcomponent
+
+                    @component('components.cms.card', [
+                        'title' => 'Check-in per acara',
+                        'icon' => 'bi-geo-alt-fill',
+                        'href' => route('ic.admin.acara'),
+                    ])
+                        <x-ic-cms.bar-chart :data="$tren->checkin" satuan="check-in"
+                            kosong="Belum ada acara yang sudah berlangsung." />
+                        <p class="text-xs text-white/30 mt-3">8 acara terakhir yang tanggalnya sudah tiba, lama ke baru.</p>
+                    @endcomponent
+                </div>
+            </details>
+
+            {{-- 6. Pintasan --}}
+            @component('components.cms.card', ['title' => 'Pintasan', 'icon' => 'bi-lightning-charge-fill'])
+                <ul class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    @foreach ([['route' => 'ic.admin.konten', 'ikon' => 'bi-pencil-square', 'judul' => 'Konten', 'ket' => 'Teks halaman, aturan check-in, dan tampilan.'], ['route' => 'ic.admin.email', 'ikon' => 'bi-envelope-fill', 'judul' => 'Email', 'ket' => 'Isi email ke anggota dan kirim email tes.'], ['route' => 'ic.admin.hadiah', 'ikon' => 'bi-gift-fill', 'judul' => 'Hadiah', 'ket' => 'Tahap hadiah dan stoknya.']] as $t)
+                        <li>
+                            <a href="{{ route($t['route']) }}"
+                                class="flex h-full flex-col gap-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-white/70
+                                hover:border-white/20 hover:bg-white/10 hover:text-white transition-colors">
+                                <i class="bi {{ $t['ikon'] }} text-2xl" aria-hidden="true"></i>
+                                <span class="text-sm font-semibold">{{ $t['judul'] }}</span>
+                                <span class="text-xs text-white/50">{{ $t['ket'] }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endcomponent
         </div>
     </div>
 @endsection

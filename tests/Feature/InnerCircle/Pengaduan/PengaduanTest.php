@@ -258,7 +258,7 @@ class PengaduanTest extends TestCase
         ic_pengaduan::where('member_id', $c->id_member)->update(['status' => 'selesai']);
 
         $this->admin()->get(route('ic.admin.ringkasan'))->assertOk()
-            ->assertSee('Pengaduan terbuka')->assertSee(route('ic.admin.anggota', ['pengaduan' => 'terbuka']), false);
+            ->assertSee('Ada keluhan dari anggota')->assertSee(route('ic.admin.anggota', ['pengaduan' => 'terbuka']), false);
 
         $this->admin()->get(route('ic.admin.anggota', ['pengaduan' => 'terbuka']))->assertOk()
             ->assertSee('Anggota Mengadu')->assertDontSee('Anggota Tenang')->assertDontSee('Anggota Selesai')

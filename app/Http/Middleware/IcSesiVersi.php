@@ -22,7 +22,7 @@ class IcSesiVersi
         if ($anggota && $anggota->diblokir()) {
             Auth::guard('member')->logout();
 
-            return redirect()->route('ic.masuk')->withErrors(['email' => 'Akun ini dinonaktifkan. Hubungi tim WSM bila ini keliru.']);
+            return redirect()->route('ic.masuk')->withErrors(['email' => 'Akun ini nonaktif. Merasa keliru? Hubungi tim WSM.']);
         }
 
         if ($anggota && (int) $request->session()->get('ic_sesi_versi', 0) !== (int) $anggota->sesi_versi) {

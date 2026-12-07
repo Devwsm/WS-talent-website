@@ -48,6 +48,6 @@ class pengaduanController extends Controller
             return redirect(route('ic.pengaduan') . '#form-pengaduan')->withInput()->with('ic_toast_galat', $e->getMessage());
         }
 
-        return redirect(route('ic.pengaduan'))->with('ic_toast', 'Pengaduan terkirim. Tim WSM akan menindaklanjuti dan memberi kabar lewat halaman ini dan email.');
+        return redirect(route('ic.pengaduan'))->with('ic_toast', 'Pengaduan terkirim. Kami kabari lewat halaman ini dan email.');
     }
 }

@@ -119,7 +119,7 @@ class GameService
             $terkunci = member::query()->whereKey($anggota->getKey())->lockForUpdate()->firstOrFail();
 
             if ($terkunci->diblokir()) {
-                throw new GameGagal('Akun kamu sedang dinonaktifkan.', 403);
+                throw new GameGagal('Akunmu sedang nonaktif.', 403);
             }
 
             $hari = now()->toDateString();
@@ -170,7 +170,7 @@ class GameService
                 throw new GameGagal('Ronde ini sudah selesai atau diganti ronde baru.', 409);
             }
             if ($terkunci->diblokir()) {
-                throw new GameGagal('Akun kamu sedang dinonaktifkan.', 403);
+                throw new GameGagal('Akunmu sedang nonaktif.', 403);
             }
 
             $tolak = function (string $alasan) use ($game, $skorKlaim, &$penolakan) {
@@ -266,7 +266,7 @@ class GameService
         });
 
         if ($hasil === null) {
-            throw new GameGagal('Ronde ini tidak bisa dihitung, jadi tidak ada poin yang diberikan. Coba main lagi.', 422);
+            throw new GameGagal('Ronde ini tidak bisa dihitung, jadi tidak ada poin. Coba main lagi.', 422);
         }
 
         return $hasil;

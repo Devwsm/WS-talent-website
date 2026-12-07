@@ -27,11 +27,11 @@ class checkinRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'kode.required' => 'Masukkan kode check-in dari panitia atau pindai QR di lokasi.',
+            'kode.required' => 'Masukkan kode check-in atau pindai QR di lokasi.',
             'kode.max' => 'Kode check-in terlalu panjang.',
-            'lat.*' => 'Posisi HP tidak terbaca dengan benar. Izinkan akses lokasi lalu coba lagi.',
-            'lng.*' => 'Posisi HP tidak terbaca dengan benar. Izinkan akses lokasi lalu coba lagi.',
-            'akurasi.*' => 'Posisi HP tidak terbaca dengan benar. Izinkan akses lokasi lalu coba lagi.',
+            'lat.*' => 'Lokasi HP belum terbaca. Izinkan akses lokasi lalu coba lagi.',
+            'lng.*' => 'Lokasi HP belum terbaca. Izinkan akses lokasi lalu coba lagi.',
+            'akurasi.*' => 'Lokasi HP belum terbaca. Izinkan akses lokasi lalu coba lagi.',
         ];
     }
 }

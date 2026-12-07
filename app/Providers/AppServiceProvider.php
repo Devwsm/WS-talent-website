@@ -173,7 +173,7 @@ class AppServiceProvider extends ServiceProvider
                 ->withErrors(['email' => 'Terlalu banyak permintaan. Tunggu beberapa saat lalu coba lagi.'])
                 ->onlyInput('email');
             $galatHarian = fn() => back()
-                ->withErrors(['email' => 'Layanan atur ulang kata sandi sedang padat hari ini. Coba lagi besok, atau hubungi admin.'])
+                ->withErrors(['email' => 'Atur ulang kata sandi sedang padat hari ini. Coba lagi besok, atau hubungi tim WSM.'])
                 ->onlyInput('email');
 
             return [

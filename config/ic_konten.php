@@ -451,7 +451,7 @@ return [
         'beranda.aktivitas.kosong' => [
             'grup' => 'beranda',
             'label' => 'Teks bila belum ada aktivitas',
-            'bawaan' => 'Belum ada aktivitas. Datang ke acara dan check-in untuk mendapat poin pertamamu.',
+            'bawaan' => 'Belum ada aktivitas. Check-in di acara untuk dapat poin pertamamu.',
             'maks' => 200,
             'baris' => true,
         ],
@@ -501,7 +501,7 @@ return [
         'checkin.jadwal.deskripsi' => [
             'grup' => 'checkin',
             'label' => 'Penjelasan kartu jadwal',
-            'bawaan' => 'Jadwal berdasarkan rencana WSM dan bersifat tentatif. Tidak semua acara otomatis memberi poin.',
+            'bawaan' => 'Jadwal masih tentatif. Tidak semua acara memberi poin.',
             'maks' => 220,
             'baris' => true,
         ],
@@ -514,7 +514,7 @@ return [
         'checkin.lokasi.deskripsi' => [
             'grup' => 'checkin',
             'label' => 'Penjelasan kotak "sudah di lokasi"',
-            'bawaan' => 'Pilih acara di atas lalu tekan Check-in; lokasi HP-mu dicek, tanpa QR. Pemenang GL gratis menunjukkan Kartu GL ke staf, lalu memindai QR acara.',
+            'bawaan' => 'Pilih acara, lalu tekan Check-in. Lokasi HP-mu dicek, tanpa QR. Pemenang GL: tunjukkan Kartu GL ke staf, lalu pindai QR acara.',
             'maks' => 220,
             'baris' => true,
         ],

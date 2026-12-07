@@ -25,10 +25,10 @@ class checkinMandiriRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'acara.required' => 'Pilih acara yang mau dipakai check-in.',
-            'lat.*' => 'Posisi HP tidak terbaca dengan benar. Izinkan akses lokasi lalu coba lagi.',
-            'lng.*' => 'Posisi HP tidak terbaca dengan benar. Izinkan akses lokasi lalu coba lagi.',
-            'akurasi.*' => 'Posisi HP tidak terbaca dengan benar. Izinkan akses lokasi lalu coba lagi.',
+            'acara.required' => 'Pilih acara dulu untuk check-in.',
+            'lat.*' => 'Lokasi HP belum terbaca. Izinkan akses lokasi lalu coba lagi.',
+            'lng.*' => 'Lokasi HP belum terbaca. Izinkan akses lokasi lalu coba lagi.',
+            'akurasi.*' => 'Lokasi HP belum terbaca. Izinkan akses lokasi lalu coba lagi.',
         ];
     }
 }

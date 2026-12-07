@@ -10,7 +10,7 @@
     <x-ic.verification-panel />
 
     {{-- Navigasi tab selalu di posisi yang sama di semua tab (di atas banner), jadi tidak melompat saat pindah tab.
-         Label panjang punya versi pendek untuk layar kecil (.ic-tab__ekstra disembunyikan di HP). --}}
+        Label panjang punya versi pendek untuk layar kecil (.ic-tab__ekstra disembunyikan di HP). --}}
     <nav class="ic-tab-daftar" aria-label="Bagian komunitas">
         <a class="ic-tab {{ $tab === 'pengumuman' ? 'is-aktif' : '' }}"
             href="{{ route('ic.komunitas', ['tab' => 'pengumuman']) }}"
@@ -142,7 +142,7 @@
 
         {{-- Paginasi sederhana (tautan biasa, jalan tanpa JS). Tampilan bawaan Laravel memakai Tailwind, yang tidak dimuat di sini. --}}
         @if ($kenangan->hasPages())
-            <nav class="ic-aksi-baris ic-jarak-atas" aria-label="Halaman galeri">
+            <nav class="ic-aksi-baris ic-aksi-baris--halaman" aria-label="Halaman galeri">
                 @if ($kenangan->onFirstPage())
                     <span class="ic-tombol ic-tombol--kecil ic-tombol--terang" aria-disabled="true">
                         <i class="bi bi-arrow-left" aria-hidden="true"></i> Lebih baru</span>

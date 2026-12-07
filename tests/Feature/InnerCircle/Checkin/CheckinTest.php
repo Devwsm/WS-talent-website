@@ -157,7 +157,7 @@ class CheckinTest extends TestCase
         $privat = $this->acara(['tipe' => 'private']);
         $kosong = $this->acara(['venue' => null]);
 
-        $this->checkin($m, $privat->token, $privat->kode)->assertSessionHasErrors(['kode' => 'Acara privat tidak bisa dipakai untuk check-in.']);
+        $this->checkin($m, $privat->token, $privat->kode)->assertSessionHasErrors(['kode' => 'Acara privat tidak punya check-in.']);
         $this->checkin($m, $kosong->token, $kosong->kode)->assertSessionHasErrors('kode');
         $this->assertSame(0, ic_poin::count());
     }

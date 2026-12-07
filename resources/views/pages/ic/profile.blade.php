@@ -72,8 +72,7 @@
         {{-- Pengaduan ada di sini (Akun dan privasi), bukan lagi kartu terpisah di atas. --}}
         <div class="ic-akun__bagian" id="pengaduan">
             <h3 class="ic-panel__judul">Ada kendala atau masukan?</h3>
-            <p class="ic-bantuan">Ceritakan kendala soal check-in, poin, GL gratis, hadiah, atau akunmu. Tim WSM akan
-                menindaklanjuti dan memberi kabar.</p>
+            <p class="ic-bantuan">Check-in, poin, GL, hadiah, atau akun bermasalah? Ceritakan, kami bantu.</p>
             <a class="ic-tombol ic-tombol--kecil" href="{{ route('ic.pengaduan') }}">Kirim pengaduan <i
                     class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>

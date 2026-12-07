@@ -13,8 +13,8 @@
     <p class="ic-eyebrow"><a class="ic-tautan" href="{{ route('ic.profil') }}"><i class="bi bi-arrow-left"
                 aria-hidden="true"></i> Profil</a></p>
     <h1 class="ic-judul">Pengaduan<span>.</span></h1>
-    <p class="ic-deskripsi">Ada kendala soal check-in, poin, GL gratis, hadiah, atau akunmu? Ceritakan di sini. Tim WSM
-        akan menindaklanjuti dan memberi kabar lewat halaman ini dan email.</p>
+    <p class="ic-deskripsi">Ada kendala soal check-in, poin, GL, hadiah, atau akun? Ceritakan di sini. Kami kabari lewat
+        halaman ini dan email.</p>
 
     <section class="ic-panel ic-jarak-atas" id="form-pengaduan" aria-labelledby="judul-form-pengaduan">
         <h2 class="ic-panel__judul" id="judul-form-pengaduan">Kirim pengaduan</h2>

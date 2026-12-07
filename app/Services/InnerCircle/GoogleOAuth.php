@@ -78,20 +78,20 @@ class GoogleOAuth
         if ($request->filled('error')) {
             throw new GoogleGagal($request->query('error') === 'access_denied'
                 ? 'Masuk dengan Google dibatalkan.'
-                : 'Google menolak permintaan masuk. Silakan coba lagi.');
+                : 'Google menolak permintaan masuk. Coba lagi ya.');
         }
 
         if (! is_array($sesi) || (time() - (int) ($sesi['dibuat'] ?? 0)) > self::BATAS_DETIK) {
-            throw new GoogleGagal('Sesi masuk sudah kedaluwarsa. Silakan coba lagi.');
+            throw new GoogleGagal('Sesi masuk sudah habis. Coba lagi ya.');
         }
 
         if (! hash_equals((string) $sesi['state'], (string) $request->query('state'))) {
-            throw new GoogleGagal('Permintaan masuk tidak valid. Silakan coba lagi.');
+            throw new GoogleGagal('Permintaan masuk tidak valid. Coba lagi ya.');
         }
 
         $kode = (string) $request->query('code');
         if ($kode === '') {
-            throw new GoogleGagal('Google tidak mengirim kode masuk. Silakan coba lagi.');
+            throw new GoogleGagal('Google tidak mengirim kode masuk. Coba lagi ya.');
         }
 
         try {
@@ -105,7 +105,7 @@ class GoogleOAuth
             ]);
         } catch (ConnectionException $e) {
             Log::warning('Masuk Google: gagal menghubungi Google', ['pesan' => $e->getMessage()]);
-            throw new GoogleGagal('Tidak bisa menghubungi Google saat ini. Silakan coba lagi sebentar lagi.');
+            throw new GoogleGagal('Google belum bisa dihubungi. Coba lagi sebentar lagi.');
         }
 
         if ($respons->failed()) {
@@ -114,7 +114,7 @@ class GoogleOAuth
                 'status' => $respons->status(),
                 'error' => $respons->json('error'),
             ]);
-            throw new GoogleGagal('Masuk dengan Google gagal. Silakan coba lagi.');
+            throw new GoogleGagal('Masuk dengan Google gagal. Coba lagi ya.');
         }
 
         return $this->periksaIdToken((string) $respons->json('id_token'), (string) $sesi['nonce']);
@@ -129,7 +129,7 @@ class GoogleOAuth
             : null;
 
         if (! is_array($klaim)) {
-            throw new GoogleGagal('Data dari Google tidak bisa dibaca. Silakan coba lagi.');
+            throw new GoogleGagal('Data dari Google tidak bisa dibaca. Coba lagi ya.');
         }
 
         $aud = $klaim['aud'] ?? null;
@@ -145,13 +145,13 @@ class GoogleOAuth
 
         if (! $valid) {
             Log::warning('Masuk Google: id_token gagal diperiksa (iss/aud/exp/nonce)');
-            throw new GoogleGagal('Data dari Google tidak valid. Silakan coba lagi.');
+            throw new GoogleGagal('Data dari Google tidak valid. Coba lagi ya.');
         }
 
         $diverifikasi = filter_var($klaim['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if (! filled($klaim['email'] ?? null) || ! $diverifikasi) {
-            throw new GoogleGagal('Email akun Google ini belum terverifikasi, jadi tidak bisa dipakai untuk masuk.');
+            throw new GoogleGagal('Email Google ini belum terverifikasi, jadi belum bisa dipakai masuk.');
         }
 
         return [

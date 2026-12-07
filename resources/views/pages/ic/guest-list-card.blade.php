@@ -27,8 +27,7 @@
             @if ($acaraTerbuka)
                 <section class="ic-kartu-gl__poin" aria-labelledby="judul-gl-poin">
                     <p class="ic-panel__judul" id="judul-gl-poin">Mau dapat +{{ ic_angka($poinGl) }} poin?</p>
-                    <p class="ic-bantuan">Setelah masuk, minta staf menunjukkan QR acara, lalu pindai QR itu untuk
-                        mencatat kehadiranmu.</p>
+                    <p class="ic-bantuan">Setelah masuk, pindai QR acara dari staf untuk mencatat kehadiranmu.</p>
                     @if ($statusCheckin === 'siap' && $terverifikasi)
                         {{-- Pemindai QR ada di halaman acara, jadi tombol ini membukanya. --}}
                         <a class="ic-tombol ic-tombol--penuh" href="{{ route('ic.acara.detail', $event->kode) }}">
@@ -40,8 +39,8 @@
                 </section>
             @endif
         @else
-            <p class="ic-bantuan">Kamu terpilih GL gratis. Kartu GL-mu belum bisa ditampilkan karena data akses acara
-                belum lengkap. Tim WSM akan mengabari lewat email dan halaman ini.</p>
+            <p class="ic-bantuan">Kamu menang GL gratis! Kartunya belum siap karena data akses acara belum lengkap. Kami
+                kabari lewat email dan halaman ini.</p>
         @endif
     </article>
 @endsection

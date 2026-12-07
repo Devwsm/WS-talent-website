@@ -88,26 +88,26 @@
                     <p class="ic-bantuan">
                         @switch($statusGl)
                             @case('buka')
-                                Masuk antrean sekarang. Antrean ditutup dan pemenang diundi acak {{ $jamUndian }}.
-                                Kamu boleh keluar dari antrean selama belum ditutup.
+                                Antri sekarang. Pemenang diundi acak {{ $jamUndian }}. Mau keluar? Bisa selama antrean belum
+                                ditutup.
                             @break
 
                             @case('antri')
-                                Kamu sudah di antrean. Hasil undian diumumkan {{ $jamUndian }}; pemenang mendapat kartu
-                                GL di halaman ini dan lewat email.
+                                Kamu sudah di antrean. Hasil diumumkan {{ $jamUndian }}. Pemenang dapat Kartu GL di halaman ini
+                                dan lewat email.
                             @break
 
                             @case('tidak_terpilih')
-                                Kali ini kamu belum terpilih GL. Kamu tetap bisa check-in saat check-in dibuka
-                                dan mendapat {{ ic_angka($poinMandiri) }} poin. Cukup tekan Check-in, tanpa QR.
+                                Kali ini belum terpilih. Kamu tetap bisa check-in saat dibuka dan dapat
+                                {{ ic_angka($poinMandiri) }} poin. Tekan Check-in, tanpa QR.
                             @break
 
                             @case('tertunda')
-                                Undian GL acara ini tertunda dan akan diumumkan tim WSM. Pantau halaman ini.
+                                Undian GL acara ini tertunda. Pantau halaman ini ya.
                             @break
 
                             @default
-                                Antrean GL untuk acara ini sudah ditutup.
+                                Antrean GL acara ini sudah ditutup.
                         @endswitch
                     </p>
                 </section>
@@ -121,7 +121,7 @@
                     <p class="ic-bantuan">
                         @if ($pengajuan->status === 'menunggu')
                             <b>Menunggu tim WSM.</b> Pengajuanmu ({{ $pengajuan->labelAlasan() }}) sedang diperiksa.
-                            Bila disetujui, poin check-in masuk otomatis.
+                            Kalau disetujui, poin masuk otomatis.
                         @elseif ($pengajuan->status === 'disetujui')
                             <b>Disetujui.</b> Poin check-in sudah masuk ke akunmu.
                         @else
@@ -137,11 +137,11 @@
                 <p class="ic-bantuan">{{ $event->pesanCheckin($statusCheckin) }}
                     @if ($statusCheckin !== 'sudah')
                         @if ($pemenangGl)
-                            Sebagai pemenang GL, tunjukkan Kartu GL ke staf untuk masuk. Mau dapat
-                            +{{ ic_angka($poinGl) }} poin? Minta staf menunjukkan QR acara, lalu pindai.
+                            Pemenang GL: tunjukkan Kartu GL ke staf untuk masuk. Mau +{{ ic_angka($poinGl) }} poin? Pindai
+                            QR acara dari staf.
                         @else
-                            Check-in memberi +{{ ic_angka($poinMandiri) }} poin, tanpa QR: kehadiranmu dinilai dari
-                            lokasi HP-mu. Check-in yang mencurigakan bisa ditarik poinnya oleh tim WSM.
+                            Check-in dapat +{{ ic_angka($poinMandiri) }} poin, tanpa QR. Kehadiranmu dicek dari lokasi HP.
+                            Check-in yang mencurigakan bisa dibatalkan.
                         @endif
                     @endif
                 </p>
@@ -188,8 +188,7 @@
 
                 <section class="ic-kartu-gl__poin" aria-labelledby="judul-gl-poin">
                     <p class="ic-panel__judul" id="judul-gl-poin">Mau dapat +{{ ic_angka($poinGl) }} poin?</p>
-                    <p class="ic-bantuan">Setelah masuk, minta staf menunjukkan QR acara, lalu pindai QR itu untuk
-                        mencatat kehadiranmu.</p>
+                    <p class="ic-bantuan">Setelah masuk, pindai QR acara dari staf untuk mencatat kehadiranmu.</p>
                     @if ($statusCheckin === 'sudah')
                         <button type="button" class="ic-tombol ic-tombol--penuh" disabled>Sudah check-in</button>
                     @elseif ($statusCheckin === 'siap' && $terverifikasi)
@@ -200,11 +199,11 @@
                     @endif
                 </section>
             @elseif ($statusGl === 'menang')
-                <p class="ic-bantuan">Kamu terpilih GL gratis. Kartu GL-mu belum bisa ditampilkan karena data akses acara
-                    belum lengkap. Tim WSM akan mengabari lewat email dan halaman ini.</p>
+                <p class="ic-bantuan">Kamu menang GL gratis! Kartunya belum siap karena data akses acara belum lengkap. Kami
+                    kabari lewat email dan halaman ini.</p>
             @else
-                <p class="ic-bantuan">Kali ini kamu belum terpilih GL gratis. Kamu tetap bisa check-in saat check-in dibuka
-                    dan mendapat {{ ic_angka($poinMandiri) }} poin, cukup tekan Check-in tanpa QR.</p>
+                <p class="ic-bantuan">Kali ini belum terpilih. Kamu tetap bisa check-in saat dibuka dan dapat
+                    {{ ic_angka($poinMandiri) }} poin. Tekan Check-in, tanpa QR.</p>
                 <button type="button" class="ic-tombol ic-tombol--terang ic-tombol--penuh"
                     data-ic-modal-tutup>Mengerti</button>
             @endif

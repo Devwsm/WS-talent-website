@@ -110,7 +110,7 @@ class ClaimService
         if ($pilihan === []) {
             $opsi = null;
         } elseif ($opsi === null) {
-            throw new KlaimGagal('Pilih salah satu hadiah dulu sebelum mengajukan.');
+            throw new KlaimGagal('Pilih hadiahnya dulu.');
         } elseif (! in_array($opsi, $pilihan, true)) {
             throw new KlaimGagal('Pilihan hadiah tidak valid. Muat ulang halaman lalu coba lagi.');
         }
@@ -122,7 +122,7 @@ class ClaimService
                 // Pendaftaran dengan kata sandi tidak membuktikan pemilik email (bisa memakai email orang lain), jadi
                 // hadiah baru bisa ditukar setelah email terverifikasi. Akun Google sudah terverifikasi sejak masuk.
                 if ($terkunci->email_verified_at === null) {
-                    throw new KlaimGagal('Verifikasi email dulu sebelum menukar hadiah. Buka email dari WS Inner Circle, atau kirim ulang dari halaman Hadiah.');
+                    throw new KlaimGagal('Verifikasi emailmu dulu untuk menukar hadiah. Cek email dari WS Inner Circle, atau kirim ulang di halaman Hadiah.');
                 }
 
                 $hadiah = ic_reward::query()->whereKey($reward->getKey())->lockForUpdate()->firstOrFail();
@@ -131,7 +131,7 @@ class ClaimService
                 }
 
                 if ($hadiah->stokHabis()) {
-                    throw new KlaimGagal('Stok hadiah ini sedang habis. Masuk daftar tunggu supaya kamu tahu saat stoknya tersedia lagi.');
+                    throw new KlaimGagal('Stok habis. Masuk daftar tunggu supaya tahu saat tersedia lagi.');
                 }
 
                 if ($terkunci->poin_total < $hadiah->harga_poin) {
@@ -147,7 +147,7 @@ class ClaimService
                     ->whereIn('status', ic_claim::statusMenunggu())
                     ->exists();
                 if ($berjalan) {
-                    throw new KlaimGagal('Penukaran hadiah ini masih berjalan. Tunggu sampai selesai sebelum menukar lagi.');
+                    throw new KlaimGagal('Penukaran hadiah ini masih diproses. Tunggu selesai dulu sebelum menukar lagi.');
                 }
 
                 $klaim = ic_claim::create([
@@ -204,7 +204,7 @@ class ClaimService
                         'dibatalkan' => 'Penukaran ini sudah dibatalkan.',
                         'ditolak' => 'Penukaran ini sudah ditolak.',
                         'selesai' => 'Penukaran ini sudah selesai.',
-                        default => 'Penukaran ini sudah diperiksa tim WSM, jadi tidak bisa dibatalkan lagi. Hubungi tim WSM bila perlu.',
+                        default => 'Penukaran ini sudah diproses tim WSM, jadi tidak bisa dibatalkan. Butuh bantuan? Kirim pengaduan.',
                     });
                 }
 

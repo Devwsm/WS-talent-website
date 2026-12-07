@@ -934,7 +934,7 @@ formCheckin?.addEventListener("submit", (e) => {
     if (!mandiri && !kode.value.trim()) {
         e.preventDefault();
         galatKode.textContent =
-            "Masukkan kode check-in dari panitia atau pindai QR di lokasi.";
+            "Masukkan kode check-in atau pindai QR di lokasi.";
         galatKode.hidden = false;
         kode.setAttribute("aria-invalid", "true");
         kode.focus();

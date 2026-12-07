@@ -54,7 +54,7 @@ class pemeriksaanController extends Controller
         $layanan->bersihkanGagalSesi($event->kode);
 
         return redirect()->route('ic.acara.detail', $event->kode)
-            ->with('ic_toast', 'Pengajuan terkirim. Tim WSM akan memeriksa kehadiranmu; statusnya tampil di halaman acara ini.');
+            ->with('ic_toast', 'Pengajuan terkirim. Statusnya tampil di halaman acara ini.');
     }
 
     private function anggota(): member

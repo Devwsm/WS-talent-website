@@ -55,7 +55,7 @@ class authController extends Controller
         if ($this->anggota()->diblokir()) {
             Auth::guard('member')->logout();
 
-            return back()->withErrors(['email' => 'Akun ini dinonaktifkan. Hubungi tim WSM bila ini keliru.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'Akun ini nonaktif. Merasa keliru? Hubungi tim WSM.'])->onlyInput('email');
         }
 
         // regenerate() mengganti ID sesi tanpa menghapus isinya (cegah session fixation, sesi admin aman).
@@ -104,7 +104,7 @@ class authController extends Controller
         $email->kirimVerifikasi($anggota);
 
         return redirect()->intended(route('ic.beranda'))
-            ->with('ic_toast', 'Selamat datang di WS Inner Circle! Cek emailmu untuk verifikasi sebelum mengajukan hadiah.');
+            ->with('ic_toast', 'Selamat datang di WS Inner Circle! Cek emailmu untuk verifikasi.');
     }
 
     /**
@@ -119,7 +119,7 @@ class authController extends Controller
 
         if (! $request->hasValidSignature()) {
             return redirect()->route('ic.hadiah')
-                ->with('ic_toast_galat', 'Tautan verifikasi sudah kedaluwarsa atau tidak valid. Kirim ulang email verifikasi dari halaman ini.');
+                ->with('ic_toast_galat', 'Tautan verifikasi sudah kedaluwarsa. Kirim ulang emailnya dari halaman ini.');
         }
 
         if ((int) $anggota->getKey() !== $id || ! hash_equals(sha1(mb_strtolower((string) $anggota->email)), $hash)) {
@@ -148,7 +148,7 @@ class authController extends Controller
 
         if (! $email->kirimVerifikasi($anggota)) {
             return redirect()->route('ic.hadiah')
-                ->with('ic_toast_galat', 'Layanan email verifikasi sedang padat hari ini. Coba lagi besok, atau hubungi admin.');
+                ->with('ic_toast_galat', 'Email verifikasi sedang padat hari ini. Coba lagi besok, atau kirim pengaduan.');
         }
 
         return redirect()->route('ic.hadiah')

@@ -87,7 +87,7 @@
         </div>
 
         @if ($komentar->hasPages())
-            <nav class="ic-aksi-baris ic-jarak-atas" aria-label="Halaman komentar">
+            <nav class="ic-aksi-baris ic-aksi-baris--halaman" aria-label="Halaman komentar">
                 @if ($komentar->onFirstPage())
                     <span class="ic-tombol ic-tombol--kecil ic-tombol--terang" aria-disabled="true">Sebelumnya</span>
                 @else

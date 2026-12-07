@@ -42,7 +42,7 @@ class PemeriksaanService
         }
 
         if (! $event->lokasi_aktif) {
-            throw new PemeriksaanGagal('Check-in acara ini belum bisa dibuka karena titik lokasi venue belum disiapkan tim WSM. Coba lagi nanti atau tanyakan ke panitia di venue.');
+            throw new PemeriksaanGagal('Check-in acara ini belum bisa dibuka karena titik lokasi venue belum disiapkan. Coba lagi nanti atau tanya staf di venue.');
         }
 
         $sekarang = now();

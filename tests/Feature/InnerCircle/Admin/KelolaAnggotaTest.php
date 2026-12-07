@@ -157,7 +157,7 @@ class KelolaAnggotaTest extends TestCase
 
         // Sandi benar: ditolak dengan pesan khusus.
         $this->post(route('ic.masuk.proses'), ['email' => 'a@contoh.test', 'sandi' => 'rahasia123'])
-            ->assertSessionHasErrors(['email' => 'Akun ini dinonaktifkan. Hubungi tim WSM bila ini keliru.']);
+            ->assertSessionHasErrors(['email' => 'Akun ini nonaktif. Merasa keliru? Hubungi tim WSM.']);
         $this->assertGuest('member');
 
         // Sandi salah: pesan umum yang sama seperti biasa (tidak membocorkan status akun).

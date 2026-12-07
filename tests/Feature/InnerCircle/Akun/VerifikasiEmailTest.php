@@ -46,7 +46,8 @@ class VerifikasiEmailTest extends TestCase
             'nama' => 'Rani',
             'email' => 'rani@contoh.test',
             'sandi' => 'Rahasia123',
-            'setuju_privasi' => 1, 'sandi_confirmation' => 'Rahasia123',
+            'setuju_privasi' => 1,
+            'sandi_confirmation' => 'Rahasia123',
         ]);
     }
 
@@ -68,7 +69,7 @@ class VerifikasiEmailTest extends TestCase
 
         $this->actingAs($m, 'member')->post(route('ic.hadiah.tukar', $id))
             ->assertRedirect(route('ic.hadiah') . '#klaim')
-            ->assertSessionHas('ic_toast_galat', fn($pesan) => str_contains($pesan, 'Verifikasi email dulu'));
+            ->assertSessionHas('ic_toast_galat', fn($pesan) => str_contains($pesan, 'Verifikasi emailmu dulu'));
         $this->assertSame(0, ic_claim::count());
         $this->assertSame(160000, $m->fresh()->poin_total); // poin tidak ditahan bila ditolak
 
@@ -222,7 +223,8 @@ class VerifikasiEmailTest extends TestCase
             'token' => $token,
             'email' => $m->email,
             'sandi' => $sandi,
-            'setuju_privasi' => 1, 'sandi_confirmation' => $sandi,
+            'setuju_privasi' => 1,
+            'sandi_confirmation' => $sandi,
         ]);
 
         $kirim('lemahsekali1')->assertSessionHasErrors('sandi');

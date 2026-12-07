@@ -64,7 +64,7 @@ class GoogleAkun
             });
         } catch (UniqueConstraintViolationException) {
             // Dua proses masuk bersamaan untuk orang yang sama: yang kalah diminta mengulang.
-            throw new GoogleGagal('Terjadi benturan data saat membuat akun. Silakan coba lagi.');
+            throw new GoogleGagal('Ada benturan data saat membuat akun. Coba lagi ya.');
         }
     }
 

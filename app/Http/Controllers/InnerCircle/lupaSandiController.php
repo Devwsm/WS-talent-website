@@ -80,7 +80,7 @@ class lupaSandiController extends Controller
 
         if ($status !== Password::PASSWORD_RESET) {
             return back()
-                ->withErrors(['email' => 'Tautan ini sudah kedaluwarsa atau tidak valid. Minta tautan baru dari halaman Lupa kata sandi.'])
+                ->withErrors(['email' => 'Tautan ini sudah kedaluwarsa. Minta tautan baru di halaman Lupa kata sandi.'])
                 ->onlyInput('email');
         }
 

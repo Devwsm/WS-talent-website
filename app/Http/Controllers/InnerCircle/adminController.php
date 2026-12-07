@@ -37,6 +37,7 @@ use App\Services\InnerCircle\LokasiService;
 use App\Services\InnerCircle\KenanganService;
 use App\Services\InnerCircle\KlaimGagal;
 use App\Services\InnerCircle\PengumumanService;
+use App\Services\InnerCircle\PerhatianRingkasan;
 use App\Services\InnerCircle\QrService;
 use App\Services\InnerCircle\SinkronGagal;
 use App\Services\InnerCircle\PoinService;
@@ -63,58 +64,35 @@ class adminController extends Controller
     private const PER_HALAMAN_PENGUMUMAN = 15;
     private const PER_HALAMAN_KENANGAN = 12;
 
-    public function ringkasan(CheckinService $checkin, TrenRingkasan $tren)
+    public function ringkasan(CheckinService $checkin, TrenRingkasan $tren, PerhatianRingkasan $perhatian)
     {
         $sekarang = now();
-
-        $berikutnya = ic_event::query()
-            ->where('tanggal', '>=', $sekarang->copy()->subDay()->toDateString())
-            ->orderBy('tanggal')
-            ->orderBy('id_event')
-            ->get()
-            ->first(fn(ic_event $e) => $e->bisa_checkin && ($e->status_waktu !== 'lewat' || $e->dalamJendela($sekarang)));
+        $errorLog = log_error::query()->where('area', AreaLog::INNER_CIRCLE)->where('selesai', false)->count();
+        $kerja = $perhatian->susun($sekarang, $errorLog);
 
         return $this->tampil('overview', [
+            // Yang menunggu tindakan tim (diurut dari yang paling mendesak) dan acara 7 hari ke depan beserta kesiapannya.
+            'perhatian' => $kerja['perhatian'],
+            'acaraDekat' => $kerja['acara'],
+            // Angka singkat, sengaja sedikit: detailnya ada di tab masing-masing.
             'ringkasan' => (object) [
                 'anggota_total' => member::query()->count(),
                 'kehadiran_terverifikasi' => ic_poin::query()->where('sumber', 'checkin')->count(),
-                'klaim_menunggu' => ic_claim::query()->whereIn('status', ic_claim::statusMenunggu())->count(),
-                'pengaduan_terbuka' => ic_pengaduan::query()->whereIn('status', ic_pengaduan::statusTerbuka())->count(),
                 'acara_aktif' => $checkin->eventTerbuka($sekarang)->count(),
-                'acara_berikutnya' => $berikutnya,
+            ],
+            'angka' => (object) [
+                'pengumuman_tayang' => ic_broadcast::query()->tayang()->count(),
+                'kenangan_tayang' => ic_memory::query()->tayang()->count(),
             ],
             // Grafik tren: pendaftaran per minggu (12 minggu) dan check-in per acara (8 acara terakhir).
             'tren' => (object) [
                 'pendaftaran' => $tren->pendaftaranMingguan(12, $sekarang),
                 'checkin' => $tren->checkinPerAcara(8, $sekarang),
             ],
-            // Lima pengajuan tertua yang menunggu (yang paling lama dulu), array supaya `empty()` di view bekerja.
-            'klaimMenunggu' => ic_claim::query()
-                ->with(['reward', 'member'])
-                ->whereIn('status', ic_claim::statusMenunggu())
-                ->orderBy('created_at')
-                ->orderBy('id_claim')
-                ->limit(5)
-                ->get()
-                ->all(),
-            // Ringkasan bagian lain, supaya halaman ini jadi gambaran lengkap seperti Dashboard CMS Artis.
-            'angka' => (object) [
-                'pengumuman_tayang' => ic_broadcast::query()->tayang()->count(),
-                'kenangan_tayang' => ic_memory::query()->tayang()->count(),
-                'kenangan_disembunyikan' => ic_memory::query()->where('status', ic_memory::DISEMBUNYIKAN)->count(),
-            ],
-            'anggotaBaru' => member::query()->orderByDesc('id_member')->limit(5)->get(),
-            'hadiahTahap' => ic_reward::query()
-                ->withCount(['klaim as klaim_menunggu' => fn($q) => $q->whereIn('status', ic_claim::statusMenunggu())])
-                ->orderByDesc('aktif')
-                ->orderBy('urutan')
-                ->orderBy('harga_poin')
-                ->get(),
-            'pengumumanTerbaru' => ic_broadcast::query()->orderByDesc('terbit_pada')->orderByDesc('id_broadcast')->limit(3)->get(),
-            'kenanganTerbaru' => ic_memory::query()->with('member')->orderByDesc('id_memory')->limit(3)->get(),
-            // Log CMS Inner Circle: jumlah masalah yang masih terbuka dan tiga aktivitas admin terakhir.
+            'anggotaBaru' => member::query()->orderByDesc('id_member')->limit(3)->get(),
+            // Log CMS Inner Circle: masalah yang masih terbuka dan tiga aktivitas tim terakhir.
             'logRingkas' => (object) [
-                'error_terbuka' => log_error::query()->where('area', AreaLog::INNER_CIRCLE)->where('selesai', false)->count(),
+                'error_terbuka' => $errorLog,
                 'aktivitas' => log_aktivitas::query()
                     ->where('kategori', 'inner-circle')
                     ->orderByDesc('created_at')

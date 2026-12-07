@@ -128,7 +128,7 @@ class AturanCheckinBaruTest extends TestCase
         $e = $this->acara();
         $m = $this->anggota();
 
-        $this->scan($m, $e)->assertSessionHasErrors(['kode' => 'Pemindaian QR hanya untuk pemenang GL gratis. Check-in biasa tidak perlu QR: tekan Check-in dan izinkan akses lokasi.']);
+        $this->scan($m, $e)->assertSessionHasErrors(['kode' => 'QR khusus pemenang GL. Check-in biasa tanpa QR: tekan Check-in dan izinkan akses lokasi.']);
         $this->assertSame(0, ic_poin::count());
         $this->assertSame(0, $m->fresh()->poin_total);
 
@@ -230,7 +230,7 @@ class AturanCheckinBaruTest extends TestCase
         $m = $this->anggota();
         $this->menang($m, $e);
 
-        $this->mandiri($m, $e)->assertSessionHasErrors(['kode' => 'Kamu terpilih GL gratis di acara ini, jadi check-in dilakukan dengan memindai QR di pintu. Tombol check-in mandiri ditutup supaya poinmu tidak dobel.']);
+        $this->mandiri($m, $e)->assertSessionHasErrors(['kode' => 'Kamu menang GL di acara ini, jadi check-in lewat pindai QR di pintu.']);
         $this->assertSame(0, ic_poin::count());
 
         // Lewat QR pemenang tetap bisa, dan hanya satu kali.

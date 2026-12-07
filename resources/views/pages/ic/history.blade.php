@@ -29,7 +29,7 @@
     </div>
 
     @if ($riwayat->hasPages())
-        <nav class="ic-aksi-baris" aria-label="Halaman riwayat">
+        <nav class="ic-aksi-baris ic-aksi-baris--halaman" aria-label="Halaman riwayat">
             @if ($riwayat->onFirstPage())
                 <span class="ic-tombol ic-tombol--kecil ic-tombol--terang" aria-disabled="true">← Lebih baru</span>
             @else

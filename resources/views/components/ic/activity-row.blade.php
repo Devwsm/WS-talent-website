@@ -49,8 +49,7 @@
                 @if ($ci)
                     <section class="ic-kartu-gl__poin" aria-label="Check-in acara">
                         <p class="ic-panel__judul">Mau dapat +{{ ic_angka($ci['poin']) }} poin?</p>
-                        <p class="ic-bantuan">Setelah masuk, minta staf menunjukkan QR acara, lalu pindai QR itu untuk
-                            mencatat kehadiranmu.</p>
+                        <p class="ic-bantuan">Setelah masuk, pindai QR acara dari staf untuk mencatat kehadiranmu.</p>
                         @if ($ci['status'] === 'sudah')
                             <button type="button" class="ic-tombol ic-tombol--penuh" disabled>Sudah check-in</button>
                         @elseif ($ci['status'] === 'siap' && $terverifikasi)

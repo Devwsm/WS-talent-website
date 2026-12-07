@@ -5118,5 +5118,24 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin: 4px 0 12px;
+    margin: 14px 0 16px;
+}
+
+/* ---------- Perapian jarak ---------- */
+/* Tautan kembali (min-height 44px) diikuti judul bagian yang bermargin atas 40px membuat celah terlalu lebar. */
+.ic-tautan + .ic-judul-bagian,
+.ic-tautan + .ic-bagian-kepala,
+.ic-tautan + h1 {
+    margin-top: 6px;
+}
+/* Tautan "lihat semua" tepat di bawah panel atau daftar: beri napas tipis. */
+.ic-panel + .ic-tautan,
+.ic-daftar + .ic-tautan {
+    margin-top: 10px;
+}
+/* Baris halaman (Lebih baru / Halaman X dari Y / Lebih lama): sejajar vertikal dan merata ke kiri-kanan. */
+.ic-aksi-baris--halaman {
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 22px;
 }

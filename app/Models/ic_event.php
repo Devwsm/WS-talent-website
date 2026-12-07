@@ -313,9 +313,9 @@ class ic_event extends Model
         $format = fn(Carbon $w) => $w->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') . ' WIB';
 
         return match ($status) {
-            'sudah' => 'Kamu sudah check-in di acara ini. Satu acara hanya memberi poin satu kali.',
+            'sudah' => 'Kamu sudah check-in di acara ini. Poin acara hanya diberikan sekali.',
             'belum' => 'Check-in belum dibuka. Dibuka ' . $format($this->jendela_buka) . '.',
-            'tutup' => 'Check-in untuk acara ini sudah ditutup.',
+            'tutup' => 'Check-in acara ini sudah ditutup.',
             default => 'Check-in dibuka sampai ' . $format($this->jendela_tutup) . '.',
         };
     }

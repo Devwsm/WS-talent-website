@@ -46,7 +46,7 @@ class googleController extends Controller
 
         // Identitas Google sudah terbukti; akun yang dinonaktifkan admin tetap tidak boleh masuk.
         if ($anggota->diblokir()) {
-            return redirect()->route('ic.masuk')->withErrors(['google' => 'Akun ini dinonaktifkan. Hubungi tim WSM bila ini keliru.']);
+            return redirect()->route('ic.masuk')->withErrors(['google' => 'Akun ini nonaktif. Merasa keliru? Hubungi tim WSM.']);
         }
 
         Auth::guard('member')->login($anggota);

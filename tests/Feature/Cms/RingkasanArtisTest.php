@@ -70,4 +70,22 @@ class RingkasanArtisTest extends TestCase
 
         $this->dashboard()->assertSee('1 masalah masih terbuka');
     }
+
+    public function test_perlu_perhatian_memuat_yang_kosong_dan_masalah_log_dengan_yang_mendesak_di_atas(): void
+    {
+        log_error::create(['fingerprint' => 'a', 'area' => 'artis', 'kelas' => 'RuntimeException', 'pesan' => 'x', 'jumlah' => 1, 'selesai' => false, 'terakhir_pada' => now()]);
+
+        $html = $this->dashboard()->assertSee('Perlu perhatian')
+            ->assertSee('Ada masalah di log')->assertSee('Header beranda masih kosong')
+            ->assertSee('Hero profil belum diisi')->assertSee('Belum ada banner')->assertSee('Belum ada berita')
+            ->getContent();
+
+        $this->assertLessThan(strpos($html, 'Header beranda masih kosong'), strpos($html, 'Ada masalah di log'));
+    }
+
+    public function test_tanpa_masalah_log_tidak_masuk_perlu_perhatian_dan_preview_situs_dilipat(): void
+    {
+        $this->dashboard()->assertDontSee('Ada masalah di log')
+            ->assertSee('Lihat preview isi situs')->assertSee('<details', false);
+    }
 }
