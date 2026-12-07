@@ -135,7 +135,8 @@ class DetailAcaraAnggotaTest extends TestCase
             ->assertSee('Malam seru bersama Whisnu.')
             ->assertSee('Antri GL')
             ->assertSee('Check-in dibuka')
-            ->assertSee('data-ic-bagikan', false)
+            ->assertSee('data-ab-bagikan', false)       // satu tombol bagikan: kartu gambar
+            ->assertDontSee('data-ic-bagikan', false)
             ->assertDontSee('wsgl-rahasia')
             ->assertDontSee('sandi-rahasia-9');
     }

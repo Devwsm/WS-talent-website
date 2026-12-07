@@ -218,23 +218,6 @@ document.addEventListener("submit", async (e) => {
     form.requestSubmit();
 });
 
-// Tombol bagikan di halaman detail acara: lembar bagikan bawaan HP bila ada, kalau tidak tautannya disalin.
-document.addEventListener("click", async (e) => {
-    const tombol = e.target.closest("[data-ic-bagikan]");
-    if (!tombol) return;
-    const { judul, url } = tombol.dataset;
-    try {
-        if (navigator.share) {
-            await navigator.share({ title: judul, url });
-            return;
-        }
-        await navigator.clipboard.writeText(url);
-        toast.fire({ icon: "success", title: "Tautan acara disalin." });
-    } catch (galat) {
-        // Dibatalkan anggota atau izin ditolak: tidak perlu pesan.
-    }
-});
-
 // Pengaman kirim ganda: setelah form data-ic-sekali terkirim, tombolnya dikunci. Klik kedua tidak
 // pernah sampai ke server; bila sampai juga (dua tab), kunci unik di database yang menolaknya.
 document.addEventListener("submit", (e) => {

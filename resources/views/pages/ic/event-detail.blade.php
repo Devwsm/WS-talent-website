@@ -66,27 +66,22 @@
         <div class="ic-acara__isi">
             <div class="ic-acara__judul-baris">
                 <h1 class="ic-acara__judul">{{ $event->venue }}</h1>
-                <div class="ic-acara__bagikan-grup">
-                    {{-- Kartu gambar untuk di-pamer ke story (kanvas di browser, lihat resources/js/acara-bagikan.js). Teksnya
-                         beda menurut keadaan GL anggota: belum antri, sudah antri, menang, atau belum terpilih. --}}
-                    <button type="button" class="ic-acara__bagikan" data-ic-modal-buka="modal-bagikan-acara"
-                        data-ab-bagikan data-ab-venue="{{ $event->venue }}" data-ab-kota="{{ $event->kota }}"
-                        data-ab-hari="{{ $event->tanggal->locale('id')->translatedFormat('l') }}"
-                        data-ab-tanggal="{{ $event->tanggal->locale('id')->translatedFormat('j M Y') }}"
-                        data-ab-tipe="{{ $tipe['label'] }}" data-ab-poster="{{ $event->poster_url }}"
-                        data-ab-gl="{{ $event->punya_gl ? '1' : '0' }}"
-                        data-ab-mode="{{ $modeRebutan ? 'rebutan' : 'undian' }}" data-ab-status="{{ $statusBagikan }}"
-                        data-ab-nama="{{ $member->nama }}"
-                        data-ab-avatar="{{ !empty($member->avatar) ? \Illuminate\Support\Facades\Storage::url($member->avatar) : '' }}"
-                        data-ab-emoji="{{ $member->avatar_emoji ?? '😎' }}" data-ab-tautan="{{ route('ic.undangan') }}"
-                        data-ab-logo="{{ asset('aset/inner-circle/logo/wsic-wordmark.webp') }}"
-                        aria-label="Bikin kartu pamer acara ini">
-                        <i class="bi bi-image" aria-hidden="true"></i></button>
-                    <button type="button" class="ic-acara__bagikan" data-ic-bagikan
-                        data-judul="{{ $event->venue }}{{ $event->kota ? ', ' . $event->kota : '' }}"
-                        data-url="{{ route('ic.acara.detail', $event->kode) }}" aria-label="Bagikan acara ini">
-                        <i class="bi bi-box-arrow-up" aria-hidden="true"></i></button>
-                </div>
+                {{-- Satu tombol bagikan: membuka kartu gambar untuk di-pamer ke story (kanvas di browser, lihat
+                     resources/js/acara-bagikan.js). Teksnya beda menurut keadaan GL anggota: belum antri, sudah antri,
+                     menang, atau belum terpilih. --}}
+                <button type="button" class="ic-acara__bagikan" data-ic-modal-buka="modal-bagikan-acara" data-ab-bagikan
+                    data-ab-venue="{{ $event->venue }}" data-ab-kota="{{ $event->kota }}"
+                    data-ab-hari="{{ $event->tanggal->locale('id')->translatedFormat('l') }}"
+                    data-ab-tanggal="{{ $event->tanggal->locale('id')->translatedFormat('j M Y') }}"
+                    data-ab-tipe="{{ $tipe['label'] }}" data-ab-poster="{{ $event->poster_url }}"
+                    data-ab-gl="{{ $event->punya_gl ? '1' : '0' }}"
+                    data-ab-mode="{{ $modeRebutan ? 'rebutan' : 'undian' }}" data-ab-status="{{ $statusBagikan }}"
+                    data-ab-nama="{{ $member->nama }}"
+                    data-ab-avatar="{{ !empty($member->avatar) ? \Illuminate\Support\Facades\Storage::url($member->avatar) : '' }}"
+                    data-ab-emoji="{{ $member->avatar_emoji ?? '😎' }}" data-ab-tautan="{{ route('ic.undangan') }}"
+                    data-ab-logo="{{ asset('aset/inner-circle/logo/wsic-wordmark.webp') }}" aria-label="Bagikan acara ini"
+                    title="Bagikan acara ini">
+                    <i class="bi bi-box-arrow-up" aria-hidden="true"></i></button>
             </div>
 
             <ul class="ic-acara__meta">
@@ -267,11 +262,9 @@
                     aria-label="Pratinjau kartu pamer acara {{ $event->venue }}"></canvas>
             </div>
             <p class="ic-bantuan" role="status" aria-live="polite" data-ab-status></p>
-            <div class="ic-bagikan__acak">
-                <button type="button" class="ic-tombol ic-tombol--kecil ic-tombol--terang" data-ab-aksi-acak disabled>
+            <div class="ic-bagikan__aksi">
+                <button type="button" class="ic-tombol ic-tombol--terang ic-bagikan__acak" data-ab-aksi-acak disabled>
                     <i class="bi bi-shuffle" aria-hidden="true"></i> Ganti teksnya</button>
-            </div>
-            <div class="ic-aksi-form">
                 <button type="button" class="ic-tombol ic-tombol--terang" data-ab-aksi-unduh disabled>
                     <i class="bi bi-download" aria-hidden="true"></i> Simpan gambar</button>
                 <button type="button" class="ic-tombol" data-ab-aksi-bagikan disabled>

@@ -6,7 +6,7 @@
  * public/aset/game-mambo di domain yang sama, jadi kanvas tidak "tercemar" dan bisa diekspor jadi PNG.
  *
  * Area aman story: Instagram menutup kira-kira 250 px teratas dan terbawah (profil dan kolom balas), jadi semua isi
- * penting ditaruh di antara y = 230 dan y = 1690.
+ * penting ditaruh di antara y = 170 dan y = 1730 (sisanya diisi gambar latar, bukan dibiarkan kosong).
  */
 import {
     FONT,
@@ -90,7 +90,7 @@ export async function gambarKartu(kanvas, data) {
         const lw = 450;
         const lh = (logo.height / logo.width) * lw;
         c.imageSmoothingEnabled = true;
-        c.drawImage(warnai(logo, "#ffffff"), 80, 222, lw, lh);
+        c.drawImage(warnai(logo, "#ffffff"), 80, 170, lw, lh);
         c.imageSmoothingEnabled = false;
     } else {
         c.fillStyle = "#fff";
@@ -98,18 +98,18 @@ export async function gambarKartu(kanvas, data) {
         c.fillText("WS INNER CIRCLE", 80, 300);
     }
     c.fillStyle = KUNING;
-    kotakBulat(c, 600, 262, 400, 78, 39);
+    kotakBulat(c, 600, 210, 400, 78, 39);
     c.fill();
     c.fillStyle = "#3a2300";
     c.font = `800 31px ${FONT}`;
     c.textAlign = "center";
-    c.fillText("✦ PINEAPPLE CATCHER", 800, 313);
+    c.fillText("✦ PINEAPPLE CATCHER", 800, 261);
     c.textAlign = "left";
 
     // ---- Skor besar ----
     c.fillStyle = "#8fe0f5";
     c.font = `800 44px ${FONT}`;
-    c.fillText("REKOR GUE", 80, 500);
+    c.fillText("REKOR GUE", 80, 470);
 
     c.save();
     c.shadowColor = "rgba(0,0,0,.35)";
@@ -117,10 +117,10 @@ export async function gambarKartu(kanvas, data) {
     c.shadowOffsetY = 10;
     const ukuranSkor = pasKan(c, data.skor, "italic 800", 320, L - 160, 120);
     c.fillStyle = KUNING;
-    c.fillText(data.skor, 74, 500 + ukuranSkor * 0.86);
+    c.fillText(data.skor, 74, 470 + ukuranSkor * 0.86);
     c.restore();
 
-    const yPoin = 500 + ukuranSkor * 0.86 + 82;
+    const yPoin = 470 + ukuranSkor * 0.86 + 82;
     c.fillStyle = "#fff";
     c.font = `700 52px ${FONT}`;
     c.fillText("poin di Pineapple Catcher", 80, yPoin);
@@ -137,7 +137,7 @@ export async function gambarKartu(kanvas, data) {
     }
 
     // ---- Baris anggota: foto/emoji + nama ----
-    const yAng = 1110;
+    const yAng = 1140;
     c.save();
     c.beginPath();
     c.arc(140, yAng, 64, 0, Math.PI * 2);
@@ -185,7 +185,7 @@ export async function gambarKartu(kanvas, data) {
     c.shadowBlur = 18;
     const ukuranAjak = pasKan(c, "Berani", "italic 800", 88, 540, 56);
     const barisAjak = bungkus(c, data.ajakan, 540, 3);
-    let y = 1330;
+    let y = 1365;
     for (const b of barisAjak) {
         c.font = `italic 800 ${ukuranAjak}px ${FONT}`;
         c.fillText(b.toUpperCase(), 80, y);
@@ -197,21 +197,22 @@ export async function gambarKartu(kanvas, data) {
     const tw = 100 * skalaTokoh;
     const th = 147 * skalaTokoh;
     const tx = 690;
-    const ty = 1580 - th;
+    const alasTokoh = 1650;
+    const ty = alasTokoh - th;
     // bayangan di pasir
     c.fillStyle = "rgba(0,0,0,.22)";
     c.beginPath();
-    c.ellipse(tx + tw / 2, 1580 - 6, 105, 19, 0, 0, Math.PI * 2);
+    c.ellipse(tx + tw / 2, alasTokoh - 6, 105, 19, 0, 0, Math.PI * 2);
     c.fill();
     if (tokoh) c.drawImage(tokoh, tx, ty, tw, th);
     if (keranjang) c.drawImage(keranjang, tx, ty, tw, th);
 
     // nanas dan botol berjatuhan
     const jatuh = [
-        [nanas, 700, 1340, 3.2, -0.2],
-        [nanas, 930, 1410, 2.8, 0.25],
-        [botol, 890, 1250, 3.0, 0.2],
-        [nanas, 650, 1500, 2.4, 0.1],
+        [nanas, 700, 1410, 3.2, -0.2],
+        [nanas, 930, 1480, 2.8, 0.25],
+        [botol, 890, 1320, 3.0, 0.2],
+        [nanas, 650, 1570, 2.4, 0.1],
     ];
     for (const [g, x, yy, s, rot] of jatuh) {
         if (!g) continue;
@@ -230,12 +231,12 @@ export async function gambarKartu(kanvas, data) {
 
     // ---- Ajakan bawah: tautan ----
     c.fillStyle = KUNING;
-    kotakBulat(c, 80, 1595, L - 160, 92, 46);
+    kotakBulat(c, 80, 1636, L - 160, 92, 46);
     c.fill();
     c.fillStyle = "#3a2300";
     const ukuranUrl = pasKan(c, data.tautanPendek, "800", 42, L - 260, 26);
     c.textAlign = "center";
-    c.fillText(data.tautanPendek, L / 2, 1595 + 46 + ukuranUrl * 0.35);
+    c.fillText(data.tautanPendek, L / 2, 1636 + 46 + ukuranUrl * 0.35);
     c.textAlign = "left";
 }
 

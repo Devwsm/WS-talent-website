@@ -86,8 +86,8 @@ class BagikanAcaraTest extends TestCase
             ->assertSee('data-ab-kota="Jakarta"', false)
             ->assertSee('data-ab-nama="' . $m->nama . '"', false)
             ->assertSee('data-ab-tautan="' . route('ic.undangan') . '"', false)
-            // Tombol bagikan tautan yang lama tetap ada.
-            ->assertSee('data-ic-bagikan', false)
+            // Tombol bagikan tautan yang lama sudah diganti; hanya ada satu tombol bagikan (kartu gambar).
+            ->assertDontSee('data-ic-bagikan', false)
             // Data akses acara tidak boleh ikut tertanam di kartu.
             ->assertDontSee('wsgl-rahasia')
             ->assertDontSee('sandi-rahasia-9');

@@ -1,5 +1,5 @@
 {{-- Tab Game di Komunitas: hero bergambar (aset Mambo Jambo) + tiga kartu aturan singkat. Variabel: $member, $ringkasanGame, $teksGame.
-     Semua teks tetap diambil dari ic_teks()/ic_html() supaya bisa diubah dari CMS; hanya aset gambarnya yang tetap. --}}
+    Semua teks tetap diambil dari ic_teks()/ic_html() supaya bisa diubah dari CMS; hanya aset gambarnya yang tetap. --}}
 @php
     $bisaMain = $member->email_verified_at !== null && !$member->diblokir();
     $aset = asset('aset/game-mambo');
@@ -197,7 +197,7 @@
                         aria-label="Pratinjau kartu skor Pineapple Catcher"></canvas>
                 </div>
                 <p class="ic-bantuan" role="status" aria-live="polite" data-gk-status></p>
-                <div class="ic-aksi-form">
+                <div class="ic-bagikan__aksi">
                     <button type="button" class="ic-tombol ic-tombol--terang" data-gk-aksi-unduh disabled>
                         <i class="bi bi-download" aria-hidden="true"></i>
                         {{ ic_teks('komunitas.game.bagikan.unduh') }}</button>
