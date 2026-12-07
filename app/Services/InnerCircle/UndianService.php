@@ -19,7 +19,12 @@ use Throwable;
  * - Manual: `undi()` oleh admin ("Undi sekarang", wajib alasan), `tunda()` dan `lanjutkan()`.
  *
  * Undian hanya sah sekali per acara: baris acara dikunci dan status dibaca ulang di dalam transaksi, hasilnya
- * (status_undian = selesai) terkunci. Pemilihan memakai random_int (acak yang aman), bukan urutan daftar.
+ * (status_undian = selesai) terkunci. Sistem `undian`: pemilihan memakai random_int (acak yang aman), bukan urutan
+ * daftar. Sistem `rebutan` (first come, first served): tidak ada acak, semua yang memegang slot pukul 18.00 dikunci
+ * jadi pemenang menurut urutan mendaftar (kuota sudah dijaga sejak anggota mengambil slot, lihat GlService::antri).
+ *
+ * Undian/penguncian terjadi pukul 18.00 WIB, tetapi HASIL dibuka ke anggota hari H pukul 21.00 WIB untuk kedua sistem:
+ * email Kartu GL ditahan sampai jam itu (batch pertama di akhir jalankan(), sisanya oleh ic:kartu-gl-sisa).
  */
 class UndianService
 {
@@ -89,7 +94,8 @@ class UndianService
         }
 
         $ringkas = $this->jalankan($event, now(), true);
-        $this->catat($pelaku, 'Undi GL sekarang', $event, "Alasan: {$alasan}. Peserta {$ringkas['peserta']}, pemenang {$ringkas['pemenang']}.");
+        $aksi = $event->gl_rebutan ? 'Kunci rebutan GL sekarang' : 'Undi GL sekarang';
+        $this->catat($pelaku, $aksi, $event, "Alasan: {$alasan}. Peserta {$ringkas['peserta']}, pemenang {$ringkas['pemenang']}.");
 
         return $ringkas;
     }
@@ -125,7 +131,7 @@ class UndianService
             return 'tertunda';
         }
 
-        $this->catat('sistem', 'Undian GL otomatis', $event, "Peserta {$ringkas['peserta']}, pemenang {$ringkas['pemenang']}.");
+        $this->catat('sistem', $event->gl_rebutan ? 'Rebutan GL dikunci otomatis' : 'Undian GL otomatis', $event, "Peserta {$ringkas['peserta']}, pemenang {$ringkas['pemenang']}.");
 
         return 'selesai';
     }
@@ -160,7 +166,7 @@ class UndianService
                 }
 
                 $e->forceFill(['status_undian' => ic_event::UNDIAN_TERTUNDA])->save();
-                $this->catat('sistem', 'Undian GL tertunda', $e, 'Kuota, username, atau sandi acara belum lengkap saat waktu undian tiba. Antrean ditutup.');
+                $this->catat('sistem', $e->gl_rebutan ? 'Rebutan GL tertunda' : 'Undian GL tertunda', $e, 'Kuota, username, atau sandi acara belum lengkap saat waktu undian tiba. Antrean ditutup.');
 
                 return null;
             }
@@ -177,7 +183,10 @@ class UndianService
                 && ! $b->anggota->diblokir()
                 && $b->anggota->email_verified_at !== null);
 
-            $urutan = $this->acak($layak->pluck('id_antrean')->all());
+            // Rebutan: urutan datang (id antrean naik) menentukan, tanpa acak. Undian: acak aman.
+            $urutan = $e->gl_rebutan
+                ? $layak->sortBy('id_antrean')->pluck('id_antrean')->values()->all()
+                : $this->acak($layak->pluck('id_antrean')->all());
             $menang = array_slice($urutan, 0, (int) $e->kuota_gl);
 
             foreach ($menang as $i => $id) {
@@ -198,9 +207,12 @@ class UndianService
             return ['peserta' => $antrean->count(), 'pemenang' => count($menang)];
         });
 
-        // Email setelah transaksi selesai: gagal kirim tidak membatalkan hasil undian.
+        // Email setelah transaksi selesai: gagal kirim tidak membatalkan hasil undian. Email Kartu GL baru dikirim
+        // setelah jam pengumuman (hari H 21.00 WIB); sebelum itu ditahan dan dikirim bertahap oleh jadwal ic:kartu-gl-sisa.
         if ($ringkas !== null) {
             $event->refresh();
+        }
+        if ($ringkas !== null && $event->hasilTerbuka($sekarang)) {
             // Hanya batch pertama yang dikirim sekarang; sisanya dikirim bertahap oleh jadwal ic:kartu-gl-sisa.
             ic_gl_antrean::query()->with('anggota')->whereIn('id_antrean', $pemenangId)->get()
                 ->take((int) config('inner_circle.gl.kartu_per_menit', 30))

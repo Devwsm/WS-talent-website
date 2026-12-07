@@ -56,12 +56,16 @@ class memberController extends Controller
      */
     private function glSaya(member $anggota)
     {
+        $gl = app(GlService::class);
+
         return ic_gl_antrean::query()
             ->with('event')
             ->where('member_id', $anggota->getKey())
             ->whereIn('status', [ic_gl_antrean::ANTRI, ic_gl_antrean::MENANG])
             ->whereHas('event', fn($q) => $q->whereDate('tanggal', '>=', now()->subHours(12)->toDateString()))
             ->get()
+            // Hasil baru terbuka hari H 21.00 WIB: sebelum itu baris yang sudah menang tampil "menunggu hasil", bukan "menang".
+            ->each(fn($b) => $b->setAttribute('tampil', $gl->statusTampil($b)))
             ->sortBy(fn($b) => $b->event->tanggal)
             ->values();
     }
@@ -464,19 +468,25 @@ class memberController extends Controller
                 default => $p->koreksi() ? 'koreksi' : 'manual',
             }));
 
+        $layananGl = app(GlService::class);
+
         $gl = ic_gl_antrean::query()
             ->with('event')
             ->where('member_id', $anggota->getKey())
             ->orderByDesc('updated_at')
             ->orderByDesc('id_antrean')
             ->get()
-            ->map(function ($b) {
-                $menang = $b->status === ic_gl_antrean::MENANG;
+            ->map(function ($b) use ($layananGl) {
+                // Hasil baru terbuka hari H 21.00 WIB (GlService::statusTampil): sebelum itu "menunggu hasil".
+                $status = $layananGl->statusTampil($b);
+                $menang = $status === ic_gl_antrean::MENANG;
                 $dihapus = $b->acara_dihapus;
+                $rebutan = $b->rebutan();
 
                 return (object) [
                     'jenis' => 'gl',
-                    'kategori' => 'gl',
+                    // Dua tipe GL di Riwayat aktivitas: undian dan rebutan (first come, first served).
+                    'kategori' => $rebutan ? 'gl_rebutan' : 'gl_undian',
                     'id' => $b->getKey(),
                     'baris' => $b,
                     'ikon' => 'ticket',
@@ -484,9 +494,10 @@ class memberController extends Controller
                     'tanggal' => $b->updated_at ?? $b->created_at,
                     'keterangan' => ($b->acara_tanggal?->locale('id')->translatedFormat('D, j M Y') ?? '-')
                         . ($dihapus ? ' · acara sudah dihapus' : ($menang ? ' · lihat tiket GL' : ' · lihat catatan GL')),
-                    'status' => match ($b->status) {
-                        ic_gl_antrean::MENANG => 'Menang GL',
+                    'status' => match ($status) {
+                        ic_gl_antrean::MENANG => $rebutan ? 'Dapat GL' : 'Menang GL',
                         ic_gl_antrean::TIDAK_TERPILIH => 'Tidak terpilih',
+                        'menunggu' => 'Menunggu hasil',
                         default => 'Dalam antrean',
                     },
                     'menang' => $menang,

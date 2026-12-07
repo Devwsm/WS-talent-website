@@ -66,9 +66,21 @@
                         <dd class="font-semibold">{{ $statusLabel }}</dd>
                     </div>
                     <div>
-                        <dt class="text-white/50">Waktu undian terjadwal</dt>
+                        <dt class="text-white/50">Sistem GL</dt>
+                        <dd class="font-semibold">{{ ic_mode_gl_label($event->mode_gl, true) }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-white/50">{{ $event->gl_rebutan ? 'Rebutan dikunci' : 'Waktu undian terjadwal' }}
+                        </dt>
                         <dd class="font-semibold">
-                            {{ $event->undian_efektif->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }} WIB</dd>
+                            {{ $event->undian_efektif->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }} WIB
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-white/50">Hasil dibuka ke anggota</dt>
+                        <dd class="font-semibold">
+                            {{ $event->hasil_dibuka_pada->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }} WIB
+                        </dd>
                     </div>
                     @if ($selesai)
                         <div>
@@ -132,12 +144,13 @@
                             class="flex flex-col gap-3 rounded-2xl border border-white/10 p-5" data-swal-confirm
                             data-confirm-tone="bahaya" data-confirm-loading="Mengundi..."
                             data-confirm-title="Undi sekarang?"
-                            data-confirm-message="Hasil undian langsung terkunci dan email kartu GL dikirim ke para pemenang. Tidak bisa diulang."
+                            data-confirm-message="Hasil langsung terkunci dan tidak bisa diulang. Email kartu GL dikirim ke para pemenang setelah hasil dibuka (hari H pukul 21.00 WIB), atau langsung bila jamnya sudah lewat."
                             data-confirm-button="Ya, undi sekarang">
                             @csrf
                             <label for="alasan-undi" class="text-sm font-semibold">Undi sekarang</label>
                             <p class="text-xs text-white/50">Mengundi di luar jadwal biasa atau menyusul undian yang
-                                tertunda. Hasilnya langsung terkunci dan email kartu GL dikirim ke pemenang. Alasan wajib
+                                tertunda. Hasilnya langsung terkunci; email kartu GL dikirim setelah hasil dibuka (21.00 WIB
+                                hari H). Untuk rebutan, ini mengunci slot yang sedang dipegang anggota. Alasan wajib
                                 diisi dan tercatat di Log.</p>
                             <textarea id="alasan-undi" name="alasan" rows="2" maxlength="200" required
                                 placeholder="Contoh: sandi acara baru diterima dari tim Show" class="{{ $kelasIsian }}">{{ old('alasan') }}</textarea>
@@ -209,8 +222,7 @@
                                         <td class="px-4 py-3">
                                             @if ($b->anggota)
                                                 <div class="flex items-center gap-3 min-w-0">
-                                                    <x-ic-cms.member-photo :member="$b->anggota"
-                                                        ukuran="w-10 h-10 text-lg" />
+                                                    <x-ic-cms.member-photo :member="$b->anggota" ukuran="w-10 h-10 text-lg" />
                                                     <div class="min-w-0">
                                                         <a href="{{ route('ic.admin.anggota.detail', $b->anggota->id_member) }}"
                                                             class="font-semibold hover:underline">{{ $b->anggota->nama }}</a>

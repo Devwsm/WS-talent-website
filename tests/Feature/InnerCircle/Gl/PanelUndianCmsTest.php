@@ -141,6 +141,10 @@ class PanelUndianCmsTest extends TestCase
 
         $this->assertSame('selesai', $e->fresh()->status_undian);
         $this->assertSame(2, ic_gl_antrean::query()->where('status', 'menang')->count());
+        // Undi manual jam 12.00: email kartu ditahan sampai hasil dibuka (21.00), lalu dikirim jadwal.
+        Mail::assertNothingSent();
+        Carbon::setTestNow(now()->setTime(21, 1));
+        app(\App\Services\InnerCircle\EmailService::class)->kirimSisaKartuGl();
         Mail::assertSent(KartuGlMail::class, 2);
 
         $log = log_aktivitas::query()->where('aksi', 'Undi GL sekarang')->get();

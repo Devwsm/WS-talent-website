@@ -24,9 +24,16 @@
                     aria-hidden="true"></i> Check-in dibuka</span>
         @endif
         @if ($gl)
-            <span class="{{ $kelas }}" style="background:#17629a;color:#ffffff"><i
-                    class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
-                {{ $diundi ? 'GL sudah diundi' : 'Undian GL gratis' }}</span>
+            {{-- Dua sistem GL dibedakan warna dan teks: Undian (biru) dan Rebutan / first come, first served (ungu). --}}
+            @if ($acara->gl_rebutan)
+                <span class="{{ $kelas }}" style="background:#6d28d9;color:#ffffff"><i
+                        class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+                    {{ $diundi ? 'Rebutan sudah dikunci' : 'Rebutan GL gratis' }}</span>
+            @else
+                <span class="{{ $kelas }}" style="background:#17629a;color:#ffffff"><i
+                        class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
+                    {{ $diundi ? 'GL sudah diundi' : 'Undian GL gratis' }}</span>
+            @endif
         @endif
         @if ($sembunyi)
             <span class="{{ $kelas }}" style="background:#475569;color:#ffffff"><i class="bi bi-eye-slash-fill"

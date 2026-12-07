@@ -70,6 +70,8 @@ class KartuGlBertahapTest extends TestCase
 
         Carbon::setTestNow(now()->setTime(18, 1));
         app(UndianService::class)->jalankanJatuhTempo();
+        // Email kartu ditahan sampai hasil dibuka (21.00); tes memeriksa pengiriman bertahap sesudahnya.
+        Carbon::setTestNow(now()->setTime(21, 1));
 
         return $e->fresh();
     }
@@ -79,6 +81,9 @@ class KartuGlBertahapTest extends TestCase
         config(['inner_circle.gl.kartu_per_menit' => 3]);
 
         $this->undiAcara(7, 8);
+        Mail::assertNotSent(KartuGlMail::class); // ditahan sampai 21.00, tidak ada yang terkirim saat undian 18.00
+
+        $this->assertSame(3, app(EmailService::class)->kirimSisaKartuGl());
         Mail::assertSent(KartuGlMail::class, 3);
 
         $this->assertSame(3, app(EmailService::class)->kirimSisaKartuGl());

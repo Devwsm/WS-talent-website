@@ -198,7 +198,7 @@ class TampilAnggotaTest extends TestCase
 
         Carbon::setTestNow('2026-11-24 12:00:00');
         $this->actingAs($a, 'member')->post(route('ic.acara.gl.antri', $e->kode));
-        Carbon::setTestNow('2026-11-24 18:05:00');
+        Carbon::setTestNow('2026-11-24 21:05:00'); // hasil baru dibuka pukul 21.00
         app(UndianService::class)->jalankanJatuhTempo();
         $this->assertSame(ic_gl_antrean::MENANG, ic_gl_antrean::query()->first()->status);
 
@@ -234,7 +234,7 @@ class TampilAnggotaTest extends TestCase
 
         Carbon::setTestNow('2026-11-24 12:00:00');
         $this->actingAs($a, 'member')->post(route('ic.acara.gl.antri', $e->kode));
-        Carbon::setTestNow('2026-11-24 18:05:00');
+        Carbon::setTestNow('2026-11-24 21:05:00'); // hasil baru dibuka pukul 21.00
         app(UndianService::class)->jalankanJatuhTempo();
         $this->assertSame(ic_gl_antrean::MENANG, ic_gl_antrean::query()->first()->status);
 

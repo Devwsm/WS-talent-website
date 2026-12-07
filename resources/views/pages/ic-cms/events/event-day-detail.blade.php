@@ -96,8 +96,10 @@
                             <dd class="font-semibold">{{ $statusUndian }}</dd>
                         </div>
                     </dl>
-                    <p class="text-xs text-white/40">Undian dijadwalkan
-                        {{ $event->undian_efektif->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }} WIB.
+                    <p class="text-xs text-white/40">{{ $event->gl_rebutan ? 'Rebutan GL dikunci' : 'Undian dijadwalkan' }}
+                        {{ $event->undian_efektif->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }} WIB, hasil
+                        dibuka
+                        {{ $event->hasil_dibuka_pada->locale('id')->translatedFormat('H.i') }} WIB.
                         Kehadiran
                         pemenang GL dicatat lewat pemindaian QR dan tampil di tab GL gratis.</p>
                     <div>
@@ -164,8 +166,7 @@
                                         <td class="px-4 py-3">
                                             @if ($p->member)
                                                 <div class="flex items-center gap-3 min-w-0">
-                                                    <x-ic-cms.member-photo :member="$p->member"
-                                                        ukuran="w-10 h-10 text-lg" />
+                                                    <x-ic-cms.member-photo :member="$p->member" ukuran="w-10 h-10 text-lg" />
                                                     <div class="min-w-0">
                                                         <a href="{{ route('ic.admin.anggota.detail', $p->member->id_member) }}"
                                                             class="font-semibold hover:underline">{{ $p->member->nama }}</a>

@@ -51,6 +51,11 @@ class acaraAnggotaController extends Controller
             // Tombol mandiri hanya untuk non-pemenang; pemenang check-in dengan memindai QR di pintu.
             'bolehMandiri' => ! $pemenang,
             'waktuUndian' => $event->undian_efektif,
+            // Jadwal GL (ditanam di sistem) untuk teks halaman: sistem acara ini, buka/tutup antrean, dan jam hasil.
+            'modeRebutan' => $event->gl_rebutan,
+            'jadwalGl' => $this->jadwalGl($event),
+            // Rebutan yang belum dibuka: halaman memuat ulang sendiri saat jam buka tiba.
+            'detikKeBuka' => $gl->antreanBelumBuka($event) ? max(0, (int) ceil(now()->diffInSeconds($event->antrean_buka_pada, false))) : null,
             'poinMandiri' => $checkin->poinUntuk($event, false),
             'poinGl' => $checkin->poinUntuk($event, true),
             // Pemeriksaan kehadiran (Fase 5B): formulir ajukan bila GPS barusan gagal, dan status pengajuan yang sudah ada.
@@ -68,7 +73,11 @@ class acaraAnggotaController extends Controller
             return $this->kembali($event)->with('ic_toast_galat', $e->getMessage());
         }
 
-        return $this->kembali($event)->with('ic_toast', 'Kamu masuk antrean GL. Hasil undian diumumkan ' . $event->undian_efektif->locale('id')->translatedFormat('D, j M \p\u\k\u\l H.i') . ' WIB.');
+        $jam = GlService::jam('hasil_dibuka');
+
+        return $this->kembali($event)->with('ic_toast', $event->gl_rebutan
+            ? "Slot GL kamu aman. Hasilnya diumumkan hari H pukul {$jam} WIB. Mau melepas slot? Batalkan antrean sebelum pukul " . GlService::jam('rebutan_tutup') . ' WIB.'
+            : 'Kamu masuk antrean GL. Diundi hari H pukul ' . GlService::jam('undian_jam') . " WIB, hasil diumumkan pukul {$jam} WIB.");
     }
 
     public function keluar(string $kode, GlService $gl): RedirectResponse
@@ -81,7 +90,24 @@ class acaraAnggotaController extends Controller
             return $this->kembali($event)->with('ic_toast_galat', $e->getMessage());
         }
 
-        return $this->kembali($event)->with('ic_toast', 'Kamu keluar dari antrean GL.');
+        return $this->kembali($event)->with('ic_toast', $event->gl_rebutan
+            ? 'Antrean GL dibatalkan. Slotmu dilepas dan bisa diambil anggota lain.'
+            : 'Antrean GL dibatalkan.');
+    }
+
+    /**
+     * Jadwal GL acara ini (jam hari H, WIB) dalam bentuk "17.30", dibaca dari config inner_circle.gl.
+     *
+     * @return array<string, string>
+     */
+    private function jadwalGl(ic_event $event): array
+    {
+        return [
+            'buka' => GlService::jam('rebutan_buka'),
+            'tutup' => $event->gl_rebutan ? GlService::jam('rebutan_tutup') : GlService::jam('undian_tutup_antri'),
+            'undian' => GlService::jam('undian_jam'),
+            'hasil' => GlService::jam('hasil_dibuka'),
+        ];
     }
 
     /**

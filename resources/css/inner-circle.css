@@ -3040,6 +3040,12 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     background: #fff;
     color: var(--ic-navy);
 }
+/* GL sistem rebutan (first come, first served): ungu, supaya beda dari undian di daftar acara. */
+.ic-tanda--rebutan {
+    border-color: #6d28d9;
+    background: #6d28d9;
+    color: #fff;
+}
 .ic-poster-kartu__judul {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -5110,9 +5116,14 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     background: #fde3e3;
     color: #a02525;
 }
-.ic-aktivitas__jenis--gl {
+.ic-aktivitas__jenis--gl,
+.ic-aktivitas__jenis--gl-undian {
     background: #fde4ef;
     color: #b0245f;
+}
+.ic-aktivitas__jenis--gl-rebutan {
+    background: #ffe9d2;
+    color: #9a4a00;
 }
 .ic-aktivitas__legenda {
     display: flex;

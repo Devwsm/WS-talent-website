@@ -33,8 +33,10 @@
                         {{ 'Check-in dibuka' }}</span>
                 @endif
                 @if ($tandaGl)
-                    <span class="ic-tanda ic-tanda--gl"><i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
-                        GL gratis</span>
+                    <span class="ic-tanda ic-tanda--gl {{ $event->gl_rebutan ? 'ic-tanda--rebutan' : '' }}"><i
+                            class="bi {{ $event->gl_rebutan ? 'bi-lightning-charge-fill' : 'bi-ticket-perforated-fill' }}"
+                            aria-hidden="true"></i>
+                        GL gratis · {{ ic_mode_gl_label($event->gl_rebutan ? 'rebutan' : 'undian') }}</span>
                 @endif
             </span>
         @endif

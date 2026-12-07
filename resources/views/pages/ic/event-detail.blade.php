@@ -8,12 +8,19 @@
     $jamBuka = $event->jendela_buka->locale('id')->translatedFormat('D, j M \p\u\k\u\l H.i') . ' WIB';
 
     // Lencana di atas poster: keadaan GL yang paling penting bagi anggota ini.
+    // Jadwal GL ditanam di sistem (config inner_circle.gl), jadi kalimatnya tinggal membaca $jadwalGl (jam hari H, WIB).
+    $namaMode = $modeRebutan ? 'Rebutan' : 'Undian';
     $lencana = match ($statusGl) {
-        'buka' => 'GL dibuka · diundi ' . $jamUndian,
-        'antri' => 'Kamu dalam antrean · diundi ' . $jamUndian,
-        'menang' => 'Kamu menang GL',
+        'belum_buka' => 'Rebutan GL dibuka ' . $jadwalGl['buka'] . ' WIB',
+        'buka' => $modeRebutan ? 'Rebutan GL dibuka · tutup ' . $jadwalGl['tutup'] : 'GL dibuka · diundi ' . $jamUndian,
+        'penuh' => 'Antrean GL penuh',
+        'antri' => $modeRebutan
+            ? 'Kamu dapat slot GL · hasil ' . $jadwalGl['hasil']
+            : 'Kamu dalam antrean · diundi ' . $jamUndian,
+        'menunggu' => 'Hasil GL ' . $jadwalGl['hasil'] . ' WIB',
+        'menang' => $modeRebutan ? 'Kamu dapat GL' : 'Kamu menang GL',
         'tidak_terpilih' => 'GL: tidak terpilih',
-        'tertunda' => 'Undian GL tertunda',
+        'tertunda' => $namaMode . ' GL tertunda',
         'ditutup' => 'Antrean GL ditutup',
         default => null,
     };
@@ -28,8 +35,11 @@
     $labelGlMati =
         [
             'tidak_ada' => 'Tidak ada GL',
+            'belum_buka' => 'GL dibuka ' . $jadwalGl['buka'],
+            'penuh' => 'Antrean penuh',
+            'menunggu' => 'Hasil ' . $jadwalGl['hasil'],
             'ditutup' => 'Antrean GL ditutup',
-            'tertunda' => 'Undian tertunda',
+            'tertunda' => $namaMode . ' tertunda',
             'menang' => 'Kamu menang GL',
             'tidak_terpilih' => 'Tidak terpilih',
         ][$statusGl] ?? null;
@@ -37,7 +47,8 @@
 @endphp
 
 @section('content')
-    <article class="ic-acara">
+    {{-- Rebutan belum dibuka: halaman memuat ulang sendiri saat jam buka tiba (data-ic-muat-ulang-detik, lihat inner-circle.js). --}}
+    <article class="ic-acara" @if ($detikKeBuka !== null && $detikKeBuka <= 21600) data-ic-muat-ulang-detik="{{ $detikKeBuka }}" @endif>
         <div class="ic-acara__poster ic-warna-{{ $tipe['warna'] }}">
             @if ($event->poster_url)
                 <img class="ic-foto-poster" src="{{ $event->poster_url }}" alt="Poster {{ $event->venue }}" width="450"
@@ -87,14 +98,44 @@
                     <h2 class="ic-panel__judul" id="judul-info-gl">GL gratis</h2>
                     <p class="ic-bantuan">
                         @switch($statusGl)
+                            @case('belum_buka')
+                                GL acara ini sistem <b>Rebutan</b> (first come, first served): siapa cepat dia dapat selama kuota
+                                masih ada. Antrean dibuka hari H pukul {{ $jadwalGl['buka'] }} WIB sampai pukul
+                                {{ $jadwalGl['tutup'] }} WIB. Hasilnya diumumkan pukul {{ $jadwalGl['hasil'] }} WIB.
+                            @break
+
                             @case('buka')
-                                Antri sekarang. Pemenang diundi acak {{ $jamUndian }}. Mau keluar? Bisa selama antrean belum
-                                ditutup.
+                                @if ($modeRebutan)
+                                    GL acara ini sistem <b>Rebutan</b>: siapa cepat dia dapat selama kuota masih ada. Antri
+                                    sekarang sampai pukul {{ $jadwalGl['tutup'] }} WIB. Hasilnya diumumkan pukul
+                                    {{ $jadwalGl['hasil'] }} WIB. Mau melepas slot? Bisa dibatalkan selama antrean belum ditutup.
+                                @else
+                                    GL acara ini sistem <b>Undian</b>. Antri sampai pukul {{ $jadwalGl['tutup'] }} WIB, pemenang
+                                    diundi acak pukul {{ $jadwalGl['undian'] }} WIB dan diumumkan pukul
+                                    {{ $jadwalGl['hasil'] }} WIB. Mau membatalkan? Bisa selama antrean belum ditutup.
+                                @endif
+                            @break
+
+                            @case('penuh')
+                                <b>Antrean penuh.</b> Semua kuota GL rebutan sudah terisi. Kalau ada yang membatalkan, slotnya
+                                terbuka lagi dan bisa kamu ambil sampai pukul {{ $jadwalGl['tutup'] }} WIB. Muat ulang halaman ini
+                                untuk mengecek.
                             @break
 
                             @case('antri')
-                                Kamu sudah di antrean. Hasil diumumkan {{ $jamUndian }}. Pemenang dapat Kartu GL di halaman ini
-                                dan lewat email.
+                                @if ($modeRebutan)
+                                    Kamu sudah dapat slot GL. Hasilnya diumumkan pukul {{ $jadwalGl['hasil'] }} WIB, lalu Kartu GL
+                                    muncul di halaman ini dan dikirim lewat email. Tidak jadi ikut? Batalkan antrean sebelum pukul
+                                    {{ $jadwalGl['tutup'] }} WIB supaya slotmu bisa diambil anggota lain.
+                                @else
+                                    Kamu sudah di antrean. Diundi pukul {{ $jadwalGl['undian'] }} WIB, hasil diumumkan pukul
+                                    {{ $jadwalGl['hasil'] }} WIB. Pemenang dapat Kartu GL di halaman ini dan lewat email.
+                                @endif
+                            @break
+
+                            @case('menunggu')
+                                Antrean GL sudah ditutup. Hasil {{ $modeRebutan ? 'rebutan' : 'undian' }} diumumkan hari H pukul
+                                {{ $jadwalGl['hasil'] }} WIB. Cek lagi di halaman ini ya.
                             @break
 
                             @case('tidak_terpilih')
@@ -157,10 +198,19 @@
                         @if (!$terverifikasi) title="Verifikasi emailmu dulu" @endif>Antri GL</button>
                 </form>
             @elseif ($statusGl === 'antri')
-                <form method="POST" action="{{ route('ic.acara.gl.keluar', $event->kode) }}" data-ic-sekali>
+                {{-- Batalkan antrean minta konfirmasi dulu (popup, data-ic-konfirmasi) supaya tidak terpencet; tanpa JS form tetap terkirim. --}}
+                <form method="POST" action="{{ route('ic.acara.gl.keluar', $event->kode) }}" data-ic-konfirmasi
+                    data-ic-sekali data-ic-konfirmasi-judul="Batalkan antrean GL?" data-ic-konfirmasi-tombol="Ya, batalkan"
+                    data-judul="{{ $modeRebutan ? 'Slot GL-mu dilepas dan bisa diambil anggota lain. Kamu bisa antri lagi selama kuota masih ada dan antrean belum ditutup.' : 'Kamu keluar dari undian GL. Kamu bisa antri lagi selama antrean belum ditutup.' }}">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="ic-acara__tombol ic-acara__tombol--garis">Keluar antrean</button>
+                    <button type="submit" class="ic-acara__tombol ic-acara__tombol--garis">Batalkan antrean</button>
+                </form>
+            @elseif ($statusGl === 'penuh')
+                {{-- Rebutan penuh: tombol memuat ulang halaman (GET biasa) supaya anggota bisa mengecek slot yang dilepas anggota lain. --}}
+                <form method="GET" action="{{ route('ic.acara.detail', $event->kode) }}">
+                    <button type="submit" class="ic-acara__tombol ic-acara__tombol--garis">Antrean penuh · cek
+                        lagi</button>
                 </form>
             @elseif (in_array($statusGl, ['menang', 'tidak_terpilih'], true))
                 {{-- Sesudah diundi, tombol Antri GL berganti jadi Cek pemenang GL: popup Kartu GL untuk ditunjukkan ke staf. --}}
@@ -182,7 +232,7 @@
 
 @push('modal')
     @if (in_array($statusGl, ['menang', 'tidak_terpilih'], true))
-        <x-ic.modal id="modal-gl" class="ic-modal--tiket" :judul="$statusGl === 'menang' ? 'Kamu menang GL gratis 🎉' : 'Hasil undian GL'" :eyebrow="$statusGl === 'menang' ? 'Kartu GL' : 'Hasil undian'" lembar :terbuka="$statusGl === 'menang' && request()->boolean('kartu')">
+        <x-ic.modal id="modal-gl" class="ic-modal--tiket" :judul="$statusGl === 'menang' ? ($modeRebutan ? 'Kamu dapat GL gratis 🎉' : 'Kamu menang GL gratis 🎉') : 'Hasil ' . strtolower($namaMode) . ' GL'" :eyebrow="$statusGl === 'menang' ? 'Kartu GL' : 'Hasil ' . strtolower($namaMode)" lembar :terbuka="$statusGl === 'menang' && request()->boolean('kartu')">
             @if ($kartu)
                 <x-ic.guest-list-card :kartu="$kartu" />
 

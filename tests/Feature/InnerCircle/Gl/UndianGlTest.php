@@ -74,9 +74,16 @@ class UndianGlTest extends TestCase
         return app(UndianService::class);
     }
 
+    /** Undian/penguncian sudah jatuh tempo (18.00), tetapi hasilnya belum dibuka ke anggota (21.00). */
     private function sesudah18(): void
     {
         Carbon::setTestNow(now()->setTime(18, 1));
+    }
+
+    /** Hasil sudah dibuka ke anggota (hari H pukul 21.00 WIB): kartu, status menang, dan email kartu. */
+    private function sesudah21(): void
+    {
+        Carbon::setTestNow(now()->setTime(21, 1));
     }
 
     // ---------- antrean ----------
@@ -116,15 +123,15 @@ class UndianGlTest extends TestCase
         $this->assertSame(0, ic_gl_antrean::query()->count());
     }
 
-    public function test_antrean_ditutup_pukul_18_hari_h(): void
+    public function test_antrean_undian_ditutup_pukul_1730_hari_h(): void
     {
         $e = $this->acara();
         $m = $this->anggota();
 
-        Carbon::setTestNow(now()->setTime(17, 59));
+        Carbon::setTestNow(now()->setTime(17, 29));
         $this->assertFalse($this->gl()->antreanTutup($e));
 
-        Carbon::setTestNow(now()->setTime(18, 0));
+        Carbon::setTestNow(now()->setTime(17, 30));
         $this->assertTrue($this->gl()->antreanTutup($e));
         $this->assertSame('ditutup', $this->gl()->statusAnggota($m, $e));
 
@@ -218,6 +225,7 @@ class UndianGlTest extends TestCase
 
         $this->sesudah18();
         $this->undian()->jalankanJatuhTempo();
+        $this->sesudah21();
 
         $this->assertSame('menang', $this->gl()->statusAnggota($baik, $e->fresh()));
         $this->assertSame('tidak_terpilih', $this->gl()->statusAnggota($jahat, $e->fresh()));
@@ -265,6 +273,7 @@ class UndianGlTest extends TestCase
         $hasil = $this->undian()->undi($e->fresh(), 'admin', 'sandi baru diterima dari tim show');
 
         $this->assertSame(['peserta' => 1, 'pemenang' => 1], $hasil);
+        $this->sesudah21();
         $this->assertSame('menang', $this->gl()->statusAnggota($m, $e->fresh()));
         $this->assertSame(1, log_aktivitas::query()->where('aksi', 'Undi GL sekarang')->where('keterangan', 'like', '%sandi baru diterima%')->count());
     }
@@ -295,6 +304,9 @@ class UndianGlTest extends TestCase
 
         $this->undian()->undi($e, 'admin', 'acara dimajukan, antrean ditutup lebih awal');
 
+        // Hasil tetap baru terbuka hari H pukul 21.00, walau undian dimajukan.
+        $this->assertSame('menunggu', $this->gl()->statusAnggota($m, $e->fresh()));
+        $this->sesudah21();
         $this->assertSame('menang', $this->gl()->statusAnggota($m, $e->fresh()));
     }
 
@@ -311,7 +323,9 @@ class UndianGlTest extends TestCase
         $this->sesudah18();
         $this->undian()->jalankanJatuhTempo();
         $e->refresh();
+        $this->assertNull($this->gl()->kartu($a, $e), 'sudah diundi, tetapi hasil baru dibuka pukul 21.00');
 
+        $this->sesudah21();
         $kartu = $this->gl()->kartu($a, $e);
         $this->assertSame('wsgl', $kartu['username']);
         $this->assertSame('rahasia-acara', $kartu['sandi']);
@@ -331,6 +345,7 @@ class UndianGlTest extends TestCase
 
         $this->sesudah18();
         $this->undian()->jalankanJatuhTempo();
+        $this->sesudah21();
         $e->refresh();
 
         $kartu = $semua->map(fn($m) => $this->gl()->kartu($m, $e))->filter();
@@ -345,6 +360,14 @@ class UndianGlTest extends TestCase
 
         $this->sesudah18();
         $this->undian()->jalankanJatuhTempo();
+
+        // Undian 18.00, tetapi email kartu ditahan sampai hasil dibuka (21.00): username dan sandi tidak tersebar lebih awal.
+        Mail::assertNothingSent();
+        app(\App\Services\InnerCircle\EmailService::class)->kirimSisaKartuGl();
+        Mail::assertNothingSent();
+
+        $this->sesudah21();
+        app(\App\Services\InnerCircle\EmailService::class)->kirimSisaKartuGl();
 
         Mail::assertSent(KartuGlMail::class, 1);
         Mail::assertSent(KartuGlMail::class, function (KartuGlMail $mail) use ($m) {

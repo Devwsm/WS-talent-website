@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\InnerCircle;
 
-use Carbon\Carbon;
+use App\Models\ic_event;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -30,7 +30,7 @@ class aturAcaraRequest extends FormRequest
             'username_acara' => ($u = $bersih('username_acara')) === null ? null : preg_replace('/ {2,}/', ' ', $u),
             'sandi_acara' => $bersih('sandi_acara'),
             'kuota_gl' => $bersih('kuota_gl'),
-            'undian_pada' => $bersih('undian_pada'),
+            'mode_gl' => $bersih('mode_gl'),
             'poin_gl' => $bersih('poin_gl'),
             'poin_mandiri' => $bersih('poin_mandiri'),
             'jendela_mulai' => $bersih('jendela_mulai'),
@@ -52,19 +52,8 @@ class aturAcaraRequest extends FormRequest
             'poster' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
             'hapus_poster' => ['boolean'],
             'kuota_gl' => ['nullable', 'integer', 'min:0', 'max:' . (int) config('inner_circle.gl.kuota_maks')],
-            'undian_pada' => [
-                'nullable',
-                'date',
-                function (string $atribut, mixed $nilai, \Closure $gagal) {
-                    $tanggal = (string) $this->input('tanggal');
-                    if (
-                        $nilai && preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)
-                        && Carbon::parse($nilai)->greaterThan(Carbon::parse($tanggal)->endOfDay())
-                    ) {
-                        $gagal('Waktu undian harus paling lambat di tanggal acara.');
-                    }
-                },
-            ],
+            // Sistem GL: undian atau rebutan. Jadwalnya ditanam di sistem (config inner_circle.gl), tidak diisi per acara.
+            'mode_gl' => ['nullable', Rule::in([ic_event::MODE_UNDIAN, ic_event::MODE_REBUTAN])],
             // Username boleh memuat spasi (mis. "Whisnu Santika VIP"); ujung depan dan belakang sudah dipangkas di prepareForValidation.
             'username_acara' => ['nullable', 'string', 'max:60', 'regex:/^[\x20-\x7E]+$/'],
             'sandi_acara' => ['nullable', 'string', 'min:4', 'max:60', 'regex:/^[\x21-\x7E]+$/'],
@@ -87,7 +76,7 @@ class aturAcaraRequest extends FormRequest
             'petunjuk_masuk' => 'Petunjuk masuk',
             'poster' => 'Poster',
             'kuota_gl' => 'Kuota GL',
-            'undian_pada' => 'Waktu undian',
+            'mode_gl' => 'Sistem GL',
             'username_acara' => 'Username acara',
             'sandi_acara' => 'Sandi acara',
             'poin_gl' => 'Poin GL',

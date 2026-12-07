@@ -7,7 +7,8 @@
     <a class="ic-tautan" href="{{ route('ic.profil') }}#riwayat">← Profil</a>
 
     <h1 class="ic-judul-bagian">Riwayat aktivitas</h1>
-    <p class="ic-bantuan">Semua poin dan GL gratismu, terbaru di atas. Tekan baris GL untuk membuka tiketnya.</p>
+    <p class="ic-bantuan">Semua poin dan GL gratismu, terbaru di atas. Tekan baris GL untuk membuka tiketnya. GL punya dua
+        tipe: Undian (diundi acak) dan Rebutan (siapa cepat dia dapat).</p>
 
     {{-- Legenda jenis poin: gaya baris dan lencananya berbeda supaya mudah dikenali. --}}
     <div class="ic-aktivitas__legenda" aria-label="Jenis riwayat">
@@ -17,7 +18,8 @@
         <span class="ic-aktivitas__jenis ic-aktivitas__jenis--manual">Poin dari tim</span>
         <span class="ic-aktivitas__jenis ic-aktivitas__jenis--hadiah">Penukaran hadiah</span>
         <span class="ic-aktivitas__jenis ic-aktivitas__jenis--koreksi">Koreksi</span>
-        <span class="ic-aktivitas__jenis ic-aktivitas__jenis--gl">GL gratis</span>
+        <span class="ic-aktivitas__jenis ic-aktivitas__jenis--gl-undian">GL {{ ic_mode_gl_label('undian') }}</span>
+        <span class="ic-aktivitas__jenis ic-aktivitas__jenis--gl-rebutan">GL {{ ic_mode_gl_label('rebutan') }}</span>
     </div>
 
     <div class="ic-panel ic-daftar ic-daftar--rapat">

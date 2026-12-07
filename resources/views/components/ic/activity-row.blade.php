@@ -12,8 +12,11 @@
             'manual' => 'Poin dari tim',
             'hadiah' => 'Penukaran hadiah',
             'koreksi' => 'Koreksi',
-            'gl' => 'GL gratis',
+            // Dua tipe GL gratis: undian (acak) dan rebutan (first come, first served).
+            'gl_undian' => 'GL ' . ic_mode_gl_label('undian'),
+            'gl_rebutan' => 'GL ' . ic_mode_gl_label('rebutan'),
         ][$kategori] ?? 'Poin';
+    $kelasJenis = 'ic-aktivitas__jenis--' . str_replace('_', '-', $kategori);
     $waktu =
         $aktivitas->tanggal->locale('id')->translatedFormat($lengkap ? 'D, j M Y · H.i' : 'j M Y') .
         ($lengkap ? ' WIB' : '');
@@ -25,7 +28,7 @@
         <span class="ic-aktivitas__ikon"><x-ic.icon :nama="$aktivitas->ikon" kelas="ic-ikon--kecil" /></span>
         <div>
             <b>{{ $aktivitas->judul }}</b>
-            <small><span class="ic-aktivitas__jenis ic-aktivitas__jenis--gl">{{ $labelJenis }}</span>
+            <small><span class="ic-aktivitas__jenis {{ $kelasJenis }}">{{ $labelJenis }}</span>
                 {{ $aktivitas->keterangan }}</small>
             @if ($lengkap)
                 <small>Dicatat {{ $waktu }}</small>
@@ -42,7 +45,7 @@
                 $ci = $tiket['checkin'] ?? null;
                 $terverifikasi = auth('member')->user()?->email_verified_at !== null;
             @endphp
-            <x-ic.modal :id="'modal-gl-' . $aktivitas->id" class="ic-modal--tiket" lembar :judul="$aktivitas->menang ? 'Kamu menang GL gratis 🎉' : 'Catatan GL'" eyebrow="Tiket GL">
+            <x-ic.modal :id="'modal-gl-' . $aktivitas->id" class="ic-modal--tiket" lembar :judul="$tiket['judul'] ?? 'Catatan GL'" eyebrow="Tiket GL">
                 <x-ic.guest-list-card :kartu="$tiket" />
 
                 {{-- Pemenang yang masih dalam waktu acara bisa check-in dari sini; pemindai QR dibuka di halaman acaranya. --}}

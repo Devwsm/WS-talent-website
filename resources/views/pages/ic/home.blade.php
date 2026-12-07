@@ -59,7 +59,7 @@
                 {{-- Pemenang langsung ke Kartu GL; yang masih antre ke halaman acara (tanpa tautan bila acaranya disembunyikan). --}}
                 @php
                     $tautanGl =
-                        $gl->status === 'menang'
+                        $gl->tampil === 'menang'
                             ? route('ic.kartu-gl', $gl->event->kode)
                             : ($gl->event->bisa_checkin && $gl->event->tampil_di_anggota
                                 ? route('ic.acara.detail', $gl->event->kode)
@@ -74,9 +74,10 @@
                         class="ic-bantuan">{{ $gl->event->tanggal->locale('id')->translatedFormat('D, j M Y') }}{{ $gl->event->kota ? ' · ' . $gl->event->kota : '' }}</span>
                 </span>
                 <span
-                    class="ic-gl-saya__status {{ $gl->status === 'menang' ? 'is-menang' : '' }}">{{ $gl->status === 'menang' ? 'Menang · lihat kartu' : 'Dalam antrean' }}</span>
+                    class="ic-gl-saya__status {{ $gl->tampil === 'menang' ? 'is-menang' : '' }}">{{ match ($gl->tampil) {'menang' => $gl->rebutan() ? 'Dapat · lihat kartu' : 'Menang · lihat kartu','menunggu' => 'Hasil ' . \App\Services\InnerCircle\GlService::jam('hasil_dibuka'),default => 'Dalam antrean'} }}</span>
                 @if ($tautanGl)
-                </a>@else
+                    </a>
+                @else
         </div>
     @endif
     @endforeach

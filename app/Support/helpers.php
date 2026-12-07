@@ -53,6 +53,16 @@ if (! function_exists('ic_tipe_event')) {
     }
 }
 
+if (! function_exists('ic_mode_gl_label')) {
+    /** Nama sistem GL untuk tampilan: 'undian' => 'Undian', 'rebutan' => 'Rebutan' ($lengkap: dengan keterangan). Lihat config inner_circle.gl.mode. */
+    function ic_mode_gl_label(?string $mode, bool $lengkap = false): string
+    {
+        $mode = $mode === 'rebutan' ? 'rebutan' : 'undian';
+
+        return (string) config('inner_circle.gl.mode.' . $mode . ($lengkap ? '.lengkap' : '.label'));
+    }
+}
+
 if (! function_exists('ic_kategori_kenangan')) {
     /** Kategori kenangan (kunci => label, ikon, sampul, warna). $semua = termasuk yang disembunyikan (untuk kenangan lama). */
     function ic_kategori_kenangan(bool $semua = false): array

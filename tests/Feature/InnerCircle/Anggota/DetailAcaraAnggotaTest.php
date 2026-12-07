@@ -75,7 +75,7 @@ class DetailAcaraAnggotaTest extends TestCase
 
     private function sesudahUndian(): void
     {
-        Carbon::setTestNow(now()->setTime(18, 5));
+        Carbon::setTestNow(now()->setTime(21, 5)); // undian 18.00 sudah lewat dan hasil sudah dibuka (21.00)
         app(UndianService::class)->jalankanJatuhTempo();
     }
 
@@ -152,7 +152,7 @@ class DetailAcaraAnggotaTest extends TestCase
             ->assertSessionHas('ic_toast');
         $this->assertSame(1, ic_gl_antrean::query()->where('status', 'antri')->count());
 
-        $this->sebagai($m)->get(route('ic.acara.detail', $e->kode))->assertSee('Keluar antrean')->assertSee('Kamu dalam antrean');
+        $this->sebagai($m)->get(route('ic.acara.detail', $e->kode))->assertSee('Batalkan antrean')->assertSee('Kamu dalam antrean');
 
         $this->sebagai($m)->delete(route('ic.acara.gl.keluar', $e->kode))->assertRedirect(route('ic.acara.detail', $e->kode));
         $this->assertSame(0, ic_gl_antrean::query()->count());
@@ -254,7 +254,7 @@ class DetailAcaraAnggotaTest extends TestCase
         $m = $this->anggota();
         $this->sebagai($m)->post(route('ic.acara.gl.antri', $e->kode));
 
-        Carbon::setTestNow(now()->setTime(18, 10));
+        Carbon::setTestNow(now()->setTime(21, 10));
         $this->sebagai($m)->get(route('ic.acara.detail', $e->kode))->assertOk()->assertSee('Kartu GL');
 
         $this->assertSame('selesai', $e->fresh()->status_undian);

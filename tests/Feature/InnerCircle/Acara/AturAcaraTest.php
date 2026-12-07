@@ -101,7 +101,7 @@ class AturAcaraTest extends TestCase
             'deskripsi' => 'Malam spesial',
             'petunjuk_masuk' => 'Tunjukkan kartu di pintu',
             'kuota_gl' => 25,
-            'undian_pada' => '2030-05-10T17:00',
+            'mode_gl' => 'rebutan',
             'username_acara' => 'tamu-ws',
             'sandi_acara' => 'rahasia-acara',
             'poin_gl' => 1000,
@@ -112,7 +112,7 @@ class AturAcaraTest extends TestCase
 
         $baru = $e->fresh();
         $this->assertSame(25, $baru->kuota_gl);
-        $this->assertSame('2030-05-10 17:00:00', $baru->undian_pada->format('Y-m-d H:i:s'));
+        $this->assertSame('rebutan', $baru->mode_gl);
         $this->assertSame('tamu-ws', $baru->username_acara);
         $this->assertSame('rahasia-acara', $baru->sandi_acara);
         $this->assertSame(1000, $baru->poin_gl);
@@ -172,7 +172,7 @@ class AturAcaraTest extends TestCase
         $this->admin()->put($url, $this->data(['username_acara' => 'ada spasi']))->assertSessionHasNoErrors();
         $this->admin()->put($url, $this->data(['sandi_acara' => 'ada spasi']))->assertSessionHasErrors('sandi_acara');
         $this->admin()->put($url, $this->data(['sandi_acara' => 'abc']))->assertSessionHasErrors('sandi_acara');
-        $this->admin()->put($url, $this->data(['undian_pada' => '2030-05-12T10:00']))->assertSessionHasErrors('undian_pada');
+        $this->admin()->put($url, $this->data(['mode_gl' => 'acak-sendiri']))->assertSessionHasErrors('mode_gl');
         $this->admin()->put($url, $this->data(['jendela_mulai' => '2030-05-10T22:00']))->assertSessionHasErrors('jendela_selesai');
     }
 

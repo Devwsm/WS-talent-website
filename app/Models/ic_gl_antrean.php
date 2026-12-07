@@ -33,6 +33,7 @@ class ic_gl_antrean extends Model
         'event_venue',
         'event_kota',
         'status',
+        'mode',
         'urutan_undi',
         'kartu_dikirim_pada',
         'diterima_show_pada',
@@ -82,6 +83,18 @@ class ic_gl_antrean extends Model
     public function anggota(): BelongsTo
     {
         return $this->belongsTo(member::class, 'member_id', 'id_member');
+    }
+
+    /** Sistem GL saat anggota mendaftar: `undian` atau `rebutan` (tetap tercatat walau acaranya dihapus). */
+    public function rebutan(): bool
+    {
+        return $this->mode === ic_event::MODE_REBUTAN;
+    }
+
+    /** Nama sistem untuk Riwayat aktivitas ('Undian' atau 'Rebutan'). */
+    protected function modeLabel(): Attribute
+    {
+        return Attribute::get(fn() => ic_mode_gl_label($this->mode));
     }
 
     public function menang(): bool

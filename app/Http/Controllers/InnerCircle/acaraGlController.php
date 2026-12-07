@@ -100,7 +100,12 @@ class acaraGlController extends Controller
             return $this->kembali($event)->withErrors(['gl' => $e->getMessage()]);
         }
 
-        return $this->kembali($event)->with('success', "Undian selesai: {$hasil['peserta']} peserta, {$hasil['pemenang']} pemenang. Email kartu GL dikirim ke pemenang.");
+        $emailSekarang = $event->fresh()->hasilTerbuka();
+
+        return $this->kembali($event)->with('success', "Hasil terkunci: {$hasil['peserta']} peserta, {$hasil['pemenang']} pemenang. "
+            . ($emailSekarang
+                ? 'Email kartu GL dikirim ke pemenang.'
+                : 'Email kartu GL dikirim otomatis setelah hasil dibuka (hari H pukul ' . GlService::jam('hasil_dibuka') . ' WIB).'));
     }
 
     public function tunda(string $kode, UndianService $undian): RedirectResponse

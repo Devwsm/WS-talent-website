@@ -102,14 +102,21 @@ class FondasiAcaraTest extends TestCase
         $this->assertNull($e->poster);
     }
 
-    public function test_waktu_undian_bawaan_hari_h_pukul_18_00_dan_bisa_diganti(): void
+    public function test_waktu_undian_ditanam_hari_h_pukul_18_00_dan_tidak_bisa_diganti(): void
     {
         $e = $this->acara('2030-05-10')->fresh();
 
         $this->assertSame('2030-05-10 18:00:00', $e->undian_efektif->format('Y-m-d H:i:s'));
 
+        // Kolom lama undian_pada tidak lagi dipakai: jadwal ditanam di sistem.
         $e->update(['undian_pada' => '2030-05-09 12:30:00']);
-        $this->assertSame('2030-05-09 12:30:00', $e->fresh()->undian_efektif->format('Y-m-d H:i:s'));
+        $this->assertSame('2030-05-10 18:00:00', $e->fresh()->undian_efektif->format('Y-m-d H:i:s'));
+        $this->assertSame('2030-05-10 17:30:00', $e->fresh()->antrean_tutup_pada->format('Y-m-d H:i:s'));
+        $this->assertSame('2030-05-10 21:00:00', $e->fresh()->hasil_dibuka_pada->format('Y-m-d H:i:s'));
+
+        $e->update(['mode_gl' => 'rebutan']);
+        $this->assertSame('2030-05-10 16:00:00', $e->fresh()->antrean_buka_pada->format('Y-m-d H:i:s'));
+        $this->assertSame('2030-05-10 18:00:00', $e->fresh()->antrean_tutup_pada->format('Y-m-d H:i:s'));
     }
 
     public function test_gl_lengkap_butuh_kuota_username_dan_sandi(): void

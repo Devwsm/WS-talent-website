@@ -1051,3 +1051,15 @@ document.addEventListener("change", (e) => {
 if (document.querySelector("[data-gk-bagikan]")) {
     import("./game-bagikan.js");
 }
+
+// Rebutan GL yang belum dibuka: halaman acara memuat ulang sendiri saat jam buka tiba (data-ic-muat-ulang-detik = sisa detik),
+// ditambah jeda acak 0-2 detik supaya ribuan HP tidak menekan server di milidetik yang sama. Server tetap yang menentukan
+// siapa yang dapat slot; ini hanya menggantikan anggota yang harus menekan muat ulang.
+document.querySelectorAll("[data-ic-muat-ulang-detik]").forEach((el) => {
+    const detik = Number(el.dataset.icMuatUlangDetik);
+    if (!Number.isFinite(detik) || detik < 0 || detik > 21600) return;
+    setTimeout(
+        () => window.location.reload(),
+        detik * 1000 + Math.random() * 2000,
+    );
+});

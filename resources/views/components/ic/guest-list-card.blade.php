@@ -76,7 +76,7 @@
             {{-- Acara sudah selesai: kotak akses memakai gaya yang sama, isinya status tiket (username dan sandi tidak ditampilkan lagi). --}}
             <dl class="ic-kartu-gl__akses">
                 <div>
-                    <dt>Hasil undian</dt>
+                    <dt>{{ $kartu['hasil_label'] ?? 'Hasil undian' }}</dt>
                     <dd>{{ $kartu['status_label'] ?? '-' }}</dd>
                 </div>
                 <div>

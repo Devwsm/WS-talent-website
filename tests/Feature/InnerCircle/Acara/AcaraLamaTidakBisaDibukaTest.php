@@ -75,6 +75,8 @@ class AcaraLamaTidakBisaDibukaTest extends TestCase
     {
         $lama = $this->acara('2026-12-10', 'Klub Lama');
         $m = $this->anggota();
+        // Baris menang hanya ada setelah undian selesai; hasilnya terbuka karena acaranya sudah lewat hari H 21.00.
+        $lama->forceFill(['status_undian' => 'selesai'])->save();
         ic_gl_antrean::create(['event_id' => $lama->id_event, 'member_id' => $m->id_member, 'status' => ic_gl_antrean::MENANG]);
 
         $baris = ic_gl_antrean::query()->firstOrFail();

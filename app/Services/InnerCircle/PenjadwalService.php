@@ -102,7 +102,8 @@ class PenjadwalService
 
             $baris[] = ['label' => 'Hapus acara lama', 'tingkat' => 'terjadwal', 'teks' => 'Sudah diatur: acara yang lebih lama dari bulan lalu dihapus otomatis tiap hari pukul 03.30 WIB (yang sudah punya check-in anggota dipertahankan).'];
 
-            $baris[] = ['label' => 'Undian GL otomatis', 'tingkat' => 'terjadwal', 'teks' => 'Sudah diatur: diundi otomatis di hari H pukul ' . str_replace(':', '.', (string) config('inner_circle.gl.undian_jam')) . ' WIB (kuota, username, dan sandi acara harus sudah terisi).'];
+            $jam = fn(string $k) => GlService::jam($k);
+            $baris[] = ['label' => 'Undian GL otomatis', 'tingkat' => 'terjadwal', 'teks' => 'Sudah diatur (hari H, WIB): undian antri sampai ' . $jam('undian_tutup_antri') . ' lalu diundi ' . $jam('undian_jam') . '; rebutan dibuka ' . $jam('rebutan_buka') . ' dan dikunci ' . $jam('rebutan_tutup') . '; hasil keduanya dibuka ' . $jam('hasil_dibuka') . ' (kuota, username, dan sandi acara harus sudah terisi).'];
         }
 
         return $baris;

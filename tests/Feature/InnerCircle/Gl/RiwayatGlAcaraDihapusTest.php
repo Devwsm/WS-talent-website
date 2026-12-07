@@ -130,6 +130,6 @@ class RiwayatGlAcaraDihapusTest extends TestCase
         $respons = $this->actingAs($m, 'member')->get(route('ic.riwayat-gl', $baris->id_antrean))->assertOk();
 
         $respons->assertSee('ic-kartu-gl__stub', false)->assertSee('Dalam antrean')->assertSee('Akan datang')
-            ->assertSee('Hasil undian diumumkan')->assertSee('pukul 18.00')->assertDontSee('Sudah selesai');
+            ->assertSee('Diundi hari H pukul 18.00')->assertSee('diumumkan pukul 21.00')->assertDontSee('Sudah selesai');
     }
 }

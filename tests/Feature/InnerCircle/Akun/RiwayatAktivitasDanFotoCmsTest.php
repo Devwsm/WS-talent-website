@@ -41,9 +41,13 @@ class RiwayatAktivitasDanFotoCmsTest extends TestCase
         $m = $this->anggota();
         app(PoinService::class)->tambahManual($m, 1000, 'Poin uji', 'admin-uji');
         $e = $this->acara();
+        // Baris menang hanya ada setelah undian selesai, dan hasilnya baru terlihat hari H pukul 21.00.
+        $e->forceFill(['status_undian' => 'selesai'])->save();
         ic_gl_antrean::create(['event_id' => $e->id_event, 'member_id' => $m->id_member, 'status' => ic_gl_antrean::MENANG]);
+        \Carbon\Carbon::setTestNow(now()->addDays(3)->setTime(21, 30));
 
         $teks = $this->teks($this->actingAs($m, 'member')->get(route('ic.profil'))->assertOk());
+        \Carbon\Carbon::setTestNow();
 
         $this->assertStringContainsString('Riwayat aktivitas', $teks);
         $this->assertStringNotContainsString('Riwayat poin', $teks);

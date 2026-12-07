@@ -28,6 +28,11 @@
             'selesai' => 'Selesai (hasil terkunci)',
         ][$event->status_undian] ?? $event->status_undian;
     $kunciUndian = $event->status_undian === 'selesai';
+    // Sistem GL tidak bisa diganti setelah ada anggota yang antri; jadwalnya ditanam di sistem (config inner_circle.gl).
+    $jumlahAntri = $event->antreanGl()->count();
+    $kunciMode = $kunciUndian || $jumlahAntri > 0;
+    $modeAktif = old('mode_gl', $event->mode_gl ?? 'undian');
+    $jam = fn(string $k) => \App\Services\InnerCircle\GlService::jam($k);
     $tab = [
         'data' => ['Data acara', 'bi-calendar-event'],
         'gl' => ['GL gratis', 'bi-ticket-perforated'],
@@ -165,11 +170,12 @@
             <section id="atur-panel-gl" data-atur-panel="gl" role="tabpanel" aria-labelledby="atur-tab-gl" hidden
                 class="flex flex-col gap-5">
                 <p class="text-sm text-white/70">Status undian: <b class="text-white">{{ $statusUndian }}</b>.
-                    Undian dijalankan admin dari halaman Hari H. Kuota dan waktu undian
+                    Undian dan rebutan terkunci otomatis di hari H, bisa juga dijalankan admin dari halaman Hari H.
+                    Kuota dan sistem GL
                     @if ($kunciUndian)
-                        <b>terkunci</b> karena undian sudah selesai.
+                        <b>terkunci</b> karena hasilnya sudah selesai.
                     @else
-                        bisa diubah sampai undian dijalankan.
+                        bisa diubah sampai itu terjadi.
                     @endif
                 </p>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -182,13 +188,23 @@
                         <p class="{{ $kelasBantu }}">Kosong atau 0 = acara ini tidak punya antrean GL.</p>
                     </div>
                     <div class="flex flex-col gap-1.5 min-w-0">
-                        <label for="at-undian" class="{{ $kelasLabel }}">Waktu undian</label>
-                        <input type="datetime-local" id="at-undian" name="undian_pada"
-                            value="{{ old('undian_pada', $dt($event->undian_pada)) }}" @disabled($kunciUndian)
-                            @error('undian_pada') aria-invalid="true" @enderror class="{{ $kelasInput }}">
-                        <p class="{{ $kelasBantu }}">Kosong = bawaan:
-                            {{ $event->undian_efektif->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }} WIB
-                            (hari H pukul 18.00).</p>
+                        <label for="at-mode" class="{{ $kelasLabel }}">Sistem GL</label>
+                        <select id="at-mode" name="mode_gl" @disabled($kunciMode)
+                            @error('mode_gl') aria-invalid="true" @enderror class="{{ $kelasInput }}">
+                            <option value="undian" @selected($modeAktif === 'undian')>{{ ic_mode_gl_label('undian', true) }}
+                            </option>
+                            <option value="rebutan" @selected($modeAktif === 'rebutan')>
+                                {{ ic_mode_gl_label('rebutan', true) }}</option>
+                        </select>
+                        <p class="{{ $kelasBantu }}">
+                            @if ($kunciUndian)
+                                Terkunci: hasilnya sudah selesai.
+                            @elseif ($jumlahAntri > 0)
+                                Terkunci: sudah ada {{ $jumlahAntri }} anggota yang antri.
+                            @else
+                                Pilih sebelum ada anggota yang antri. Setelah itu tidak bisa diganti.
+                            @endif
+                        </p>
                     </div>
                     <div class="flex flex-col gap-1.5 min-w-0">
                         <label for="at-username" class="{{ $kelasLabel }}">Username acara</label>
@@ -220,6 +236,24 @@
                                 sandi</label>
                         @endif
                     </div>
+                </div>
+                {{-- Jadwal ditanam di sistem: hanya catatan supaya tim tahu, tidak ada yang diisi. --}}
+                <div
+                    class="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white/75 flex flex-col gap-2">
+                    <p class="font-semibold uppercase tracking-widest text-xs text-white/60">Jadwal otomatis (hari H,
+                        WIB)</p>
+                    <p class="{{ $modeAktif === 'undian' ? 'text-white' : '' }}"><b>Undian:</b> antri dibuka terus
+                        sampai
+                        {{ $jam('undian_tutup_antri') }}, diundi acak {{ $jam('undian_jam') }}.</p>
+                    <p class="{{ $modeAktif === 'rebutan' ? 'text-white' : '' }}"><b>Rebutan (first come, first
+                            served):</b>
+                        antrean dibuka {{ $jam('rebutan_buka') }} sampai {{ $jam('rebutan_tutup') }}. Selama kuota
+                        belum penuh
+                        siapa cepat dia dapat; kalau penuh tertulis "Antrean penuh", dan slot yang dibatalkan bisa
+                        diambil
+                        anggota lain.</p>
+                    <p><b>Hasil kedua sistem dibuka {{ $jam('hasil_dibuka') }}</b> (Kartu GL, status menang, dan email
+                        kartu), supaya username dan sandi acara tidak tersebar sebelum waktunya.</p>
                 </div>
                 <div class="flex flex-col gap-1.5">
                     <label for="at-petunjuk" class="{{ $kelasLabel }}">Petunjuk masuk untuk pemenang</label>

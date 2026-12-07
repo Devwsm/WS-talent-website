@@ -303,7 +303,9 @@ class EmailService
             ->with(['anggota', 'event'])
             ->where('status', ic_gl_antrean::MENANG)
             ->whereNull('kartu_dikirim_pada')
-            ->whereHas('event', fn($q) => $q->where('undian_selesai_pada', '>=', $sejak))
+            // Kartu GL baru dikirim setelah jam pengumuman hasil (hari H 21.00 WIB): acara hari ini atau yang sudah lewat.
+            ->whereHas('event', fn($q) => $q->where('undian_selesai_pada', '>=', $sejak)
+                ->whereDate('tanggal', '<=', now()->toDateString()))
             ->orderBy('id_antrean')
             ->limit(200)
             ->get();
@@ -314,7 +316,7 @@ class EmailService
             if ($dicoba >= $maks) {
                 break;
             }
-            if (! $baris->event || ! $baris->anggota) {
+            if (! $baris->event || ! $baris->anggota || ! $baris->event->hasilTerbuka()) {
                 continue;
             }
 

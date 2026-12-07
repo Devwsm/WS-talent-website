@@ -95,15 +95,29 @@ return [
     ],
 
     /*
-    | GL gratis (aturan baru Inner Circle).
-    | - undian_jam / undian_hari_sebelum: waktu undian bawaan per acara = hari H pukul 18.00 WIB. Admin bisa menggantinya
-    |   per acara (kolom ic_events.undian_pada). Undian jalan otomatis lewat `ic:undi-gl` (jadwal tiap menit, butuh cron),
-    |   dengan pengaman kunjungan anggota dan tombol "Undi sekarang" di CMS (Fase 6B) bila cron belum terpasang.
+    | GL gratis (aturan baru Inner Circle). Ada DUA sistem, dipilih admin per acara (ic_events.mode_gl):
+    | - undian : anggota antri kapan saja sampai `undian_tutup_antri`, lalu diundi acak pukul `undian_jam`.
+    | - rebutan: first come, first served. Antrean dibuka `rebutan_buka` dan ditutup `rebutan_tutup`. Selama kuota
+    |   belum penuh siapa cepat dia dapat; bila penuh tertulis "antrean penuh", dan kalau ada yang batal slotnya
+    |   bisa diambil anggota lain.
+    | JADWAL DITANAM DI SISTEM (semua di hari H, WIB), tidak diisi per acara. Kolom ic_events.undian_pada tidak dipakai lagi.
+    | - hasil_dibuka: hasil kedua sistem (Kartu GL dengan username dan sandi acara, status menang, email kartu) baru
+    |   terlihat anggota pada jam ini supaya akses acara tidak tersebar sebelum waktunya.
+    | Undian/penguncian rebutan jalan otomatis lewat `ic:undi-gl` (jadwal tiap menit, butuh cron), dengan pengaman
+    | kunjungan anggota dan tombol "Undi sekarang" di CMS (Fase 6B) bila cron belum terpasang.
     | - kuota_maks: batas isian kuota GL per acara di CMS.
     */
     'gl' => [
+        'undian_tutup_antri' => '17:30',
         'undian_jam' => '18:00',
-        'undian_hari_sebelum' => 0,
+        'rebutan_buka' => '16:00',
+        'rebutan_tutup' => '18:00',
+        'hasil_dibuka' => '21:00',
+        // Nama sistem yang tampil ke anggota dan admin (Riwayat aktivitas, detail acara, CMS).
+        'mode' => [
+            'undian' => ['label' => 'Undian', 'lengkap' => 'Undian acak'],
+            'rebutan' => ['label' => 'Rebutan', 'lengkap' => 'Rebutan (first come, first served)'],
+        ],
         'kuota_maks' => 500,
         // Kartu GL dikirim bertahap supaya satu undian besar tidak menghabiskan jatah email sehari: sekian email
         // saat undian, sisanya dikirim sekian per menit oleh jadwal ic:kartu-gl-sisa. Yang gagal dicoba lagi

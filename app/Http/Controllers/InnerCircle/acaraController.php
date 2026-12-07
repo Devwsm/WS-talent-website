@@ -152,7 +152,7 @@ class acaraController extends Controller
         'deskripsi' => 'Deskripsi singkat',
         'poster' => 'Poster',
         'kuota_gl' => 'Kuota GL',
-        'undian_pada' => 'Waktu undian',
+        'mode_gl' => 'Sistem GL',
         'username_acara' => 'Username acara',
         'sandi_acara' => 'Sandi acara',
         'petunjuk_masuk' => 'Petunjuk masuk pemenang',
@@ -164,7 +164,6 @@ class acaraController extends Controller
 
     private const FORMAT_LOG = [
         'tanggal' => 'date',
-        'undian_pada' => 'datetime',
         'jendela_mulai' => 'datetime',
         'jendela_selesai' => 'datetime',
         'kuota_gl' => 'angka',
@@ -213,10 +212,24 @@ class acaraController extends Controller
             'jendela_selesai' => $d['jendela_selesai'] ?? null,
         ];
 
-        // Setelah undian selesai hasilnya terkunci: kuota dan waktu undian tidak lagi diubah dari sini.
+        // Setelah undian selesai hasilnya terkunci: kuota dan sistem GL tidak lagi diubah dari sini. Jadwal GL ditanam
+        // di sistem (config inner_circle.gl), jadi tidak ada isian waktu undian.
         if ($event->status_undian !== ic_event::UNDIAN_SELESAI) {
-            $data['kuota_gl'] = (int) ($d['kuota_gl'] ?? 0) > 0 ? (int) $d['kuota_gl'] : null;
-            $data['undian_pada'] = $d['undian_pada'] ?? null;
+            $kuota = (int) ($d['kuota_gl'] ?? 0) > 0 ? (int) $d['kuota_gl'] : null;
+            $mode = $d['mode_gl'] ?? $event->mode_gl ?? ic_event::MODE_UNDIAN;
+            $terisi = $event->antreanGl()->count();
+
+            // Sistem GL tidak bisa diganti setelah ada anggota yang antri (aturan mainnya beda, hasilnya bisa tidak adil).
+            if ($mode !== ($event->mode_gl ?? ic_event::MODE_UNDIAN) && $terisi > 0) {
+                return back()->withInput()->withErrors(['mode_gl' => "Sistem GL tidak bisa diganti karena sudah ada {$terisi} anggota yang antri."]);
+            }
+            // Rebutan: kuota tidak boleh di bawah slot yang sudah dipegang anggota.
+            if ($mode === ic_event::MODE_REBUTAN && $terisi > (int) $kuota) {
+                return back()->withInput()->withErrors(['kuota_gl' => "Kuota tidak boleh di bawah {$terisi}: sudah segitu slot yang dipegang anggota."]);
+            }
+
+            $data['kuota_gl'] = $kuota;
+            $data['mode_gl'] = $mode;
         }
 
         // Sandi tampil apa adanya di form (kode yang bisa dibaca tim): kosong = tidak berubah, centang hapus = dikosongkan.

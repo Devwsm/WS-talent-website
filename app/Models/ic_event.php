@@ -48,6 +48,7 @@ class ic_event extends Model
         'username_acara',
         'sandi_acara',
         'kuota_gl',
+        'mode_gl',
         'undian_pada',
         'status_undian',
         'undian_selesai_pada',
@@ -58,6 +59,10 @@ class ic_event extends Model
         'petunjuk_masuk',
         'tampil_anggota',
     ];
+
+    /** Sistem GL acara: undian acak (bawaan) atau rebutan (first come, first served). Lihat config inner_circle.gl. */
+    public const MODE_UNDIAN = 'undian';
+    public const MODE_REBUTAN = 'rebutan';
 
     /** Status undian GL: belum dijalankan | ditunda admin | tertunda (data belum lengkap) | selesai (hasil terkunci). */
     public const UNDIAN_BELUM = 'belum';
@@ -356,23 +361,62 @@ class ic_event extends Model
         return $this->hasMany(ic_poin::class, 'event_id', 'id_event');
     }
 
+    /** Jam "HH:MM" dari config inner_circle.gl.{kunci} dipasang ke tanggal acara (hari H, WIB). */
+    private function jamHariH(string $kunci): Carbon
+    {
+        [$jam, $menit] = array_map('intval', explode(':', (string) config('inner_circle.gl.' . $kunci)));
+
+        return $this->tanggal->copy()->setTime($jam, $menit);
+    }
+
     /**
-     * Waktu undian GL: isian admin, atau bawaan (config inner_circle.gl: hari H pukul 18.00 WIB). Dihitung dari tanggal
-     * acara, jadi acara baru otomatis punya waktu undian tanpa diisi.
+     * Waktu undian GL (dan penguncian rebutan): hari H pukul 18.00 WIB. DITANAM di sistem (config inner_circle.gl),
+     * tidak diisi per acara; kolom `undian_pada` tidak dipakai lagi. Acara baru otomatis punya jadwal.
      */
     protected function undianEfektif(): Attribute
     {
-        return Attribute::get(function () {
-            if ($this->undian_pada !== null) {
-                return $this->undian_pada;
-            }
+        return Attribute::get(fn() => $this->jamHariH('undian_jam'));
+    }
 
-            [$jam, $menit] = array_map('intval', explode(':', (string) config('inner_circle.gl.undian_jam')));
+    /** GL acara ini memakai sistem rebutan (first come, first served), bukan undian. */
+    protected function glRebutan(): Attribute
+    {
+        return Attribute::get(fn() => $this->mode_gl === self::MODE_REBUTAN);
+    }
 
-            return $this->tanggal->copy()
-                ->subDays((int) config('inner_circle.gl.undian_hari_sebelum'))
-                ->setTime($jam, $menit);
-        });
+    /** Label sistem GL ('Undian' atau 'Rebutan') untuk tampilan. */
+    protected function modeGlLabel(): Attribute
+    {
+        return Attribute::get(fn() => ic_mode_gl_label($this->gl_rebutan ? self::MODE_REBUTAN : self::MODE_UNDIAN));
+    }
+
+    /** Antrean GL mulai menerima anggota: rebutan hari H 16.00 WIB; undian terbuka sejak acara dibuat (null). */
+    protected function antreanBukaPada(): Attribute
+    {
+        return Attribute::get(fn() => $this->gl_rebutan ? $this->jamHariH('rebutan_buka') : null);
+    }
+
+    /** Antrean GL ditutup: undian hari H 17.30 WIB (30 menit sebelum undian), rebutan hari H 18.00 WIB. */
+    protected function antreanTutupPada(): Attribute
+    {
+        return Attribute::get(fn() => $this->jamHariH($this->gl_rebutan ? 'rebutan_tutup' : 'undian_tutup_antri'));
+    }
+
+    /**
+     * Hasil GL (Kartu GL, status menang, email kartu) baru terbuka untuk anggota pada hari H pukul 21.00 WIB, untuk
+     * kedua sistem, supaya username dan sandi acara tidak tersebar sebelum waktunya.
+     */
+    protected function hasilDibukaPada(): Attribute
+    {
+        return Attribute::get(fn() => $this->jamHariH('hasil_dibuka'));
+    }
+
+    /** Undian/penguncian sudah selesai DAN jam pengumuman hasil sudah tiba. */
+    public function hasilTerbuka(?Carbon $sekarang = null): bool
+    {
+        $sekarang ??= now();
+
+        return $this->status_undian === self::UNDIAN_SELESAI && $sekarang->greaterThanOrEqualTo($this->hasil_dibuka_pada);
     }
 
     /** Acara ini punya antrean GL (kuota diisi dan lebih dari nol). */
