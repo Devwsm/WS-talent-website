@@ -4,10 +4,12 @@
     $bisaDibuka = $event->bisa_checkin && $href;
     $tag = $bisaDibuka ? 'a' : 'div';
     $catatan = $event->tipe === 'private' ? 'Tidak untuk umum' : (!$event->venue ? 'Venue belum diumumkan' : null);
+    // Acara yang sudah lewat (batas sama dengan yang mengunci halaman acara): diberi lencana "Sudah lewat" dan dibuat kalem.
+    $lewat = $event->sudah_berlalu;
 @endphp
 {{-- Kartu poster di daftar acara: poster tegak, lalu judul, tempat, dan tanggal. Acara privat atau tanpa venue tampil tanpa tautan. --}}
 <{{ $tag }} @if ($bisaDibuka) href="{{ $href }}" @else aria-disabled="true" @endif
-    class="ic-poster-kartu {{ $bisaDibuka ? '' : 'is-nonaktif' }}">
+    class="ic-poster-kartu {{ $bisaDibuka ? '' : 'is-nonaktif' }} {{ $lewat ? 'is-lewat' : '' }}">
     <span class="ic-poster-kartu__gambar ic-warna-{{ $tipe['warna'] }}">
         @if ($event->poster_url)
             <img class="ic-foto-poster" src="{{ $event->poster_url }}" alt="Poster {{ $event->venue }}" width="300"
@@ -21,13 +23,18 @@
         @elseif ($event->status_waktu === 'hari_ini')
             <span class="ic-poster-kartu__lencana">Hari ini</span>
         @endif
-        {{-- Tanda info di pojok kiri atas: check-in yang sedang dibuka dan acara yang punya undian GL gratis. --}}
+        {{-- Tanda info di pojok kiri atas: acara yang sudah lewat, check-in yang sedang dibuka, dan acara yang punya GL gratis.
+             Acara yang sudah lewat tidak lagi menampilkan tanda check-in dan GL (keduanya sudah tidak bisa dipakai). --}}
         @php
-            $tandaCheckin = $event->checkin_dibuka && !$event->sudah_checkin;
-            $tandaGl = $event->punya_gl;
+            $tandaCheckin = !$lewat && $event->checkin_dibuka && !$event->sudah_checkin;
+            $tandaGl = !$lewat && $event->punya_gl;
         @endphp
-        @if ($tandaCheckin || $tandaGl)
+        @if ($lewat || $tandaCheckin || $tandaGl)
             <span class="ic-poster-kartu__tanda">
+                @if ($lewat)
+                    <span class="ic-tanda ic-tanda--lewat"><i class="bi bi-clock-history" aria-hidden="true"></i>
+                        Sudah lewat</span>
+                @endif
                 @if ($tandaCheckin)
                     <span class="ic-tanda ic-tanda--buka"><i class="bi bi-broadcast" aria-hidden="true"></i>
                         {{ 'Check-in dibuka' }}</span>

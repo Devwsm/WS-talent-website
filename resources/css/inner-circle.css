@@ -3046,6 +3046,15 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     background: #6d28d9;
     color: #fff;
 }
+/* Acara yang sudah lewat: lencana abu-abu gelap, dan gambarnya dibuat kalem supaya jelas beda dari acara yang masih bisa dibuka. */
+.ic-tanda--lewat {
+    background: #475569;
+    color: #fff;
+}
+.ic-poster-kartu.is-lewat img.ic-foto-poster,
+.ic-poster-kartu.is-lewat .ic-poster-kosong {
+    filter: grayscale(0.85);
+}
 .ic-poster-kartu__judul {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -3212,6 +3221,12 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     color: var(--ic-navy);
     font-size: 18px;
     cursor: pointer;
+}
+/* Dua tombol bulat di sebelah judul acara: kirim tautan, dan bikin kartu gambar untuk di-pamer ke story. */
+.ic-acara__bagikan-grup {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
 }
 .ic-acara__meta {
     display: flex;
@@ -4226,6 +4241,11 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     display: grid;
     place-items: center;
     margin: 12px 0 8px;
+}
+.ic-bagikan__acak {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
 }
 .ic-bagikan__kanvas {
     width: auto;

@@ -1052,6 +1052,11 @@ if (document.querySelector("[data-gk-bagikan]")) {
     import("./game-bagikan.js");
 }
 
+// Kartu pamer acara (halaman detail acara): modulnya baru diunduh bila tombolnya ada di halaman.
+if (document.querySelector("[data-ab-bagikan]")) {
+    import("./acara-bagikan.js");
+}
+
 // Rebutan GL yang belum dibuka: halaman acara memuat ulang sendiri saat jam buka tiba (data-ic-muat-ulang-detik = sisa detik),
 // ditambah jeda acak 0-2 detik supaya ribuan HP tidak menekan server di milidetik yang sama. Server tetap yang menentukan
 // siapa yang dapat slot; ini hanya menggantikan anggota yang harus menekan muat ulang.

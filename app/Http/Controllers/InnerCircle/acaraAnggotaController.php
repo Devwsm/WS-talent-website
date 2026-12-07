@@ -48,6 +48,8 @@ class acaraAnggotaController extends Controller
             'kartu' => $pemenang ? $gl->kartu($anggota, $event) : null,
             'statusCheckin' => $event->statusCheckin(),
             'pemenangGl' => $pemenang,
+            // Keadaan anggota ini untuk teks kartu gambar bagikan acara (tanpa_gl | belum | tutup | antri | menang | kalah).
+            'statusBagikan' => $this->statusBagikan($event, $statusGl),
             // Tombol mandiri hanya untuk non-pemenang; pemenang check-in dengan memindai QR di pintu.
             'bolehMandiri' => ! $pemenang,
             'waktuUndian' => $event->undian_efektif,
@@ -93,6 +95,26 @@ class acaraAnggotaController extends Controller
         return $this->kembali($event)->with('ic_toast', $event->gl_rebutan
             ? 'Antrean GL dibatalkan. Slotmu dilepas dan bisa diambil anggota lain.'
             : 'Antrean GL dibatalkan.');
+    }
+
+    /**
+     * Ringkasan keadaan anggota untuk teks kartu gambar bagikan acara (resources/js/acara-bagikan.js): isi kartunya
+     * beda untuk acara tanpa GL, anggota yang belum antri (antrean masih bisa dimasuki atau sudah tutup), yang sudah
+     * antri atau menunggu hasil, yang menang, dan yang belum terpilih.
+     */
+    private function statusBagikan(ic_event $event, string $statusGl): string
+    {
+        if (! $event->punya_gl) {
+            return 'tanpa_gl';
+        }
+
+        return match ($statusGl) {
+            'menang' => 'menang',
+            'tidak_terpilih' => 'kalah',
+            'antri', 'menunggu', 'tertunda' => 'antri',
+            'belum_buka', 'buka' => 'belum',
+            default => 'tutup', // ditutup atau penuh: antrean tidak bisa dimasuki lagi
+        };
     }
 
     /**

@@ -66,10 +66,27 @@
         <div class="ic-acara__isi">
             <div class="ic-acara__judul-baris">
                 <h1 class="ic-acara__judul">{{ $event->venue }}</h1>
-                <button type="button" class="ic-acara__bagikan" data-ic-bagikan
-                    data-judul="{{ $event->venue }}{{ $event->kota ? ', ' . $event->kota : '' }}"
-                    data-url="{{ route('ic.acara.detail', $event->kode) }}" aria-label="Bagikan acara ini">
-                    <i class="bi bi-box-arrow-up" aria-hidden="true"></i></button>
+                <div class="ic-acara__bagikan-grup">
+                    {{-- Kartu gambar untuk di-pamer ke story (kanvas di browser, lihat resources/js/acara-bagikan.js). Teksnya
+                         beda menurut keadaan GL anggota: belum antri, sudah antri, menang, atau belum terpilih. --}}
+                    <button type="button" class="ic-acara__bagikan" data-ic-modal-buka="modal-bagikan-acara"
+                        data-ab-bagikan data-ab-venue="{{ $event->venue }}" data-ab-kota="{{ $event->kota }}"
+                        data-ab-hari="{{ $event->tanggal->locale('id')->translatedFormat('l') }}"
+                        data-ab-tanggal="{{ $event->tanggal->locale('id')->translatedFormat('j M Y') }}"
+                        data-ab-tipe="{{ $tipe['label'] }}" data-ab-poster="{{ $event->poster_url }}"
+                        data-ab-gl="{{ $event->punya_gl ? '1' : '0' }}"
+                        data-ab-mode="{{ $modeRebutan ? 'rebutan' : 'undian' }}" data-ab-status="{{ $statusBagikan }}"
+                        data-ab-nama="{{ $member->nama }}"
+                        data-ab-avatar="{{ !empty($member->avatar) ? \Illuminate\Support\Facades\Storage::url($member->avatar) : '' }}"
+                        data-ab-emoji="{{ $member->avatar_emoji ?? '😎' }}" data-ab-tautan="{{ route('ic.undangan') }}"
+                        data-ab-logo="{{ asset('aset/inner-circle/logo/wsic-wordmark.webp') }}"
+                        aria-label="Bikin kartu pamer acara ini">
+                        <i class="bi bi-image" aria-hidden="true"></i></button>
+                    <button type="button" class="ic-acara__bagikan" data-ic-bagikan
+                        data-judul="{{ $event->venue }}{{ $event->kota ? ', ' . $event->kota : '' }}"
+                        data-url="{{ route('ic.acara.detail', $event->kode) }}" aria-label="Bagikan acara ini">
+                        <i class="bi bi-box-arrow-up" aria-hidden="true"></i></button>
+                </div>
             </div>
 
             <ul class="ic-acara__meta">
@@ -231,6 +248,38 @@
 @endsection
 
 @push('modal')
+    {{-- Popup kartu pamer acara: kanvas 9:16 untuk story. Teks, tema warna, dan penanda GL diatur acara-bagikan.js. --}}
+    <div class="ic-modal" id="modal-bagikan-acara" hidden>
+        <div class="ic-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-bagikan-acara-judul"
+            tabindex="-1">
+            <div class="ic-modal__kepala">
+                <div>
+                    <p class="ic-eyebrow">Acara</p>
+                    <h2 class="ic-modal__judul" id="modal-bagikan-acara-judul">Kartu pamer acara</h2>
+                </div>
+                <button type="button" class="ic-modal__tutup" data-ic-modal-tutup aria-label="Tutup">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <p class="ic-bantuan">Simpan atau kirim ke story, biar temen-temenmu ikut meramaikan!</p>
+            <div class="ic-bagikan__bingkai">
+                <canvas class="ic-bagikan__kanvas" width="1080" height="1920" data-ab-kanvas role="img"
+                    aria-label="Pratinjau kartu pamer acara {{ $event->venue }}"></canvas>
+            </div>
+            <p class="ic-bantuan" role="status" aria-live="polite" data-ab-status></p>
+            <div class="ic-bagikan__acak">
+                <button type="button" class="ic-tombol ic-tombol--kecil ic-tombol--terang" data-ab-aksi-acak disabled>
+                    <i class="bi bi-shuffle" aria-hidden="true"></i> Ganti teksnya</button>
+            </div>
+            <div class="ic-aksi-form">
+                <button type="button" class="ic-tombol ic-tombol--terang" data-ab-aksi-unduh disabled>
+                    <i class="bi bi-download" aria-hidden="true"></i> Simpan gambar</button>
+                <button type="button" class="ic-tombol" data-ab-aksi-bagikan disabled>
+                    <i class="bi bi-share-fill" aria-hidden="true"></i> Bagikan ke story</button>
+            </div>
+        </div>
+    </div>
+
     @if (in_array($statusGl, ['menang', 'tidak_terpilih'], true))
         <x-ic.modal id="modal-gl" class="ic-modal--tiket" :judul="$statusGl === 'menang' ? ($modeRebutan ? 'Kamu dapat GL gratis 🎉' : 'Kamu menang GL gratis 🎉') : 'Hasil ' . strtolower($namaMode) . ' GL'" :eyebrow="$statusGl === 'menang' ? 'Kartu GL' : 'Hasil ' . strtolower($namaMode)" lembar :terbuka="$statusGl === 'menang' && request()->boolean('kartu')">
             @if ($kartu)
@@ -249,7 +298,8 @@
                     @endif
                 </section>
             @elseif ($statusGl === 'menang')
-                <p class="ic-bantuan">Kamu menang GL gratis! Kartunya belum siap karena data akses acara belum lengkap. Kami
+                <p class="ic-bantuan">Kamu menang GL gratis! Kartunya belum siap karena data akses acara belum lengkap.
+                    Kami
                     kabari lewat email dan halaman ini.</p>
             @else
                 <p class="ic-bantuan">Kali ini belum terpilih. Kamu tetap bisa check-in saat dibuka dan dapat
