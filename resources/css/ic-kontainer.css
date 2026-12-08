@@ -392,6 +392,11 @@
 .ic-replika--halaman .ic-gk__status b {
     font-size: clamp(18px, 3cqw, 22px);
 }
+@container ic-panel (max-width: 360px) {
+    .ic-replika--halaman .ic-bagikan__aksi {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 @container ic-panel (max-width: 780px) {
     .ic-replika--halaman .ic-gk__hero {
         grid-template-columns: minmax(0, 1fr);

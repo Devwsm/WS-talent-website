@@ -85,7 +85,8 @@ class BagikanAcaraTest extends TestCase
             ->assertSee('data-ab-venue="Superhouse Satrio"', false)
             ->assertSee('data-ab-kota="Jakarta"', false)
             ->assertSee('data-ab-nama="' . $m->nama . '"', false)
-            ->assertSee('data-ab-tautan="' . route('ic.undangan') . '"', false)
+            // Tautan di kartu langsung ke acaranya, bukan ke halaman ajakan umum.
+            ->assertSee('data-ab-tautan="' . route('ic.acara.detail', $e->kode) . '"', false)
             // Tombol bagikan tautan yang lama sudah diganti; hanya ada satu tombol bagikan (kartu gambar).
             ->assertDontSee('data-ic-bagikan', false)
             // Data akses acara tidak boleh ikut tertanam di kartu.
@@ -164,6 +165,15 @@ class BagikanAcaraTest extends TestCase
         $this->sebagai($kalah)->get(route('ic.acara.detail', $e->kode))
             ->assertOk()
             ->assertSee('data-ab-status="kalah"', false);
+    }
+
+    public function test_tamu_yang_membuka_tautan_kartu_diarahkan_masuk_lalu_dikembalikan_ke_acara(): void
+    {
+        $e = $this->acara();
+        $tujuan = route('ic.acara.detail', $e->kode);
+
+        $this->get($tujuan)->assertRedirect(route('ic.masuk'));
+        $this->assertSame($tujuan, session('url.intended'));
     }
 
     // ---------- lencana acara yang sudah lewat ----------

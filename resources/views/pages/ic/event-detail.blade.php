@@ -67,7 +67,8 @@
             <div class="ic-acara__judul-baris">
                 <h1 class="ic-acara__judul">{{ $event->venue }}</h1>
                 {{-- Satu tombol bagikan: membuka kartu gambar untuk di-pamer ke story (kanvas di browser, lihat
-                     resources/js/acara-bagikan.js). Teksnya beda menurut keadaan GL anggota: belum antri, sudah antri,
+                     resources/js/acara-bagikan.js). Tautan di kartu langsung ke acara ini; tamu yang belum login diarahkan ke
+                     halaman Masuk lalu dikembalikan ke acara ini setelah masuk atau daftar (redirect()->intended). Teksnya beda menurut keadaan GL anggota: belum antri, sudah antri,
                      menang, atau belum terpilih. --}}
                 <button type="button" class="ic-acara__bagikan" data-ic-modal-buka="modal-bagikan-acara" data-ab-bagikan
                     data-ab-venue="{{ $event->venue }}" data-ab-kota="{{ $event->kota }}"
@@ -78,7 +79,8 @@
                     data-ab-mode="{{ $modeRebutan ? 'rebutan' : 'undian' }}" data-ab-status="{{ $statusBagikan }}"
                     data-ab-nama="{{ $member->nama }}"
                     data-ab-avatar="{{ !empty($member->avatar) ? \Illuminate\Support\Facades\Storage::url($member->avatar) : '' }}"
-                    data-ab-emoji="{{ $member->avatar_emoji ?? '😎' }}" data-ab-tautan="{{ route('ic.undangan') }}"
+                    data-ab-emoji="{{ $member->avatar_emoji ?? '😎' }}"
+                    data-ab-tautan="{{ route('ic.acara.detail', $event->kode) }}"
                     data-ab-logo="{{ asset('aset/inner-circle/logo/wsic-wordmark.webp') }}" aria-label="Bagikan acara ini"
                     title="Bagikan acara ini">
                     <i class="bi bi-box-arrow-up" aria-hidden="true"></i></button>

@@ -291,6 +291,32 @@ function gambarPosterKosong(c, x, y, w, h, tipe) {
     c.textAlign = "left";
 }
 
+/**
+ * Memilih ukuran huruf terbesar (dari ukMaks turun ke ukMin) supaya teks muat dalam `maksBaris` baris dan tiap baris
+ * (termasuk satu kata panjang) tidak melebihi `lebar`. Bila tetap tidak muat, dipotong dengan "…" di ukuran terkecil.
+ * `muat` false berarti terpaksa dipotong. Font kanvas dibiarkan di ukuran yang dipilih.
+ */
+function muatkan(c, teks, gaya, ukMaks, ukMin, lebar, maksBaris) {
+    for (let u = ukMaks; u >= ukMin; u -= 2) {
+        c.font = `${gaya} ${u}px ${FONT}`;
+        const baris = lipat(c, teks, lebar);
+        if (
+            baris.length <= maksBaris &&
+            baris.every((b) => c.measureText(b).width <= lebar)
+        ) {
+            return { ukuran: u, baris, muat: true };
+        }
+    }
+    c.font = `${gaya} ${ukMin}px ${FONT}`;
+    return {
+        ukuran: ukMin,
+        baris: bungkus(c, teks, lebar, maksBaris).map((b) =>
+            potong(c, b, lebar),
+        ),
+        muat: false,
+    };
+}
+
 export async function gambarKartu(kanvas, data, varian) {
     const c = kanvas.getContext("2d");
     kanvas.width = L;
@@ -427,29 +453,28 @@ export async function gambarKartu(kanvas, data, varian) {
     c.restore();
 
     // ---- Kolom kanan: tanggal, nama venue, kota, tipe (blok ditaruh di tengah tinggi poster) ----
+    // Teks panjang tidak dipotong sembarangan: hurufnya dikecilkan dulu sampai muat, lalu dilipat ke beberapa baris.
     const kx = 530;
     const kl = L - 80 - kx;
     const teksTanggal = `${data.hari}, ${data.tanggal}`.toUpperCase();
     c.font = `800 38px ${FONT}`;
-    const ukHari = pasKan(c, teksTanggal, "800", 38, kl, 26);
+    const ukHari = pasKan(c, teksTanggal, "800", 38, kl, 22);
 
-    // Nama venue panjang (mis. nama hotel) mengecilkan hurufnya dulu supaya tetap terbaca utuh dalam tiga baris.
-    const namaVenue = data.venue.toUpperCase();
-    let ukVenue = 40;
-    for (let u = 64; u >= 40; u -= 4) {
-        c.font = `800 ${u}px ${FONT}`;
-        if (lipat(c, namaVenue, kl).length <= 3) {
-            ukVenue = u;
-            break;
-        }
-    }
-    c.font = `800 ${ukVenue}px ${FONT}`;
-    const barisVenue = bungkus(c, namaVenue, kl, 3);
+    const venue = muatkan(c, data.venue.toUpperCase(), "800", 64, 30, kl, 3);
+    const ukVenue = venue.ukuran;
+    const kota = data.kota
+        ? muatkan(c, data.kota, "700", 40, 26, kl - 52, 2)
+        : null;
+    const ukKota = kota ? kota.ukuran : 0;
+
     const tinggiBlok =
         50 +
-        barisVenue.length * ukVenue * 1.13 +
+        ukVenue +
+        (venue.baris.length - 1) * ukVenue * 1.13 +
+        (kota
+            ? ukKota * 1.25 + 6 + (kota.baris.length - 1) * ukKota * 1.2
+            : 0) +
         20 +
-        (data.kota ? 66 : 0) +
         66;
     let yv = py + Math.max(0, (ph - tinggiBlok) / 2);
 
@@ -460,27 +485,30 @@ export async function gambarKartu(kanvas, data, varian) {
 
     c.fillStyle = "#fff";
     c.font = `800 ${ukVenue}px ${FONT}`;
-    for (const b of barisVenue) {
+    venue.baris.forEach((b, n) => {
+        if (n > 0) yv += ukVenue * 1.13;
         c.fillText(b, kx, yv);
-        yv += ukVenue * 1.13;
-    }
-    yv -= ukVenue * 0.35;
+    });
 
-    if (data.kota) {
-        c.font = `700 40px ${FONT}`;
-        c.fillStyle = "#fff";
-        c.fillText(potong(c, `📍 ${data.kota}`, kl), kx, yv + 14);
-        yv += 66;
+    if (kota) {
+        yv += ukKota * 1.25 + 6;
+        c.font = `700 ${ukKota}px ${FONT}`;
+        c.fillText("📍", kx, yv);
+        kota.baris.forEach((b, n) => {
+            if (n > 0) yv += ukKota * 1.2;
+            c.fillText(b, kx + 52, yv);
+        });
     }
+    yv += 20;
 
-    const tipe = (data.tipe || "Acara").toUpperCase();
+    const tipe = potong(c, (data.tipe || "Acara").toUpperCase(), kl - 56);
     c.font = `800 28px ${FONT}`;
-    const lt = c.measureText(tipe).width + 56;
+    const lt = Math.min(c.measureText(tipe).width + 56, kl);
     c.fillStyle = "rgba(255,255,255,.18)";
-    kotakBulat(c, kx, yv + 4, lt, 62, 31);
+    kotakBulat(c, kx, yv, lt, 62, 31);
     c.fill();
     c.fillStyle = "#fff";
-    c.fillText(tipe, kx + 28, yv + 4 + 31 + 10);
+    c.fillText(tipe, kx + 28, yv + 31 + 10);
 
     // ---- Baris anggota: foto/emoji + nama ----
     const yAng = 1260;
@@ -526,22 +554,36 @@ export async function gambarKartu(kanvas, data, varian) {
     c.fillText("Anggota WS Inner Circle", 206, yAng + 38);
 
     // ---- Judul ajakan/pamer + kalimat kecil ----
+    // Judul diusahakan dua baris (huruf besar); bila terlalu panjang, tiga baris dengan huruf lebih kecil.
+    // Kalimat kecil mengisi sisa ruang di atas tombol tautan: hurufnya mengecil dulu sebelum baris dipotong.
     const [judul, kalimat] = varian.map((t) => isi(t, data));
-    let ukJudul = 52;
-    for (let u = 84; u >= 52; u -= 4) {
-        c.font = `italic 800 ${u}px ${FONT}`;
-        if (lipat(c, judul.toUpperCase(), L - 160).length <= 2) {
-            ukJudul = u;
-            break;
-        }
+    let hJudul = muatkan(
+        c,
+        judul.toUpperCase(),
+        "italic 800",
+        84,
+        52,
+        L - 160,
+        2,
+    );
+    if (!hJudul.muat) {
+        hJudul = muatkan(
+            c,
+            judul.toUpperCase(),
+            "italic 800",
+            50,
+            40,
+            L - 160,
+            3,
+        );
     }
+    const ukJudul = hJudul.ukuran;
     c.font = `italic 800 ${ukJudul}px ${FONT}`;
-    const barisJudul = bungkus(c, judul.toUpperCase(), L - 160, 3);
     c.fillStyle = "#fff";
     c.shadowColor = "rgba(0,0,0,.45)";
     c.shadowBlur = 18;
     let y = 1340 + ukJudul * 0.8;
-    for (const b of barisJudul) {
+    for (const b of hJudul.baris) {
         c.fillText(b, 80, y);
         y += ukJudul * 1.05;
     }
@@ -549,13 +591,40 @@ export async function gambarKartu(kanvas, data, varian) {
     c.shadowColor = "transparent";
 
     const ySub = y - ukJudul * 1.05 + 62;
-    c.font = `600 40px ${FONT}`;
+    const batasSub = 1612; // baris terakhir kalimat kecil harus selesai sebelum tombol tautan (y = 1636)
+    let sub = null;
+    for (let u = 40; u >= 28; u -= 2) {
+        c.font = `600 ${u}px ${FONT}`;
+        const lh = u * 1.3;
+        const muatBaris = Math.max(1, Math.floor((batasSub - ySub) / lh) + 1);
+        const baris = lipat(c, kalimat, L - 160);
+        if (
+            baris.length <= muatBaris &&
+            baris.every((b) => c.measureText(b).width <= L - 160)
+        ) {
+            sub = { u, lh, baris };
+            break;
+        }
+    }
+    if (!sub) {
+        const u = 28;
+        const lh = u * 1.3;
+        c.font = `600 ${u}px ${FONT}`;
+        const muatBaris = Math.max(1, Math.floor((batasSub - ySub) / lh) + 1);
+        sub = {
+            u,
+            lh,
+            baris: bungkus(c, kalimat, L - 160, muatBaris).map((b) =>
+                potong(c, b, L - 160),
+            ),
+        };
+    }
+    c.font = `600 ${sub.u}px ${FONT}`;
     c.fillStyle = "#e6f6ff";
-    const maksSub = ySub + 52 <= 1610 ? 2 : 1;
     let ys = ySub;
-    for (const b of bungkus(c, kalimat, L - 160, maksSub)) {
+    for (const b of sub.baris) {
         c.fillText(b, 80, ys);
-        ys += 52;
+        ys += sub.lh;
     }
 
     // ---- Ajakan bawah: tautan ----
