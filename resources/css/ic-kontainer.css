@@ -346,6 +346,17 @@
 .ic-replika--halaman .ic-acara__judul {
     font-size: clamp(24px, 6cqw, 32px);
 }
+@container ic-panel (max-width: 380px) {
+    .ic-replika--halaman .ic-acara__aksi {
+        gap: 8px;
+    }
+    .ic-replika--halaman .ic-acara__tombol {
+        padding: 8px 10px;
+    }
+    .ic-replika--halaman .ic-acara__tombol-waktu {
+        font-size: 13px;
+    }
+}
 @container ic-panel (max-width: 639px) {
     .ic-replika--halaman .ic-kartu-gl__utama::after {
         right: 0;

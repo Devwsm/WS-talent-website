@@ -90,7 +90,7 @@ class UndianService
     {
         $alasan = trim($alasan);
         if (mb_strlen($alasan) < 5) {
-            throw new GlGagal('Isi alasan undian (minimal 5 huruf), supaya tercatat di Log.');
+            throw new GlGagal('Isi alasan ' . ic_gl_kata($event->mode_gl)['alasan'] . ' (minimal 5 huruf), supaya tercatat di Log.');
         }
 
         $ringkas = $this->jalankan($event, now(), true);
@@ -104,22 +104,22 @@ class UndianService
     public function tunda(ic_event $event, ?string $pelaku): void
     {
         if ($event->status_undian === ic_event::UNDIAN_SELESAI) {
-            throw new GlGagal('Undian acara ini sudah selesai dan hasilnya terkunci.');
+            throw new GlGagal(ic_gl_kata($event->mode_gl)['sudah_selesai']);
         }
 
         $event->forceFill(['status_undian' => ic_event::UNDIAN_DITUNDA])->save();
-        $this->catat($pelaku, 'Tunda undian GL', $event);
+        $this->catat($pelaku, ic_gl_kata($event->mode_gl)['log_tunda'], $event);
     }
 
     /** Lanjutkan undian yang ditunda: kembali ke jadwal. Bila waktunya sudah lewat, undian jalan di menit berikutnya. */
     public function lanjutkan(ic_event $event, ?string $pelaku): void
     {
         if (! in_array($event->status_undian, [ic_event::UNDIAN_DITUNDA, ic_event::UNDIAN_TERTUNDA], true)) {
-            throw new GlGagal('Undian acara ini tidak sedang ditunda.');
+            throw new GlGagal(ic_gl_kata($event->mode_gl)['tidak_ditunda']);
         }
 
         $event->forceFill(['status_undian' => ic_event::UNDIAN_BELUM])->save();
-        $this->catat($pelaku, 'Lanjutkan undian GL', $event);
+        $this->catat($pelaku, ic_gl_kata($event->mode_gl)['log_lanjut'], $event);
     }
 
     /** Jalur otomatis: data belum lengkap jadi `tertunda`, selain itu diundi. */

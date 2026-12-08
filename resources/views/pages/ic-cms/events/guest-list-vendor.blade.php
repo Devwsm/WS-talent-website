@@ -32,7 +32,7 @@
 
             <div class="flex flex-wrap items-center gap-3">
                 <a href="{{ route('ic.admin.acara.gl', $event->kode) }}#vendor" class="{{ $kelasTombol }}">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Panel undian GL</a>
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ ic_gl_kata($event->mode_gl)['kembali'] }}</a>
             </div>
 
             <div class="rounded-2xl border border-amber-300/30 bg-amber-300/10 px-5 py-4 text-sm text-amber-100">

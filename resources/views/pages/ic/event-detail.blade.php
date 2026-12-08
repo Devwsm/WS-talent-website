@@ -10,8 +10,10 @@
     // Lencana di atas poster: keadaan GL yang paling penting bagi anggota ini.
     // Jadwal GL ditanam di sistem (config inner_circle.gl), jadi kalimatnya tinggal membaca $jadwalGl (jam hari H, WIB).
     $namaMode = $modeRebutan ? 'Rebutan' : 'Undian';
+    // Rebutan belum dibuka: selalu sebut tanggalnya (bukan hanya jam), supaya tidak dikira "hari ini 16.00".
+    $bukaSingkat = $jadwalGl['buka_singkat'] ?? $jadwalGl['buka'] . ' WIB';
     $lencana = match ($statusGl) {
-        'belum_buka' => 'Rebutan GL dibuka ' . $jadwalGl['buka'] . ' WIB',
+        'belum_buka' => 'Rebutan GL dibuka ' . $bukaSingkat . ' WIB',
         'buka' => $modeRebutan ? 'Rebutan GL dibuka · tutup ' . $jadwalGl['tutup'] : 'GL dibuka · diundi ' . $jamUndian,
         'penuh' => 'Antrean GL penuh',
         'antri' => $modeRebutan
@@ -22,6 +24,15 @@
         'tidak_terpilih' => 'GL: tidak terpilih',
         'tertunda' => $namaMode . ' GL tertunda',
         'ditutup' => 'Antrean GL ditutup',
+        default => null,
+    };
+
+    // Tombol yang belum bisa dipakai memuat dua baris: keterangan kecil di atas, hari + tanggal + jam di bawah.
+    $waktuTombol = fn($w) => $w->locale('id')->translatedFormat('D, j M') . ' · ' . $w->format('H.i');
+    $tombolCheckinDua = $statusCheckin === 'belum' ? ['Check-in dibuka', $waktuTombol($event->jendela_buka)] : null;
+    $tombolGlDua = match ($statusGl) {
+        'belum_buka' => ['GL dibuka', $bukaSingkat],
+        'menunggu' => ['Hasil GL dibuka', $waktuTombol($event->hasil_dibuka_pada)],
         default => null,
     };
 
@@ -109,13 +120,19 @@
             {{-- Pemenang membuka Kartu GL lewat tombol "Cek pemenang GL" (popup); panel ini untuk yang lain. --}}
             @if ($event->punya_gl && $statusGl !== 'menang')
                 <section class="ic-panel" aria-labelledby="judul-info-gl">
-                    <h2 class="ic-panel__judul" id="judul-info-gl">GL gratis</h2>
+                    <h2 class="ic-panel__judul ic-panel__judul--baris" id="judul-info-gl">GL gratis
+                        <span class="ic-tanda ic-tanda--gl {{ $modeRebutan ? 'ic-tanda--rebutan' : '' }}"><i
+                                class="bi {{ $modeRebutan ? 'bi-lightning-charge-fill' : 'bi-ticket-perforated-fill' }}"
+                                aria-hidden="true"></i> {{ $namaMode }}</span>
+                    </h2>
                     <p class="ic-bantuan">
                         @switch($statusGl)
                             @case('belum_buka')
                                 GL acara ini sistem <b>Rebutan</b> (first come, first served): siapa cepat dia dapat selama kuota
-                                masih ada. Antrean dibuka hari H pukul {{ $jadwalGl['buka'] }} WIB sampai pukul
-                                {{ $jadwalGl['tutup'] }} WIB. Hasilnya diumumkan pukul {{ $jadwalGl['hasil'] }} WIB.
+                                masih ada. Antrean baru dibuka
+                                <b>{{ $event->tanggal->isToday() ? 'hari ini, ' : '' }}{{ $jadwalGl['buka_lengkap'] }}</b>
+                                dan ditutup pukul {{ $jadwalGl['tutup'] }} WIB di hari yang sama. Hasilnya diumumkan pukul
+                                {{ $jadwalGl['hasil'] }} WIB.
                             @break
 
                             @case('buka')
@@ -230,6 +247,11 @@
                 {{-- Sesudah diundi, tombol Antri GL berganti jadi Cek pemenang GL: popup Kartu GL untuk ditunjukkan ke staf. --}}
                 <button type="button" class="ic-acara__tombol ic-acara__tombol--garis" data-ic-modal-buka="modal-gl">Cek
                     pemenang GL</button>
+            @elseif ($tombolGlDua)
+                <button type="button" class="ic-acara__tombol" disabled>
+                    <span class="ic-acara__tombol-ket">{{ $tombolGlDua[0] }}</span>
+                    <span class="ic-acara__tombol-waktu">{{ $tombolGlDua[1] }}</span>
+                </button>
             @else
                 <button type="button" class="ic-acara__tombol" disabled>{{ $labelGlMati }}</button>
             @endif
@@ -237,6 +259,11 @@
             @if ($statusCheckin === 'siap' && $terverifikasi)
                 <button type="button" class="ic-acara__tombol ic-acara__tombol--utama"
                     data-ic-modal-buka="modal-checkin">{{ $labelCheckin }}</button>
+            @elseif ($tombolCheckinDua)
+                <button type="button" class="ic-acara__tombol" disabled>
+                    <span class="ic-acara__tombol-ket">{{ $tombolCheckinDua[0] }}</span>
+                    <span class="ic-acara__tombol-waktu">{{ $tombolCheckinDua[1] }}</span>
+                </button>
             @else
                 <button type="button" class="ic-acara__tombol" disabled>{{ $labelCheckin }}</button>
             @endif

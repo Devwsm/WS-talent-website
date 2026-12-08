@@ -53,7 +53,7 @@ class PerhatianRingkasan
                 'tingkat' => $hariIni ? 'mendesak' : 'penting',
                 'ikon' => 'bi-ticket-perforated-fill',
                 'judul' => 'Data GL belum lengkap',
-                'ket' => 'Isi username dan sandi acara supaya undian bisa jalan: ' . $this->nama($glBelumLengkap) . '.',
+                'ket' => 'Isi username dan sandi acara supaya GL gratisnya bisa jalan: ' . $this->nama($glBelumLengkap) . '.',
                 'angka' => $glBelumLengkap->count(),
                 'href' => route('ic.admin.acara'),
                 'cta' => 'Lengkapi GL',
@@ -70,7 +70,7 @@ class PerhatianRingkasan
             $butir[] = [
                 'tingkat' => 'mendesak',
                 'ikon' => 'bi-hourglass-split',
-                'judul' => 'Undian GL tertunda',
+                'judul' => $this->istilahGl($undianTertunda) . ' tertunda',
                 'ket' => 'Anggota menunggu hasilnya: ' . $this->nama($undianTertunda) . '.',
                 'angka' => $undianTertunda->count(),
                 'href' => route('ic.admin.acara.harih.detail', $undianTertunda->first()->kode),
@@ -146,6 +146,14 @@ class PerhatianRingkasan
             ->get()
             ->filter(fn(ic_event $e) => $e->bisa_checkin)
             ->values();
+    }
+
+    /** 'Undian GL', 'Rebutan GL', atau 'Undian/Rebutan GL' bila acaranya campur, supaya staf tahu sistem mana yang tertunda. */
+    private function istilahGl(Collection $acara): string
+    {
+        $nama = $acara->map(fn(ic_event $e) => ic_gl_kata($e->mode_gl)['nama'])->unique()->sort()->values();
+
+        return $nama->count() === 1 ? $nama->first() . ' GL' : 'Undian/Rebutan GL';
     }
 
     /** Dua nama venue pertama, sisanya diringkas. */

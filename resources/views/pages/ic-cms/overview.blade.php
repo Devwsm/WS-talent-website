@@ -120,22 +120,26 @@
                                         <span
                                             class="rounded-full border px-2.5 py-1 {{ $e->lokasi_aktif ? $lencana['hijau'] : $lencana['merah'] }}">
                                             {{ $e->lokasi_aktif ? 'Titik lokasi siap' : 'Belum ada titik lokasi' }}</span>
+                                        @php $kataGl = ic_gl_kata($e->mode_gl); @endphp
                                         @if (!$e->punya_gl)
                                             <span class="rounded-full border px-2.5 py-1 {{ $lencana['netral'] }}">Tanpa
                                                 GL</span>
                                         @elseif ($e->status_undian === \App\Models\ic_event::UNDIAN_SELESAI)
-                                            <span class="rounded-full border px-2.5 py-1 {{ $lencana['hijau'] }}">Undian
-                                                selesai</span>
+                                            <span
+                                                class="rounded-full border px-2.5 py-1 {{ $lencana['hijau'] }}">{{ $kataGl['badge_selesai'] }}</span>
                                         @elseif (in_array($e->status_undian, [\App\Models\ic_event::UNDIAN_DITUNDA, \App\Models\ic_event::UNDIAN_TERTUNDA], true))
-                                            <span class="rounded-full border px-2.5 py-1 {{ $lencana['merah'] }}">Undian
-                                                tertunda</span>
+                                            <span
+                                                class="rounded-full border px-2.5 py-1 {{ $lencana['merah'] }}">{{ $kataGl['badge_tertunda'] }}</span>
                                         @elseif ($e->glLengkap())
-                                            <span class="rounded-full border px-2.5 py-1 {{ $lencana['hijau'] }}">GL siap ·
-                                                {{ $e->antrean_gl_count }} antre</span>
+                                            <span
+                                                class="rounded-full border px-2.5 py-1 {{ $lencana['hijau'] }}">{{ $kataGl['badge_siap'] }}
+                                                ·
+                                                {{ $e->antrean_gl_count }} {{ $kataGl['unit'] }}</span>
                                         @else
-                                            <span class="rounded-full border px-2.5 py-1 {{ $lencana['kuning'] }}">GL belum
-                                                lengkap
-                                                · {{ $e->antrean_gl_count }} antre</span>
+                                            <span
+                                                class="rounded-full border px-2.5 py-1 {{ $lencana['kuning'] }}">{{ $kataGl['judul'] }}
+                                                belum lengkap
+                                                · {{ $e->antrean_gl_count }} {{ $kataGl['unit'] }}</span>
                                         @endif
                                     </span>
                                 </a>

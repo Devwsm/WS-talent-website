@@ -29,13 +29,6 @@ class acaraGlController extends Controller
 {
     use PembantuHalamanAdminIc;
 
-    private const STATUS_UNDIAN = [
-        'belum' => 'Belum diundi',
-        'ditunda' => 'Ditunda admin',
-        'tertunda' => 'Tertunda (data GL belum lengkap)',
-        'selesai' => 'Selesai',
-    ];
-
     public function index(string $kode, Request $request)
     {
         $event = $this->acara($kode);
@@ -66,7 +59,7 @@ class acaraGlController extends Controller
         return $this->tampil('events.guest-list', [
             'event' => $event,
             'namaAcara' => GlService::namaAcara($event),
-            'statusLabel' => self::STATUS_UNDIAN[$event->status_undian] ?? $event->status_undian,
+            'statusLabel' => ic_gl_kata($event->mode_gl)['status'][$event->status_undian] ?? $event->status_undian,
             'selesai' => $selesai,
             'tab' => $tab,
             'daftar' => $daftar,
@@ -88,10 +81,11 @@ class acaraGlController extends Controller
     public function undi(string $kode, Request $request, UndianService $undian): RedirectResponse
     {
         $event = $this->acara($kode);
+        $alasan = ic_gl_kata($event->mode_gl)['alasan'];
         $data = $request->validate(['alasan' => ['required', 'string', 'min:5', 'max:200']], [
-            'alasan.required' => 'Isi alasan undian, supaya tercatat di Log.',
-            'alasan.min' => 'Alasan undian minimal 5 huruf.',
-            'alasan.max' => 'Alasan undian maksimal 200 karakter.',
+            'alasan.required' => "Isi alasan {$alasan}, supaya tercatat di Log.",
+            'alasan.min' => "Alasan {$alasan} minimal 5 huruf.",
+            'alasan.max' => "Alasan {$alasan} maksimal 200 karakter.",
         ]);
 
         try {
@@ -102,7 +96,7 @@ class acaraGlController extends Controller
 
         $emailSekarang = $event->fresh()->hasilTerbuka();
 
-        return $this->kembali($event)->with('success', "Hasil terkunci: {$hasil['peserta']} peserta, {$hasil['pemenang']} pemenang. "
+        return $this->kembali($event)->with('success', ($event->gl_rebutan ? 'Rebutan terkunci' : 'Hasil terkunci') . ": {$hasil['peserta']} peserta, {$hasil['pemenang']} pemenang. "
             . ($emailSekarang
                 ? 'Email kartu GL dikirim ke pemenang.'
                 : 'Email kartu GL dikirim otomatis setelah hasil dibuka (hari H pukul ' . GlService::jam('hasil_dibuka') . ' WIB).'));
@@ -118,7 +112,7 @@ class acaraGlController extends Controller
             return $this->kembali($event)->withErrors(['gl' => $e->getMessage()]);
         }
 
-        return $this->kembali($event)->with('success', 'Undian ditunda. Antrean tetap terbuka dan undian otomatis tidak jalan sampai dilanjutkan.');
+        return $this->kembali($event)->with('success', ic_gl_kata($event->mode_gl)['flash_tunda']);
     }
 
     public function lanjutkan(string $kode, UndianService $undian): RedirectResponse
@@ -131,7 +125,7 @@ class acaraGlController extends Controller
             return $this->kembali($event)->withErrors(['gl' => $e->getMessage()]);
         }
 
-        return $this->kembali($event)->with('success', 'Undian dilanjutkan sesuai jadwal. Bila waktunya sudah lewat, undian jalan dalam semenit.');
+        return $this->kembali($event)->with('success', ic_gl_kata($event->mode_gl)['flash_lanjut']);
     }
 
     /** Tandai semua pemenang yang belum bertanda sebagai "daftar sudah diterima tim Show". */
@@ -170,7 +164,8 @@ class acaraGlController extends Controller
 
         $aktivitas->catat('Daftar GL diunduh', 'Ekspor CSV ' . ($jenis === 'pemenang' ? 'pemenang' : 'antrean') . ' GL ' . GlService::namaAcara($event) . " ({$event->kode}): " . (clone $query)->count() . ' baris.', 'berhasil', 'inner-circle', null, 'ic.admin.acara.gl.ekspor');
 
-        $status = ['antri' => 'Antre', 'menang' => 'Menang', 'tidak_terpilih' => 'Tidak terpilih'];
+        $kata = ic_gl_kata($event->mode_gl);
+        $status = ['antri' => $kata['antri'], 'menang' => $kata['menang'], 'tidak_terpilih' => $kata['kalah']];
         $baris = (function () use ($query, $status) {
             $no = 0;
             foreach ($query->cursor() as $b) {
@@ -190,7 +185,7 @@ class acaraGlController extends Controller
 
         return CsvEkspor::unduh(
             'gl-' . $jenis . '-' . $event->kode . '-' . $event->tanggal->toDateString() . '.csv',
-            ['No', 'Kode anggota', 'Nama', 'Email', 'Status', 'Urutan undi', 'Daftar pada', 'Kartu GL dikirim', 'Diterima tim Show'],
+            ['No', 'Kode anggota', 'Nama', 'Email', 'Status', $kata['urutan_csv'], 'Daftar pada', 'Kartu GL dikirim', 'Diterima tim Show'],
             $baris,
         );
     }
@@ -257,8 +252,8 @@ class acaraGlController extends Controller
             '*GL gratis: ' . GlService::namaAcara($event) . '*',
             $event->tanggal->locale('id')->translatedFormat('l, j F Y'),
             '',
-            'Pemenang (' . $pemenang->count() . ' dari kuota ' . (int) $event->kuota_gl . '):',
-            ...($baris->isEmpty() ? ['(belum ada pemenang)'] : $baris->all()),
+            ic_gl_kata($event->mode_gl)['pemenang'] . ' (' . $pemenang->count() . ' dari kuota ' . (int) $event->kuota_gl . '):',
+            ...($baris->isEmpty() ? [ic_gl_kata($event->mode_gl)['kosong_wa']] : $baris->all()),
         ]);
     }
 

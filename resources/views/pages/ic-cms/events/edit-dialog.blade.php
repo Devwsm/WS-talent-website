@@ -20,13 +20,8 @@
     $punyaLokasi = $event->lokasi_aktif;
     $latIsi = old('lat', $punyaLokasi ? $event->lokasi_lat : '');
     $lngIsi = old('lng', $punyaLokasi ? $event->lokasi_lng : '');
-    $statusUndian =
-        [
-            'belum' => 'Belum diundi',
-            'ditunda' => 'Ditunda admin',
-            'tertunda' => 'Tertunda (data GL belum lengkap)',
-            'selesai' => 'Selesai (hasil terkunci)',
-        ][$event->status_undian] ?? $event->status_undian;
+    $kataTersimpan = ic_gl_kata($event->mode_gl);
+    $statusUndian = $kataTersimpan['status_panjang'][$event->status_undian] ?? $event->status_undian;
     $kunciUndian = $event->status_undian === 'selesai';
     // Sistem GL tidak bisa diganti setelah ada anggota yang antri; jadwalnya ditanam di sistem (config inner_circle.gl).
     $jumlahAntri = $event->antreanGl()->count();
@@ -169,7 +164,8 @@
 
             <section id="atur-panel-gl" data-atur-panel="gl" role="tabpanel" aria-labelledby="atur-tab-gl" hidden
                 class="flex flex-col gap-5">
-                <p class="text-sm text-white/70">Status undian: <b class="text-white">{{ $statusUndian }}</b>.
+                <p class="text-sm text-white/70">{{ $kataTersimpan['label_status'] }}: <b
+                        class="text-white">{{ $statusUndian }}</b>.
                     Undian dan rebutan terkunci otomatis di hari H, bisa juga dijalankan admin dari halaman Hari H.
                     Kuota dan sistem GL
                     @if ($kunciUndian)
@@ -242,11 +238,12 @@
                     class="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white/75 flex flex-col gap-2">
                     <p class="font-semibold uppercase tracking-widest text-xs text-white/60">Jadwal otomatis (hari H,
                         WIB)</p>
-                    <p class="{{ $modeAktif === 'undian' ? 'text-white' : '' }}"><b>Undian:</b> antri dibuka terus
+                    <p class="{{ $modeAktif === 'undian' ? 'text-white' : '' }}">
+                        <b>Undian{{ $modeAktif === 'undian' ? ' (dipakai acara ini)' : '' }}:</b> antri dibuka terus
                         sampai
                         {{ $jam('undian_tutup_antri') }}, diundi acak {{ $jam('undian_jam') }}.</p>
                     <p class="{{ $modeAktif === 'rebutan' ? 'text-white' : '' }}"><b>Rebutan (first come, first
-                            served):</b>
+                            served){{ $modeAktif === 'rebutan' ? ', dipakai acara ini' : '' }}:</b>
                         antrean dibuka {{ $jam('rebutan_buka') }} sampai {{ $jam('rebutan_tutup') }}. Selama kuota
                         belum penuh
                         siapa cepat dia dapat; kalau penuh tertulis "Antrean penuh", dan slot yang dibatalkan bisa
@@ -264,7 +261,8 @@
                 @unless ($event->glLengkap())
                     @if ($event->punya_gl)
                         <p class="text-sm text-amber-100 rounded-xl border border-amber-300/40 bg-amber-300/10 px-3 py-2">
-                            Data GL belum lengkap: isi username dan sandi acara agar undian bisa jalan.</p>
+                            Data GL belum lengkap: isi username dan sandi acara agar
+                            {{ strtolower(ic_gl_kata($modeAktif)['nama']) }} bisa jalan.</p>
                     @endif
                 @endunless
             </section>
@@ -358,13 +356,15 @@
                                 <label for="lokasi-lat" class="{{ $kelasLabel }}">Latitude</label>
                                 <input id="lokasi-lat" name="lat" inputmode="decimal" autocomplete="off"
                                     value="{{ $latIsi }}" placeholder="-6.2088"
-                                    @error('lat') aria-invalid="true" @enderror class="{{ $kelasInput }}" required>
+                                    @error('lat') aria-invalid="true" @enderror class="{{ $kelasInput }}"
+                                    required>
                             </div>
                             <div class="flex flex-col gap-1.5 min-w-0">
                                 <label for="lokasi-lng" class="{{ $kelasLabel }}">Longitude</label>
                                 <input id="lokasi-lng" name="lng" inputmode="decimal" autocomplete="off"
                                     value="{{ $lngIsi }}" placeholder="106.8456"
-                                    @error('lng') aria-invalid="true" @enderror class="{{ $kelasInput }}" required>
+                                    @error('lng') aria-invalid="true" @enderror class="{{ $kelasInput }}"
+                                    required>
                             </div>
                             <div class="flex flex-col gap-1.5 min-w-0">
                                 <label for="lokasi-radius" class="{{ $kelasLabel }}">Radius (m)</label>

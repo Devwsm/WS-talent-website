@@ -126,6 +126,9 @@ class acaraAnggotaController extends Controller
     {
         return [
             'buka' => GlService::jam('rebutan_buka'),
+            // Rebutan: tanggal buka lengkap supaya anggota tidak mengira "16.00" itu hari ini (nilai null untuk undian).
+            'buka_singkat' => $event->antrean_buka_singkat,
+            'buka_lengkap' => $event->antrean_buka_lengkap,
             'tutup' => $event->gl_rebutan ? GlService::jam('rebutan_tutup') : GlService::jam('undian_tutup_antri'),
             'undian' => GlService::jam('undian_jam'),
             'hasil' => GlService::jam('hasil_dibuka'),

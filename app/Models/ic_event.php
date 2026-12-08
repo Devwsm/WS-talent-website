@@ -396,6 +396,26 @@ class ic_event extends Model
         return Attribute::get(fn() => $this->gl_rebutan ? $this->jamHariH('rebutan_buka') : null);
     }
 
+    /** Rebutan: "Rab, 9 Des · 16.00" (hari, tanggal, bulan, jam buka) untuk tombol dan lencana; null bila bukan rebutan. */
+    protected function antreanBukaSingkat(): Attribute
+    {
+        return Attribute::get(function () {
+            $buka = $this->antrean_buka_pada;
+
+            return $buka ? $buka->locale('id')->translatedFormat('D, j M') . ' · ' . $buka->format('H.i') : null;
+        });
+    }
+
+    /** Rebutan: "Rabu, 9 Des 2026 pukul 16.00 WIB" untuk kalimat penjelasan; null bila bukan rebutan. */
+    protected function antreanBukaLengkap(): Attribute
+    {
+        return Attribute::get(function () {
+            $buka = $this->antrean_buka_pada;
+
+            return $buka ? $buka->locale('id')->translatedFormat('l, j M Y \p\u\k\u\l H.i') . ' WIB' : null;
+        });
+    }
+
     /** Antrean GL ditutup: undian hari H 17.30 WIB (30 menit sebelum undian), rebutan hari H 18.00 WIB. */
     protected function antreanTutupPada(): Attribute
     {

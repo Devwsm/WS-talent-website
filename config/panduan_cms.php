@@ -300,7 +300,7 @@ return [
             'langkah' => [
                 'Lihat ringkasan: total hadir, GL gratis, beli tiket sendiri, dan poin yang diberikan.',
                 'Unduh atau cetak QR acara di bagian QR.',
-                'Tekan “Buka panel undian” untuk mengurus GL gratis.',
+                'Lihat sistem GL acara (Undian atau Rebutan), lalu tekan “Buka panel undian” atau “Buka panel rebutan” untuk mengurus GL gratis.',
                 'Tekan “Atur acara” untuk mengubah pengaturan acara.',
             ],
             'ingat' => [
@@ -309,16 +309,16 @@ return [
         ],
 
         'ic.admin.acara.gl' => [
-            'judul' => 'Undian GL gratis',
-            'fungsi' => 'Mengurus undian GL gratis untuk satu acara.',
+            'judul' => 'Undian dan rebutan GL gratis',
+            'fungsi' => 'Mengurus GL gratis satu acara. Ada dua sistem: Undian (diundi acak) dan Rebutan (siapa cepat dia dapat).',
             'langkah' => [
-                'Cek ringkasan: kuota, pendaftar, pemenang, dan yang masih antre.',
-                'Undian berjalan otomatis pada waktu yang dijadwalkan.',
-                'Setelah diundi, Kartu GL terkirim ke pemenang lewat email.',
-                'Buka daftar untuk vendor bila perlu membagikannya.',
+                'Lihat label “Sistem GL” di atas (biru = Undian, ungu = Rebutan), lalu cek ringkasan kuota dan pemenang.',
+                'Undian berjalan otomatis pada waktu yang dijadwalkan; Rebutan terkunci otomatis pada jam penguncian.',
+                'Setelah diundi atau dikunci, Kartu GL terkirim ke pemenang lewat email; daftar vendor bisa dibagikan.',
             ],
             'ingat' => [
-                'Hasil undian terkunci dan tidak bisa diundi ulang.',
+                'Hasil undian atau rebutan terkunci dan tidak bisa diulang.',
+                'Sistem GL tidak bisa diganti setelah ada anggota yang antri.',
                 'Kalau undian tertunda, lengkapi data yang disebutkan di halaman ini.',
             ],
         ],

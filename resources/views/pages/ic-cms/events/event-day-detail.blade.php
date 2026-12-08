@@ -6,13 +6,8 @@
         $kelasKartu = 'rounded-3xl border border-white/10 bg-white/5 p-6 md:p-8 flex flex-col gap-4';
         $label = trim(($event->venue ?? $event->kode) . ($event->kota ? ', ' . $event->kota : ''));
         $total = $jumlahGl + $jumlahTiket;
-        $statusUndian =
-            [
-                'belum' => 'Belum diundi',
-                'ditunda' => 'Ditunda admin',
-                'tertunda' => 'Tertunda (data GL belum lengkap)',
-                'selesai' => 'Selesai',
-            ][$event->status_undian] ?? $event->status_undian;
+        $kata = ic_gl_kata($event->mode_gl);
+        $statusUndian = $kata['status'][$event->status_undian] ?? $event->status_undian;
         $chipAktif = 'bg-white text-black border-white';
         $chipBiasa = 'border-white/15 text-white/70 hover:bg-white/10 hover:text-white';
     @endphp
@@ -78,21 +73,22 @@
                     <i class="bi bi-ticket-perforated text-white/50" aria-hidden="true"></i> GL gratis
                 </h2>
                 @if ($event->punya_gl)
+                    <x-ic-cms.gl-mode :acara="$event" />
                     <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                         <div>
                             <dt class="text-white/50">Kuota</dt>
                             <dd class="font-semibold">{{ $event->kuota_gl }}</dd>
                         </div>
                         <div>
-                            <dt class="text-white/50">Antre</dt>
+                            <dt class="text-white/50">{{ $kata['antri'] }}</dt>
                             <dd class="font-semibold">{{ $antrean }}</dd>
                         </div>
                         <div>
-                            <dt class="text-white/50">Pemenang</dt>
+                            <dt class="text-white/50">{{ $kata['pemenang'] }}</dt>
                             <dd class="font-semibold">{{ $pemenang }}</dd>
                         </div>
                         <div>
-                            <dt class="text-white/50">Status undian</dt>
+                            <dt class="text-white/50">{{ $kata['label_status'] }}</dt>
                             <dd class="font-semibold">{{ $statusUndian }}</dd>
                         </div>
                     </dl>
@@ -104,7 +100,8 @@
                         pemenang GL dicatat lewat pemindaian QR dan tampil di tab GL gratis.</p>
                     <div>
                         <a href="{{ route('ic.admin.acara.gl', $event->kode) }}" class="{{ $kelasTombol }}">
-                            <i class="bi bi-shuffle" aria-hidden="true"></i> Buka panel undian</a>
+                            <i class="bi {{ $kata['ikon_panel'] }}" aria-hidden="true"></i>
+                            {{ $kata['tombol_panel'] }}</a>
                     </div>
                 @else
                     <p class="text-sm text-white/50">Acara ini belum punya kuota GL. Atur di halaman

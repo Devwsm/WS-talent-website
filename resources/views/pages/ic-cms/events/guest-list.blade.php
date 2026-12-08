@@ -10,7 +10,8 @@
             'w-full rounded-lg border border-white/15 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-white/50';
         $chipAktif = 'bg-white text-black border-white';
         $chipBiasa = 'border-white/15 text-white/70 hover:bg-white/10 hover:text-white';
-        $labelStatus = ['antri' => 'Antre', 'menang' => 'Menang', 'tidak_terpilih' => 'Tidak terpilih'];
+        $kata = ic_gl_kata($event->mode_gl);
+        $labelStatus = ['antri' => $kata['antri'], 'menang' => $kata['menang'], 'tidak_terpilih' => $kata['kalah']];
     @endphp
 
     <div class="relative w-full flex flex-col justify-center items-center overflow-hidden">
@@ -23,7 +24,7 @@
 
             @include('partials.ic-cms.header', [
                 'aktif' => 'acara',
-                'judul' => 'Undian GL: ' . ($event->venue ?? $event->kode),
+                'judul' => $kata['judul'] . ': ' . ($event->venue ?? $event->kode),
                 'deskripsi' => $namaAcara . ' · ' . $event->tanggal->locale('id')->translatedFormat('D, j M Y'),
             ])
 
@@ -39,13 +40,15 @@
                     <i class="bi bi-gear-fill" aria-hidden="true"></i> Atur acara</a>
             </div>
 
+            <x-ic-cms.gl-mode :acara="$event" />
+
             {{-- ============ RINGKASAN ============ --}}
             <section aria-labelledby="judul-ringkas" class="flex flex-col gap-4">
                 <h2 id="judul-ringkas" class="font-bold uppercase tracking-wide text-sm flex items-center gap-2">
                     <i class="bi bi-ticket-perforated text-white/50" aria-hidden="true"></i> Ringkasan GL
                 </h2>
                 <dl class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-                    @foreach (['Kuota' => (int) $event->kuota_gl, 'Pendaftar' => $jumlahSemua, 'Pemenang' => $jumlahMenang, 'Tidak terpilih' => $jumlahKalah, 'Antre' => $jumlahAntri] as $nama => $angka)
+                    @foreach (['Kuota' => (int) $event->kuota_gl, $kata['peserta'] => $jumlahSemua, $kata['pemenang'] => $jumlahMenang, $kata['kalah'] => $jumlahKalah, $kata['antri'] => $jumlahAntri] as $nama => $angka)
                         <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
                             <dt class="text-xs font-semibold uppercase tracking-widest text-white/50">{{ $nama }}
                             </dt>
@@ -58,7 +61,7 @@
             {{-- ============ UNDIAN ============ --}}
             <section id="undian" aria-labelledby="judul-undian" class="{{ $kelasKartu }} scroll-mt-8">
                 <h2 id="judul-undian" class="font-bold uppercase tracking-wide text-sm flex items-center gap-2">
-                    <i class="bi bi-shuffle text-white/50" aria-hidden="true"></i> Undian
+                    <i class="bi {{ $kata['ikon_panel'] }} text-white/50" aria-hidden="true"></i> {{ $kata['panel'] }}
                 </h2>
                 <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                     <div>
@@ -70,7 +73,7 @@
                         <dd class="font-semibold">{{ ic_mode_gl_label($event->mode_gl, true) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-white/50">{{ $event->gl_rebutan ? 'Rebutan dikunci' : 'Waktu undian terjadwal' }}
+                        <dt class="text-white/50">{{ $kata['label_jadwal'] }}
                         </dt>
                         <dd class="font-semibold">
                             {{ $event->undian_efektif->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }} WIB
@@ -84,7 +87,7 @@
                     </div>
                     @if ($selesai)
                         <div>
-                            <dt class="text-white/50">Diundi pada</dt>
+                            <dt class="text-white/50">{{ $kata['label_selesai'] }}</dt>
                             <dd class="font-semibold">
                                 {{ $event->undian_selesai_pada?->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }}
                                 WIB</dd>
@@ -93,23 +96,23 @@
                 </dl>
 
                 @if ($selesai)
-                    <p class="text-sm text-white/60">Hasil undian sudah terkunci dan tidak bisa diundi ulang.
+                    <p class="text-sm text-white/60">{{ $kata['terkunci'] }}
                         Kartu GL terkirim lewat email ke {{ $jumlahKartuTerkirim }} dari {{ $jumlahMenang }} pemenang.</p>
                 @else
                     @if ($event->status_undian === 'tertunda')
                         <p class="rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">
-                            Undian belum jalan karena data GL belum lengkap saat waktunya tiba; antrean sudah ditutup.
+                            {{ $kata['tertunda_info'] }}
                             @if ($dataKurang)
                                 Yang masih kurang: <strong>{{ implode(', ', $dataKurang) }}</strong>.
                             @endif
                             Lengkapi di <a class="underline underline-offset-4"
-                                href="{{ route('ic.admin.acara.atur', $event->kode) }}">Atur acara</a>, lalu undi
-                            sekarang dengan alasan.
+                                href="{{ route('ic.admin.acara.atur', $event->kode) }}">Atur acara</a>,
+                            {{ $kata['lalu_proses'] }}
                         </p>
                     @elseif ($dataKurang)
                         <p class="rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">
-                            Data GL belum lengkap: <strong>{{ implode(', ', $dataKurang) }}</strong>. Undian otomatis
-                            tidak akan jalan sebelum ini diisi di <a class="underline underline-offset-4"
+                            Data GL belum lengkap: <strong>{{ implode(', ', $dataKurang) }}</strong>.
+                            {{ $kata['belum_lengkap_info'] }} <a class="underline underline-offset-4"
                                 href="{{ route('ic.admin.acara.atur', $event->kode) }}">Atur acara</a>.
                         </p>
                     @endif
@@ -118,20 +121,18 @@
                         @if ($bisaTunda)
                             <form method="POST" action="{{ route('ic.admin.acara.gl.tunda', $event->kode) }}"
                                 data-swal-confirm data-confirm-icon="question" data-confirm-loading="Menunda..."
-                                data-confirm-title="Tunda undian GL?"
-                                data-confirm-message="Undian otomatis tidak akan jalan sampai kamu melanjutkannya lagi."
-                                data-confirm-button="Ya, tunda">
+                                data-confirm-title="{{ $kata['tunda_judul'] }}"
+                                data-confirm-message="{{ $kata['tunda_pesan'] }}" data-confirm-button="Ya, tunda">
                                 @csrf
                                 <button type="submit" class="{{ $kelasTombol }}"><i class="bi bi-pause-circle"
-                                        aria-hidden="true"></i> Tunda undian</button>
+                                        aria-hidden="true"></i> {{ $kata['aksi_tunda'] }}</button>
                             </form>
                         @endif
                         @if ($bisaLanjutkan)
                             <form method="POST" action="{{ route('ic.admin.acara.gl.lanjutkan', $event->kode) }}"
                                 data-swal-confirm data-confirm-icon="question" data-confirm-loading="Menyimpan..."
-                                data-confirm-title="Lanjutkan undian sesuai jadwal?"
-                                data-confirm-message="Undian akan berjalan otomatis pada waktu yang sudah diatur."
-                                data-confirm-button="Ya, lanjutkan">
+                                data-confirm-title="{{ $kata['lanjut_judul'] }}"
+                                data-confirm-message="{{ $kata['lanjut_pesan'] }}" data-confirm-button="Ya, lanjutkan">
                                 @csrf
                                 <button type="submit" class="{{ $kelasTombol }}"><i class="bi bi-play-circle"
                                         aria-hidden="true"></i> Lanjutkan sesuai jadwal</button>
@@ -142,21 +143,18 @@
                     @if ($bisaUndi)
                         <form method="POST" action="{{ route('ic.admin.acara.gl.undi', $event->kode) }}"
                             class="flex flex-col gap-3 rounded-2xl border border-white/10 p-5" data-swal-confirm
-                            data-confirm-tone="bahaya" data-confirm-loading="Mengundi..."
-                            data-confirm-title="Undi sekarang?"
-                            data-confirm-message="Hasil langsung terkunci dan tidak bisa diulang. Email kartu GL dikirim ke para pemenang setelah hasil dibuka (hari H pukul 21.00 WIB), atau langsung bila jamnya sudah lewat."
-                            data-confirm-button="Ya, undi sekarang">
+                            data-confirm-tone="bahaya" data-confirm-loading="{{ $kata['proses_loading'] }}"
+                            data-confirm-title="{{ $kata['proses_judul'] }}"
+                            data-confirm-message="{{ $kata['proses_pesan'] }}"
+                            data-confirm-button="Ya, {{ strtolower($kata['aksi_proses']) }}">
                             @csrf
-                            <label for="alasan-undi" class="text-sm font-semibold">Undi sekarang</label>
-                            <p class="text-xs text-white/50">Mengundi di luar jadwal biasa atau menyusul undian yang
-                                tertunda. Hasilnya langsung terkunci; email kartu GL dikirim setelah hasil dibuka (21.00 WIB
-                                hari H). Untuk rebutan, ini mengunci slot yang sedang dipegang anggota. Alasan wajib
-                                diisi dan tercatat di Log.</p>
+                            <label for="alasan-undi" class="text-sm font-semibold">{{ $kata['aksi_proses'] }}</label>
+                            <p class="text-xs text-white/50">{{ $kata['proses_info'] }}</p>
                             <textarea id="alasan-undi" name="alasan" rows="2" maxlength="200" required
                                 placeholder="Contoh: sandi acara baru diterima dari tim Show" class="{{ $kelasIsian }}">{{ old('alasan') }}</textarea>
                             <div>
                                 <button type="submit" class="{{ $kelasTombolUtama }}"><i class="bi bi-shuffle"
-                                        aria-hidden="true"></i> Undi sekarang</button>
+                                        aria-hidden="true"></i> {{ $kata['aksi_proses'] }}</button>
                             </div>
                         </form>
                     @endif
@@ -167,17 +165,17 @@
             <section id="daftar" aria-labelledby="judul-daftar" class="flex flex-col gap-4 scroll-mt-8">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="judul-daftar" class="font-bold uppercase tracking-wide text-sm flex items-center gap-2">
-                        <i class="bi bi-people text-white/50" aria-hidden="true"></i> Antrean dan pemenang
+                        <i class="bi bi-people text-white/50" aria-hidden="true"></i> {{ $kata['daftar_judul'] }}
                     </h2>
                     <div class="flex flex-wrap gap-2">
                         @if ($selesai)
                             <a href="{{ route('ic.admin.acara.gl.ekspor', ['kode' => $event->kode, 'jenis' => 'pemenang']) }}"
-                                class="{{ $kelasTombol }}"><i class="bi bi-filetype-csv" aria-hidden="true"></i> Unduh
-                                pemenang (CSV)</a>
+                                class="{{ $kelasTombol }}"><i class="bi bi-filetype-csv" aria-hidden="true"></i>
+                                {{ $kata['ekspor_pemenang'] }}</a>
                         @endif
                         <a href="{{ route('ic.admin.acara.gl.ekspor', ['kode' => $event->kode, 'jenis' => 'antrean']) }}"
-                            class="{{ $kelasTombol }}"><i class="bi bi-filetype-csv" aria-hidden="true"></i> Unduh
-                            semua pendaftar (CSV)</a>
+                            class="{{ $kelasTombol }}"><i class="bi bi-filetype-csv" aria-hidden="true"></i>
+                            {{ $kata['ekspor_semua'] }}</a>
                     </div>
                 </div>
 
@@ -185,19 +183,16 @@
                     <a href="{{ route('ic.admin.acara.gl', ['kode' => $event->kode, 'tab' => 'antrean']) }}#daftar"
                         @if ($tab === 'antrean') aria-current="page" @endif
                         class="cms-chip rounded-full border text-sm font-semibold transition-colors {{ $tab === 'antrean' ? $chipAktif : $chipBiasa }}">
-                        Semua pendaftar <span class="text-xs opacity-70">{{ $jumlahSemua }}</span></a>
+                        {{ $kata['chip_semua'] }} <span class="text-xs opacity-70">{{ $jumlahSemua }}</span></a>
                     <a href="{{ route('ic.admin.acara.gl', ['kode' => $event->kode, 'tab' => 'pemenang']) }}#daftar"
                         @if ($tab === 'pemenang') aria-current="page" @endif
                         class="cms-chip rounded-full border text-sm font-semibold transition-colors {{ $tab === 'pemenang' ? $chipAktif : $chipBiasa }}">
-                        Pemenang <span class="text-xs opacity-70">{{ $jumlahMenang }}</span></a>
+                        {{ $kata['pemenang'] }} <span class="text-xs opacity-70">{{ $jumlahMenang }}</span></a>
                 </nav>
 
                 @if ($daftar->isEmpty())
                     @include('partials/cms/empty-state', [
-                        'message' =>
-                            $tab === 'pemenang'
-                                ? 'Belum ada pemenang. Pemenang muncul setelah undian selesai.'
-                                : 'Belum ada yang mendaftar antrean GL acara ini.',
+                        'message' => $tab === 'pemenang' ? $kata['kosong_pemenang'] : $kata['kosong_antrean'],
                     ])
                 @else
                     <div class="overflow-x-auto rounded-2xl border border-white/10">
