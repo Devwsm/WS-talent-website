@@ -97,7 +97,7 @@ if (! function_exists('ic_gl_kata')) {
                     'selesai' => 'Terkunci (hasil final)',
                 ],
                 'label_status' => 'Status rebutan',
-                'label_jadwal' => 'Rebutan dikunci',
+                'label_jadwal' => 'Waktu rebutan dikunci',
                 'label_selesai' => 'Dikunci pada',
                 'tombol_panel' => 'Buka panel rebutan',
                 'kembali' => 'Panel rebutan GL',

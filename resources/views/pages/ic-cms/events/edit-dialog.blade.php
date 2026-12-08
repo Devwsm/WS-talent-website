@@ -21,7 +21,7 @@
     $latIsi = old('lat', $punyaLokasi ? $event->lokasi_lat : '');
     $lngIsi = old('lng', $punyaLokasi ? $event->lokasi_lng : '');
     $kataTersimpan = ic_gl_kata($event->mode_gl);
-    $statusUndian = $kataTersimpan['status_panjang'][$event->status_undian] ?? $event->status_undian;
+    $statusUndian = $event->statusGlLabel(null, true);
     $kunciUndian = $event->status_undian === 'selesai';
     // Sistem GL tidak bisa diganti setelah ada anggota yang antri; jadwalnya ditanam di sistem (config inner_circle.gl).
     $jumlahAntri = $event->antreanGl()->count();

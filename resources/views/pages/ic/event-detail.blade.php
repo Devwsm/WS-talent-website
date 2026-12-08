@@ -221,8 +221,11 @@
         </div>
 
         {{-- Dua tombol di dasar layar (referensi 6.8): kiri Antri GL, kanan Check-in. Tombol yang belum bisa dipakai tampil abu-abu. --}}
-        <div class="ic-acara__aksi">
-            @if ($statusGl === 'buka')
+        <div class="ic-acara__aksi {{ $event->punya_gl ? '' : 'ic-acara__aksi--satu' }}">
+            {{-- Acara tanpa GL: hanya tombol Check-in (lebar penuh), tanpa tombol GL. --}}
+            @if (!$event->punya_gl)
+                {{-- tidak ada tombol GL --}}
+            @elseif ($statusGl === 'buka')
                 <form method="POST" action="{{ route('ic.acara.gl.antri', $event->kode) }}" data-ic-sekali>
                     @csrf
                     <button type="submit" class="ic-acara__tombol ic-acara__tombol--garis" @disabled(!$terverifikasi)

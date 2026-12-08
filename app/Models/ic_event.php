@@ -390,6 +390,28 @@ class ic_event extends Model
         return Attribute::get(fn() => ic_mode_gl_label($this->gl_rebutan ? self::MODE_REBUTAN : self::MODE_UNDIAN));
     }
 
+    /**
+     * Status GL untuk staf CMS. Rebutan yang belum dikunci dibaca dari jam: belum dibuka, sedang dibuka, atau
+     * menunggu dikunci (jam tutup sudah lewat, kunci otomatis jalan sebentar lagi). Selain itu dari istilah ic_gl_kata().
+     * $panjang = versi dengan keterangan, dipakai di dialog Atur acara.
+     */
+    public function statusGlLabel(?Carbon $sekarang = null, bool $panjang = false): string
+    {
+        if ($this->gl_rebutan && $this->status_undian === self::UNDIAN_BELUM) {
+            $sekarang ??= now();
+
+            return match (true) {
+                $sekarang->lt($this->antrean_buka_pada) => 'Belum dibuka',
+                $sekarang->lt($this->antrean_tutup_pada) => 'Sedang dibuka',
+                default => 'Menunggu dikunci',
+            };
+        }
+
+        $kata = ic_gl_kata($this->mode_gl);
+
+        return ($kata[$panjang ? 'status_panjang' : 'status'][$this->status_undian] ?? null) ?: (string) $this->status_undian;
+    }
+
     /** Antrean GL mulai menerima anggota: rebutan hari H 16.00 WIB; undian terbuka sejak acara dibuat (null). */
     protected function antreanBukaPada(): Attribute
     {

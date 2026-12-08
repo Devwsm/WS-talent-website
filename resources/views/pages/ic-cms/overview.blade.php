@@ -132,7 +132,7 @@
                                                 class="rounded-full border px-2.5 py-1 {{ $lencana['merah'] }}">{{ $kataGl['badge_tertunda'] }}</span>
                                         @elseif ($e->glLengkap())
                                             <span
-                                                class="rounded-full border px-2.5 py-1 {{ $lencana['hijau'] }}">{{ $kataGl['badge_siap'] }}
+                                                class="rounded-full border px-2.5 py-1 {{ $lencana['hijau'] }}">{{ $e->gl_rebutan ? 'Rebutan ' . lcfirst($e->statusGlLabel()) : $kataGl['badge_siap'] }}
                                                 ·
                                                 {{ $e->antrean_gl_count }} {{ $kataGl['unit'] }}</span>
                                         @else

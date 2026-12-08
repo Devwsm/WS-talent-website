@@ -9,5 +9,9 @@
         class="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide leading-none"
         style="background:{{ $kata['warna'] }};color:#ffffff"><i class="bi {{ $kata['ikon'] }}" aria-hidden="true"></i>
         Sistem GL: {{ $kata['nama'] }}</span>
-    <span class="text-white/70">{{ $kata['ringkas'] }}</span>
+    <span class="text-white/70">{{ $kata['ringkas'] }}
+        @if ($acara->gl_rebutan)
+            Dibuka {{ $acara->antrean_buka_lengkap }}.
+        @endif
+    </span>
 </div>

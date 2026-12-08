@@ -59,7 +59,7 @@ class acaraGlController extends Controller
         return $this->tampil('events.guest-list', [
             'event' => $event,
             'namaAcara' => GlService::namaAcara($event),
-            'statusLabel' => ic_gl_kata($event->mode_gl)['status'][$event->status_undian] ?? $event->status_undian,
+            'statusLabel' => $event->statusGlLabel(),
             'selesai' => $selesai,
             'tab' => $tab,
             'daftar' => $daftar,

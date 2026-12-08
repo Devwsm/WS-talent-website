@@ -7,7 +7,7 @@
         $label = trim(($event->venue ?? $event->kode) . ($event->kota ? ', ' . $event->kota : ''));
         $total = $jumlahGl + $jumlahTiket;
         $kata = ic_gl_kata($event->mode_gl);
-        $statusUndian = $kata['status'][$event->status_undian] ?? $event->status_undian;
+        $statusUndian = $event->statusGlLabel();
         $chipAktif = 'bg-white text-black border-white';
         $chipBiasa = 'border-white/15 text-white/70 hover:bg-white/10 hover:text-white';
     @endphp
@@ -92,12 +92,18 @@
                             <dd class="font-semibold">{{ $statusUndian }}</dd>
                         </div>
                     </dl>
-                    <p class="text-xs text-white/40">{{ $event->gl_rebutan ? 'Rebutan GL dikunci' : 'Undian dijadwalkan' }}
-                        {{ $event->undian_efektif->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }} WIB, hasil
-                        dibuka
+                    <p class="text-xs text-white/40">
+                        @if ($event->gl_rebutan)
+                            Antrean rebutan dibuka {{ $event->antrean_buka_lengkap }} dan ditutup pukul
+                            {{ $event->antrean_tutup_pada->format('H.i') }} WIB (saat itu slot langsung terkunci).
+                        @else
+                            Undian dijadwalkan
+                            {{ $event->undian_efektif->locale('id')->translatedFormat('D, j M Y \p\u\k\u\l H.i') }} WIB.
+                        @endif
+                        Hasil baru terlihat anggota pukul
                         {{ $event->hasil_dibuka_pada->locale('id')->translatedFormat('H.i') }} WIB.
-                        Kehadiran
-                        pemenang GL dicatat lewat pemindaian QR dan tampil di tab GL gratis.</p>
+                        Kehadiran pemenang GL dicatat lewat pemindaian QR dan tampil di tab GL gratis.
+                    </p>
                     <div>
                         <a href="{{ route('ic.admin.acara.gl', $event->kode) }}" class="{{ $kelasTombol }}">
                             <i class="bi {{ $kata['ikon_panel'] }}" aria-hidden="true"></i>

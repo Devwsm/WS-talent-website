@@ -72,6 +72,12 @@
                         <dt class="text-white/50">Sistem GL</dt>
                         <dd class="font-semibold">{{ ic_mode_gl_label($event->mode_gl, true) }}</dd>
                     </div>
+                    @if ($event->gl_rebutan)
+                        <div>
+                            <dt class="text-white/50">Antrean rebutan dibuka</dt>
+                            <dd class="font-semibold">{{ $event->antrean_buka_lengkap }}</dd>
+                        </div>
+                    @endif
                     <div>
                         <dt class="text-white/50">{{ $kata['label_jadwal'] }}
                         </dt>

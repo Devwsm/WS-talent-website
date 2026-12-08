@@ -192,11 +192,14 @@ class DetailAcaraAnggotaTest extends TestCase
         $this->assertSame(0, ic_gl_antrean::query()->count());
     }
 
-    public function test_acara_tanpa_kuota_gl_tombolnya_mati(): void
+    public function test_acara_tanpa_kuota_gl_hanya_punya_tombol_checkin(): void
     {
         $e = $this->acara(['kuota_gl' => null]);
 
-        $this->sebagai($this->anggota())->get(route('ic.acara.detail', $e->kode))->assertOk()->assertSee('Tidak ada GL');
+        $this->sebagai($this->anggota())->get(route('ic.acara.detail', $e->kode))->assertOk()
+            ->assertSee('ic-acara__aksi--satu', false)
+            ->assertDontSee('Tidak ada GL')
+            ->assertDontSee('Antri GL');
     }
 
     // ---------- hasil undian dan kartu GL ----------

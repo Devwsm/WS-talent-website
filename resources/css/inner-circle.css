@@ -3265,6 +3265,9 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
+.ic-acara__aksi--satu {
+    grid-template-columns: 1fr;
+}
 .ic-acara__aksi form {
     display: contents;
 }

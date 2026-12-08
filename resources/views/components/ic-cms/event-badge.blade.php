@@ -1,7 +1,7 @@
 @props(['acara', 'tampil' => false])
 {{-- Tanda info satu acara di daftar CMS: belum ada titik lokasi, check-in yang sedang dibuka, undian GL gratis, dan
-     (bila $tampil) status tampil/sembunyi di daftar anggota. Warna latar dan tulisan ditulis eksplisit (inline) karena tema CMS Inner Circle
-     mendefinisikan ulang warna "white" menjadi biru tua, sehingga text-white tidak terbaca di atas latar berwarna. --}}
+    (bila $tampil) status tampil/sembunyi di daftar anggota. Warna latar dan tulisan ditulis eksplisit (inline) karena tema CMS Inner Circle
+    mendefinisikan ulang warna "white" menjadi biru tua, sehingga text-white tidak terbaca di atas latar berwarna. --}}
 @php
     // Acara yang bisa check-in tetapi belum punya titik lokasi tidak membuka check-in (aturan check-in baru), jadi admin
     // perlu menentukan titiknya. Acara yang sudah lewat tidak ditandai: tidak ada lagi yang perlu diatur.
@@ -28,7 +28,7 @@
             @if ($acara->gl_rebutan)
                 <span class="{{ $kelas }}" style="background:#6d28d9;color:#ffffff"><i
                         class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
-                    {{ $diundi ? 'Rebutan sudah dikunci' : 'Rebutan GL gratis' }}</span>
+                    {{ $diundi ? 'Rebutan sudah dikunci' : 'Rebutan ' . lcfirst($acara->statusGlLabel()) }}</span>
             @else
                 <span class="{{ $kelas }}" style="background:#17629a;color:#ffffff"><i
                         class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
