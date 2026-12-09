@@ -308,6 +308,20 @@ return [
             ],
         ],
 
+        'ic.admin.acara.gl.kelola' => [
+            'judul' => 'Kelola GL',
+            'fungsi' => 'Memantau semua GL gratis di semua acara dalam satu halaman, lalu masuk ke acara yang perlu diurus.',
+            'langkah' => [
+                'Lihat ringkasan di atas: berapa GL berjalan, berapa yang sudah antri, dan berapa yang perlu perhatian.',
+                'Biru = Undian (diundi acak), ungu = Rebutan (siapa cepat dia dapat). Tiap kartu memuat kuota, antrean, dan statusnya.',
+                'Tekan kartu acara untuk membuka panel GL-nya dan mengatur undian atau penguncian.',
+            ],
+            'ingat' => [
+                'Kotak kuning di kartu menjelaskan apa yang perlu kamu lakukan.',
+                'Pakai chip “Perlu perhatian” untuk melihat hanya GL yang butuh tindakan.',
+            ],
+        ],
+
         'ic.admin.acara.gl' => [
             'judul' => 'Undian dan rebutan GL gratis',
             'fungsi' => 'Mengurus GL gratis satu acara. Ada dua sistem: Undian (diundi acak) dan Rebutan (siapa cepat dia dapat).',

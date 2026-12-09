@@ -1,17 +1,19 @@
 {{--
-    Navbar atas menu Acara di CMS Inner Circle: tiga bagian, dipilih lewat chip mengalir (sama seperti navbar atas tab
+    Navbar atas menu Acara di CMS Inner Circle: empat bagian, dipilih lewat chip mengalir (sama seperti navbar atas tab
     Konten, bukan baris yang digeser).
     - Pengaturan acara : tambah, impor, sinkron Bandsintown, ubah dan hapus jadwal.
     - Hari H           : QR check-in, titik lokasi, dan (Fase 4 dan seterusnya) yang hadir serta undian GL.
+    - Kelola GL        : pantau semua GL (undian dan rebutan) di semua acara; kartu menuju panel GL tiap acara.
     - Pemeriksaan      : pengajuan anggota yang GPS-nya gagal dan penanda check-in yang mencurigakan (Fase 5B).
-                         Angkanya ($jumlahPemeriksaanMenunggu) dikirim PembantuHalamanAdminIc::tampil().
+                        Angkanya ($jumlahPemeriksaanMenunggu) dikirim PembantuHalamanAdminIc::tampil().
 
-    Variabel: $aktifTab = 'pengaturan' | 'harih' | 'pemeriksaan'
+    Variabel: $aktifTab = 'pengaturan' | 'harih' | 'gl' | 'pemeriksaan'
 --}}
 @php
     $bagianAcara = [
         'pengaturan' => ['label' => 'Pengaturan acara', 'ikon' => 'bi-sliders', 'route' => 'ic.admin.acara'],
         'harih' => ['label' => 'Hari H', 'ikon' => 'bi-qr-code-scan', 'route' => 'ic.admin.acara.harih'],
+        'gl' => ['label' => 'Kelola GL', 'ikon' => 'bi-ticket-perforated', 'route' => 'ic.admin.acara.gl.kelola'],
         'pemeriksaan' => [
             'label' => 'Pemeriksaan',
             'ikon' => 'bi-shield-check',

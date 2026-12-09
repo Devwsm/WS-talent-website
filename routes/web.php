@@ -199,6 +199,8 @@ Route::prefix('/dashboard')->middleware(['cekLogin', 'catatAktivitas'])->group(f
         // Detail Hari H satu acara (Fase 4): ringkasan, yang hadir (GL gratis / beli tiket sendiri), ekspor CSV.
         Route::get('/acara/hari-h/{kode}', [acaraHariHController::class, 'detail'])->name('acara.harih.detail');
         // Panel undian GL satu acara (Fase 6B): antrean, pemenang, undi sekarang, tunda/lanjutkan, ekspor, tanda diterima tim Show.
+        // Kelola GL: pantau semua GL (undian dan rebutan) di semua acara; tiap kartu menuju panel GL acaranya.
+        Route::get('/acara/gl', [acaraGlController::class, 'kelola'])->name('acara.gl.kelola');
         Route::get('/acara/hari-h/{kode}/gl', [acaraGlController::class, 'index'])->name('acara.gl');
         Route::get('/acara/{kode}/gl/ekspor', [acaraGlController::class, 'ekspor'])->name('acara.gl.ekspor')->middleware('throttle:admin-aksi-kecil');
         Route::get('/acara/hari-h/{kode}/gl/vendor', [acaraGlController::class, 'vendor'])->name('acara.gl.vendor')->middleware('throttle:admin-aksi-kecil');

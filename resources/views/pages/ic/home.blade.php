@@ -74,7 +74,7 @@
                         class="ic-bantuan">{{ $gl->event->tanggal->locale('id')->translatedFormat('D, j M Y') }}{{ $gl->event->kota ? ' · ' . $gl->event->kota : '' }}</span>
                 </span>
                 <span
-                    class="ic-gl-saya__status {{ $gl->tampil === 'menang' ? 'is-menang' : '' }}">{{ match ($gl->tampil) {'menang' => $gl->rebutan() ? 'Dapat · lihat kartu' : 'Menang · lihat kartu','menunggu' => 'Hasil ' . \App\Services\InnerCircle\GlService::jam('hasil_dibuka'),default => 'Dalam antrean'} }}</span>
+                    class="ic-gl-saya__status {{ $gl->tampil === 'menang' ? 'is-menang' : '' }}">{{ match ($gl->tampil) {'menang' => $gl->rebutan() ? 'Dapat · lihat kartu' : 'Menang · lihat kartu','menunggu' => 'Sandi dibuka ' . \App\Services\InnerCircle\GlService::jam('hasil_dibuka'),default => 'Dalam antrean'} }}</span>
                 @if ($tautanGl)
                     </a>
                 @else

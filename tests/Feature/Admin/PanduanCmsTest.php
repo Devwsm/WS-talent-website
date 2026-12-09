@@ -64,6 +64,7 @@ class PanduanCmsTest extends TestCase
             'ic.admin.acara.harih',
             'ic.admin.acara.harih.detail',
             'ic.admin.acara.gl',
+            'ic.admin.acara.gl.kelola',
             'ic.admin.acara.gl.vendor',
             'ic.admin.acara.pemeriksaan',
             'ic.admin.email',

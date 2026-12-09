@@ -64,15 +64,18 @@
             <section id="daftar" aria-labelledby="judul-daftar" class="flex flex-col gap-4 scroll-mt-8">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="judul-daftar" class="font-bold uppercase tracking-wide text-sm flex items-center gap-2">
-                        <i class="bi bi-calendar-check text-white/50" aria-hidden="true"></i> Acara
+                        <i class="bi bi-calendar-check text-white/50" aria-hidden="true"></i>
+                        {{ $semuaAcara ? 'Semua acara' : 'Acara hari ini dan seterusnya' }}
                     </h2>
                     <a href="{{ route('ic.admin.acara.harih', $semuaAcara ? [] : ['semua' => 1]) }}#daftar"
                         class="text-xs text-white/60 underline underline-offset-4 min-h-11 inline-flex items-center">
-                        {{ $semuaAcara ? 'Tampilkan acara terbaru saja' : 'Tampilkan semua acara' }}</a>
+                        {{ $semuaAcara ? 'Tampilkan acara dari hari ini saja' : 'Tampilkan semua acara (termasuk yang sudah lewat)' }}</a>
                 </div>
                 @if ($daftar->isEmpty())
                     @include('partials/cms/empty-state', [
-                        'message' => 'Belum ada acara yang bisa dipakai check-in.',
+                        'message' => $semuaAcara
+                            ? 'Belum ada acara yang bisa dipakai check-in.'
+                            : 'Belum ada acara dari hari ini dan seterusnya. Tekan “Tampilkan semua acara” untuk melihat yang sudah lewat.',
                     ])
                 @else
                     <ul class="flex flex-col gap-3">

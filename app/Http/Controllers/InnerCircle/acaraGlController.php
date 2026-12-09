@@ -9,6 +9,7 @@ use App\Models\ic_gl_antrean;
 use App\Services\AktivitasService;
 use App\Services\InnerCircle\GlGagal;
 use App\Services\InnerCircle\CheckinService;
+use App\Services\InnerCircle\GlRingkasan;
 use App\Services\InnerCircle\GlService;
 use App\Services\InnerCircle\QrService;
 use App\Services\InnerCircle\UndianService;
@@ -28,6 +29,22 @@ use Illuminate\Http\Request;
 class acaraGlController extends Controller
 {
     use PembantuHalamanAdminIc;
+
+    /** Kelola GL: ringkasan semua GL di semua acara. ?tampil=mendatang|perhatian|undian|rebutan|selesai|semua. */
+    public function kelola(Request $request, GlRingkasan $ringkasan)
+    {
+        $sekarang = now();
+        $semua = $ringkasan->semua($sekarang);
+        $tampil = $this->teks($request, 'tampil');
+        $tampil = in_array($tampil, GlRingkasan::TAMPIL, true) ? $tampil : 'mendatang';
+
+        return $this->tampil('events.gl-kelola', [
+            'daftar' => $ringkasan->saring($semua, $tampil, $sekarang),
+            'tampil' => $tampil,
+            'hitung' => $ringkasan->hitung($semua, $sekarang),
+            'ringkas' => $ringkasan->ringkas($semua, $sekarang),
+        ]);
+    }
 
     public function index(string $kode, Request $request)
     {

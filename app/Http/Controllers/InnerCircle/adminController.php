@@ -64,7 +64,7 @@ class adminController extends Controller
     private const PER_HALAMAN_PENGUMUMAN = 15;
     private const PER_HALAMAN_KENANGAN = 12;
 
-    public function ringkasan(CheckinService $checkin, TrenRingkasan $tren, PerhatianRingkasan $perhatian)
+    public function ringkasan(CheckinService $checkin, TrenRingkasan $tren, PerhatianRingkasan $perhatian, \App\Services\InnerCircle\GlRingkasan $gl)
     {
         $sekarang = now();
         $errorLog = log_error::query()->where('area', AreaLog::INNER_CIRCLE)->where('selesai', false)->count();
@@ -74,6 +74,8 @@ class adminController extends Controller
             // Yang menunggu tindakan tim (diurut dari yang paling mendesak) dan acara 7 hari ke depan beserta kesiapannya.
             'perhatian' => $kerja['perhatian'],
             'acaraDekat' => $kerja['acara'],
+            // Teaser GL di beranda: angka singkat yang mengarah ke halaman Kelola GL.
+            'glRingkas' => $gl->ringkas($gl->semua($sekarang), $sekarang),
             // Angka singkat, sengaja sedikit: detailnya ada di tab masing-masing.
             'ringkasan' => (object) [
                 'anggota_total' => member::query()->count(),

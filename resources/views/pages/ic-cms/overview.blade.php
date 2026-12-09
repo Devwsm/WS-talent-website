@@ -149,6 +149,30 @@
                 @endif
             @endcomponent
 
+            {{-- 2b. Teaser GL: ringkasan singkat, tombol Kelola menuju halaman Kelola GL --}}
+            @component('components.cms.card', [
+                'title' => 'GL gratis',
+                'href' => route('ic.admin.acara.gl.kelola'),
+                'icon' => 'bi-ticket-perforated-fill',
+            ])
+                <a href="{{ route('ic.admin.acara.gl.kelola') }}"
+                    class="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 transition-colors hover:border-white/20 hover:bg-white/10">
+                    <span class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                        <span><b class="block text-2xl">{{ $glRingkas->acara_berjalan }}</b><span
+                                class="text-xs text-white/50">GL berjalan</span></span>
+                        <span><b class="block text-2xl">{{ $glRingkas->undian }} · {{ $glRingkas->rebutan }}</b><span
+                                class="text-xs text-white/50">Undian · Rebutan</span></span>
+                        <span><b class="block text-2xl">{{ $glRingkas->sedang_antre }}</b><span
+                                class="text-xs text-white/50">sudah antri</span></span>
+                        <span><b class="block text-2xl">{{ $glRingkas->perlu_perhatian }}</b><span
+                                class="text-xs text-white/50">perlu perhatian</span></span>
+                    </span>
+                    <span class="text-xs text-white/60">
+                        {{ $glRingkas->perlu_perhatian > 0 ? 'Ada GL yang butuh tindakan tim. Buka Kelola GL untuk melihatnya.' : 'Semua GL sesuai jadwal. Buka Kelola GL untuk memantau antrean tiap acara.' }}
+                    </span>
+                </a>
+            @endcomponent
+
             {{-- 3. Angka singkat --}}
             <ul class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 @foreach ($kartu as $k)

@@ -25,6 +25,7 @@ class ModeDanNavigasiTest extends TestCase
             'ic.admin.anggota',
             'ic.admin.acara',
             'ic.admin.acara.harih',
+            'ic.admin.acara.gl.kelola',
             'ic.admin.klaim',
             'ic.admin.hadiah',
             'ic.admin.pengumuman',

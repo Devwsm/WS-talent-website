@@ -45,14 +45,14 @@ class acaraHariHController extends Controller
             ?? $acaraQr->first(fn($e) => $e->status_waktu !== 'lewat')
             ?? $acaraQr->last();
 
-        // Daftar acara Hari H: acara 7 hari terakhir dan yang akan datang; ?semua=1 menampilkan seluruhnya.
+        // Daftar acara Hari H: acara dari hari ini dan seterusnya; ?semua=1 menampilkan seluruhnya (termasuk yang sudah lewat).
         $semua = $this->teks($request, 'semua') === '1';
         $daftar = ic_event::query()
             ->where('tipe', '!=', 'private')
             ->whereNotNull('venue')
             ->where('venue', '!=', '')
             ->withCount(['poin as jumlah_hadir' => fn($q) => $q->where('sumber', 'checkin')])
-            ->when(! $semua, fn($q) => $q->whereDate('tanggal', '>=', now()->subDays(7)->toDateString()))
+            ->when(! $semua, fn($q) => $q->whereDate('tanggal', '>=', now()->toDateString()))
             ->orderBy('tanggal')
             ->orderBy('id_event')
             ->paginate(10)
