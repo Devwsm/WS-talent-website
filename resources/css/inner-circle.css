@@ -1374,6 +1374,45 @@ a.ic-komentar-pintas {
     margin: 0 0 6px;
 }
 
+/* Kartu info acara (GL dan Check-in): satu kalimat utama, lalu daftar "label | isi" yang mudah dipindai. */
+.ic-info__utama {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ic-navy);
+}
+.ic-jadwal {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+}
+.ic-jadwal li {
+    display: grid;
+    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+    gap: 2px 12px;
+    align-items: baseline;
+    padding: 7px 0;
+    border-top: 1px solid rgba(23, 98, 154, 0.14);
+    font-size: 13px;
+    line-height: 1.4;
+}
+.ic-jadwal__label {
+    color: var(--ic-redup);
+    font-weight: 600;
+}
+.ic-jadwal__isi {
+    color: var(--ic-navy);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 440px) {
+    .ic-jadwal li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .ic-panel__judul--baris {
     display: flex;
     flex-wrap: wrap;

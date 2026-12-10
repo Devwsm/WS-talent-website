@@ -56,9 +56,25 @@
         ][$statusGl] ?? null;
     $galatCheckin = $errors->first('kode');
 
-    // Info poin di kartu GL hanya soal poin GL (pemenang pindai QR). Poin check-in biasa dijelaskan di kartu Check-in.
-    $infoPoinGl = 'Pemenang GL yang hadir dapat +' . ic_angka($poinGl) . ' poin lewat pindai QR dari staf.';
-    $ajakPemenang = 'Setelah hadir, pindai QR acara dari staf dan dapatkan +' . ic_angka($poinGl) . ' poin.';
+    // Kartu GL: kalimat utama sesuai keadaan, lalu daftar jadwal singkat (label | waktu) supaya jam tidak tenggelam di paragraf.
+    // Poin di kartu GL hanya poin GL (pemenang pindai QR). Poin check-in biasa dijelaskan di kartu Check-in.
+    $tglH = $event->tanggal->locale('id')->translatedFormat('D, j M');
+    $jadwalKartuGl = $modeRebutan
+        ? [
+            [
+                'Antrean',
+                $tglH . ' · ' . $jadwalGl['buka'] . ' - ' . $jadwalGl['tutup'] . ' WIB (siapa cepat dia dapat)',
+            ],
+            ['Sandi acara dan Kartu GL', $tglH . ' · ' . $jadwalGl['hasil'] . ' WIB, untuk yang dapat slot'],
+            ['Poin pemenang GL', '+' . ic_angka($poinGl) . ' poin, pindai QR dari staf saat hadir'],
+        ]
+        : [
+            ['Antri sampai', $tglH . ' · ' . $jadwalGl['tutup'] . ' WIB'],
+            ['Diundi acak', $tglH . ' · ' . $jadwalGl['undian'] . ' WIB'],
+            ['Sandi acara dan Kartu GL', $tglH . ' · ' . $jadwalGl['hasil'] . ' WIB, untuk pemenang'],
+            ['Poin pemenang GL', '+' . ic_angka($poinGl) . ' poin, pindai QR dari staf saat hadir'],
+        ];
+    $tampilJadwalGl = in_array($statusGl, ['belum_buka', 'buka', 'penuh', 'antri', 'menunggu', 'tertunda'], true);
 @endphp
 
 @section('content')
@@ -129,69 +145,69 @@
                                 class="bi {{ $modeRebutan ? 'bi-lightning-charge-fill' : 'bi-ticket-perforated-fill' }}"
                                 aria-hidden="true"></i> {{ $namaMode }}</span>
                     </h2>
-                    <p class="ic-bantuan">
-                        @switch($statusGl)
-                            @case('belum_buka')
-                                GL acara ini sistem <b>Rebutan</b> (first come, first served): siapa cepat dia dapat selama kuota
-                                masih ada. Antrean baru dibuka
-                                <b>{{ $event->tanggal->isToday() ? 'hari ini, ' : '' }}{{ $jadwalGl['buka_lengkap'] }}</b>
-                                dan ditutup pukul {{ $jadwalGl['tutup'] }} WIB di hari yang sama. Pukul
-                                {{ $jadwalGl['hasil'] }} WIB sandi acara dibuka lewat Kartu GL untuk yang dapat slot.
-                                {{ $infoPoinGl }}
-                            @break
+                    <div class="ic-bantuan">
+                        <p class="ic-info__utama">
+                            @switch($statusGl)
+                                @case('belum_buka')
+                                    Antrean <b>Rebutan</b> belum dibuka. Baru dibuka
+                                    <b>{{ $event->tanggal->isToday() ? 'hari ini, ' : '' }}{{ $jadwalGl['buka_lengkap'] }}</b>.
+                                    Siapa cepat dia dapat selama kuota masih ada.
+                                @break
 
-                            @case('buka')
-                                @if ($modeRebutan)
-                                    GL acara ini sistem <b>Rebutan</b>: siapa cepat dia dapat selama kuota masih ada. Antri
-                                    sekarang sampai pukul {{ $jadwalGl['tutup'] }} WIB. Pukul {{ $jadwalGl['hasil'] }} WIB sandi
-                                    acara dibuka lewat Kartu GL untuk yang dapat slot. Mau melepas slot? Bisa dibatalkan selama
-                                    antrean belum ditutup. {{ $infoPoinGl }}
-                                @else
-                                    GL acara ini sistem <b>Undian</b>. Antri sampai pukul {{ $jadwalGl['tutup'] }} WIB, pemenang
-                                    diundi acak pukul {{ $jadwalGl['undian'] }} WIB. Pukul {{ $jadwalGl['hasil'] }} WIB sandi
-                                    acara
-                                    dibuka lewat Kartu GL untuk pemenang. Mau membatalkan? Bisa selama antrean belum ditutup.
-                                    {{ $infoPoinGl }}
-                                @endif
-                            @break
+                                @case('buka')
+                                    @if ($modeRebutan)
+                                        Antrean <b>Rebutan</b> sedang dibuka. Siapa cepat dia dapat selama kuota masih ada. Mau
+                                        melepas slot? Batalkan selama antrean belum ditutup.
+                                    @else
+                                        Antrean <b>Undian</b> sedang dibuka. Antri dulu, pemenang dipilih acak. Mau batal? Bisa
+                                        selama antrean belum ditutup.
+                                    @endif
+                                @break
 
-                            @case('penuh')
-                                <b>Antrean penuh.</b> Semua kuota GL rebutan sudah terisi. Kalau ada yang membatalkan, slotnya
-                                terbuka lagi dan bisa kamu ambil sampai pukul {{ $jadwalGl['tutup'] }} WIB. Muat ulang halaman ini
-                                untuk mengecek. {{ $infoPoinGl }}
-                            @break
+                                @case('penuh')
+                                    <b>Antrean penuh.</b> Kalau ada yang membatalkan, slotnya terbuka lagi dan bisa kamu ambil
+                                    sampai pukul {{ $jadwalGl['tutup'] }} WIB. Muat ulang halaman ini untuk mengecek.
+                                @break
 
-                            @case('antri')
-                                @if ($modeRebutan)
-                                    Kamu sudah dapat slot GL. Pukul {{ $jadwalGl['hasil'] }} WIB Kartu GL berisi sandi acara muncul
-                                    di halaman ini dan dikirim lewat email. Tidak jadi ikut? Batalkan antrean sebelum pukul
-                                    {{ $jadwalGl['tutup'] }} WIB supaya slotmu bisa diambil anggota lain. {{ $ajakPemenang }}
-                                @else
-                                    Kamu sudah di antrean. Diundi pukul {{ $jadwalGl['undian'] }} WIB. Pukul
-                                    {{ $jadwalGl['hasil'] }} WIB pemenang dapat Kartu GL berisi sandi acara, di halaman ini dan
-                                    lewat email. {{ $infoPoinGl }}
-                                @endif
-                            @break
+                                @case('antri')
+                                    @if ($modeRebutan)
+                                        <b>Kamu sudah dapat slot GL.</b> Tidak jadi ikut? Batalkan sebelum pukul
+                                        {{ $jadwalGl['tutup'] }} WIB supaya slotmu bisa diambil anggota lain.
+                                    @else
+                                        <b>Kamu sudah di antrean.</b> Pemenang dipilih acak. Hasilnya muncul di halaman ini dan
+                                        dikirim lewat email.
+                                    @endif
+                                @break
 
-                            @case('menunggu')
-                                Antrean GL sudah ditutup. Pukul {{ $jadwalGl['hasil'] }} WIB sandi acara dibuka lewat Kartu GL
-                                untuk {{ $modeRebutan ? 'yang dapat slot' : 'pemenang undian' }}. Cek lagi di halaman ini ya.
-                                {{ $infoPoinGl }}
-                            @break
+                                @case('menunggu')
+                                    <b>Antrean sudah ditutup.</b> Cek halaman ini lagi saat sandi acara dibuka.
+                                @break
 
-                            @case('tidak_terpilih')
-                                Kali ini belum terpilih. Tetap semangat, masih ada GL di acara lainnya.
-                            @break
+                                @case('tidak_terpilih')
+                                    Kali ini belum terpilih. Tetap semangat, masih ada GL di acara lainnya.
+                                @break
 
-                            @case('tertunda')
-                                {{ $namaMode }} GL acara ini tertunda, tim WSM sedang mengurusnya. Pantau halaman ini ya.
-                                {{ $infoPoinGl }}
-                            @break
+                                @case('tertunda')
+                                    <b>{{ $namaMode }} GL acara ini tertunda.</b> Tim WSM sedang mengurusnya, pantau halaman
+                                    ini
+                                    ya.
+                                @break
 
-                            @default
-                                Antrean GL acara ini sudah ditutup.
-                        @endswitch
-                    </p>
+                                @default
+                                    Antrean GL acara ini sudah ditutup.
+                            @endswitch
+                        </p>
+                        @if ($tampilJadwalGl)
+                            <ul class="ic-jadwal" aria-label="Jadwal GL">
+                                @foreach ($jadwalKartuGl as [$labelJadwal, $isiJadwal])
+                                    <li>
+                                        <span class="ic-jadwal__label">{{ $labelJadwal }}</span>
+                                        <span class="ic-jadwal__isi">{{ $isiJadwal }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
                 </section>
             @endif
 
@@ -216,18 +232,38 @@
 
             <section class="ic-panel" aria-labelledby="judul-info-checkin">
                 <h2 class="ic-panel__judul" id="judul-info-checkin">Check-in</h2>
-                <p class="ic-bantuan">{{ $event->pesanCheckin($statusCheckin) }}
+                <div class="ic-bantuan">
+                    <p class="ic-info__utama">{{ $event->pesanCheckin($statusCheckin) }}</p>
                     @if ($statusCheckin !== 'sudah')
-                        @if ($pemenangGl)
-                            Pemenang GL: tunjukkan Kartu GL ke staf untuk masuk. Mau +{{ ic_angka($poinGl) }} poin? Pindai
-                            QR acara dari staf.
-                        @else
-                            Hadir di acaranya? Check-in dan dapatkan +{{ ic_angka($poinMandiri) }} poin, tanpa QR.
-                            Kehadiranmu dicek dari lokasi HP.
-                            Check-in yang mencurigakan bisa dibatalkan.
-                        @endif
+                        <ul class="ic-jadwal" aria-label="Aturan check-in">
+                            @if ($pemenangGl)
+                                <li>
+                                    <span class="ic-jadwal__label">Masuk acara</span>
+                                    <span class="ic-jadwal__isi">Tunjukkan Kartu GL ke staf</span>
+                                </li>
+                                <li>
+                                    <span class="ic-jadwal__label">Poin pemenang GL</span>
+                                    <span class="ic-jadwal__isi">+{{ ic_angka($poinGl) }} poin, pindai QR acara dari
+                                        staf</span>
+                                </li>
+                            @else
+                                <li>
+                                    <span class="ic-jadwal__label">Poin check-in</span>
+                                    <span class="ic-jadwal__isi">+{{ ic_angka($poinMandiri) }} poin, tanpa QR (tekan tombol
+                                        Check-in)</span>
+                                </li>
+                            @endif
+                            <li>
+                                <span class="ic-jadwal__label">Syarat</span>
+                                <span class="ic-jadwal__isi">HP berada di lokasi acara (dicek lewat lokasi HP)</span>
+                            </li>
+                            <li>
+                                <span class="ic-jadwal__label">Catatan</span>
+                                <span class="ic-jadwal__isi">Check-in yang mencurigakan bisa dibatalkan</span>
+                            </li>
+                        </ul>
                     @endif
-                </p>
+                </div>
             </section>
         </div>
 
