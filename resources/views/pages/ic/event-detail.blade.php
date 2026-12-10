@@ -56,13 +56,8 @@
         ][$statusGl] ?? null;
     $galatCheckin = $errors->first('kode');
 
-    // Ajakan check-in di bawah penjelasan GL: anggota biasa dapat poin tanpa QR, pemenang GL dapat poin lewat pindai QR.
-    $ajakCheckin =
-        'Hadir di acaranya? Check-in di halaman ini dan dapatkan +' .
-        ic_angka($poinMandiri) .
-        ' poin. Pemenang GL dapat +' .
-        ic_angka($poinGl) .
-        ' poin lewat pindai QR dari staf.';
+    // Info poin di kartu GL hanya soal poin GL (pemenang pindai QR). Poin check-in biasa dijelaskan di kartu Check-in.
+    $infoPoinGl = 'Pemenang GL yang hadir dapat +' . ic_angka($poinGl) . ' poin lewat pindai QR dari staf.';
     $ajakPemenang = 'Setelah hadir, pindai QR acara dari staf dan dapatkan +' . ic_angka($poinGl) . ' poin.';
 @endphp
 
@@ -142,7 +137,7 @@
                                 <b>{{ $event->tanggal->isToday() ? 'hari ini, ' : '' }}{{ $jadwalGl['buka_lengkap'] }}</b>
                                 dan ditutup pukul {{ $jadwalGl['tutup'] }} WIB di hari yang sama. Pukul
                                 {{ $jadwalGl['hasil'] }} WIB sandi acara dibuka lewat Kartu GL untuk yang dapat slot.
-                                {{ $ajakCheckin }}
+                                {{ $infoPoinGl }}
                             @break
 
                             @case('buka')
@@ -150,20 +145,20 @@
                                     GL acara ini sistem <b>Rebutan</b>: siapa cepat dia dapat selama kuota masih ada. Antri
                                     sekarang sampai pukul {{ $jadwalGl['tutup'] }} WIB. Pukul {{ $jadwalGl['hasil'] }} WIB sandi
                                     acara dibuka lewat Kartu GL untuk yang dapat slot. Mau melepas slot? Bisa dibatalkan selama
-                                    antrean belum ditutup. {{ $ajakCheckin }}
+                                    antrean belum ditutup. {{ $infoPoinGl }}
                                 @else
                                     GL acara ini sistem <b>Undian</b>. Antri sampai pukul {{ $jadwalGl['tutup'] }} WIB, pemenang
                                     diundi acak pukul {{ $jadwalGl['undian'] }} WIB. Pukul {{ $jadwalGl['hasil'] }} WIB sandi
                                     acara
                                     dibuka lewat Kartu GL untuk pemenang. Mau membatalkan? Bisa selama antrean belum ditutup.
-                                    {{ $ajakCheckin }}
+                                    {{ $infoPoinGl }}
                                 @endif
                             @break
 
                             @case('penuh')
                                 <b>Antrean penuh.</b> Semua kuota GL rebutan sudah terisi. Kalau ada yang membatalkan, slotnya
                                 terbuka lagi dan bisa kamu ambil sampai pukul {{ $jadwalGl['tutup'] }} WIB. Muat ulang halaman ini
-                                untuk mengecek. {{ $ajakCheckin }}
+                                untuk mengecek. {{ $infoPoinGl }}
                             @break
 
                             @case('antri')
@@ -174,29 +169,27 @@
                                 @else
                                     Kamu sudah di antrean. Diundi pukul {{ $jadwalGl['undian'] }} WIB. Pukul
                                     {{ $jadwalGl['hasil'] }} WIB pemenang dapat Kartu GL berisi sandi acara, di halaman ini dan
-                                    lewat email. {{ $ajakCheckin }}
+                                    lewat email. {{ $infoPoinGl }}
                                 @endif
                             @break
 
                             @case('menunggu')
                                 Antrean GL sudah ditutup. Pukul {{ $jadwalGl['hasil'] }} WIB sandi acara dibuka lewat Kartu GL
                                 untuk {{ $modeRebutan ? 'yang dapat slot' : 'pemenang undian' }}. Cek lagi di halaman ini ya.
-                                {{ $ajakCheckin }}
+                                {{ $infoPoinGl }}
                             @break
 
                             @case('tidak_terpilih')
-                                Kali ini belum terpilih. Kamu tetap bisa check-in saat dibuka dan dapat
-                                {{ ic_angka($poinMandiri) }} poin. Tekan Check-in, tanpa QR.
+                                Kali ini belum terpilih. Tetap semangat, masih ada GL di acara lainnya.
                             @break
 
                             @case('tertunda')
                                 {{ $namaMode }} GL acara ini tertunda, tim WSM sedang mengurusnya. Pantau halaman ini ya.
-                                {{ $ajakCheckin }}
+                                {{ $infoPoinGl }}
                             @break
 
                             @default
-                                Antrean GL acara ini sudah ditutup. Kamu tetap bisa check-in saat dibuka dan dapat
-                                +{{ ic_angka($poinMandiri) }} poin, tanpa QR.
+                                Antrean GL acara ini sudah ditutup.
                         @endswitch
                     </p>
                 </section>
@@ -229,7 +222,8 @@
                             Pemenang GL: tunjukkan Kartu GL ke staf untuk masuk. Mau +{{ ic_angka($poinGl) }} poin? Pindai
                             QR acara dari staf.
                         @else
-                            Check-in dapat +{{ ic_angka($poinMandiri) }} poin, tanpa QR. Kehadiranmu dicek dari lokasi HP.
+                            Hadir di acaranya? Check-in dan dapatkan +{{ ic_angka($poinMandiri) }} poin, tanpa QR.
+                            Kehadiranmu dicek dari lokasi HP.
                             Check-in yang mencurigakan bisa dibatalkan.
                         @endif
                     @endif
