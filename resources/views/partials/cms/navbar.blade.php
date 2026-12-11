@@ -337,6 +337,8 @@
         const TUTUP = ['invisible', 'opacity-0', 'translate-x-full', 'lg:-translate-x-full'];
         const BUKA = ['visible', 'opacity-100', 'translate-x-0', 'lg:translate-x-0'];
         let pemicuTerakhir = null;
+        // Diisi oleh skrip dropdown di bawah: mengembalikan semua dropdown ke keadaan awal halaman.
+        let resetDropdown = () => {};
 
         function setTerbuka(terbuka, pemicu) {
             panel.classList.remove(...(terbuka ? TUTUP : BUKA));
@@ -353,6 +355,11 @@
             });
 
             if (terbuka) {
+                // Setiap sidebar dibuka, dropdown kembali ke awal (hanya menu aktif yang terbuka), bukan sisa pemakaian sebelumnya.
+                resetDropdown();
+                panel.querySelector('[aria-current="page"]')?.scrollIntoView({
+                    block: 'nearest'
+                });
                 pemicuTerakhir = pemicu || document.activeElement;
                 panel.querySelector('[data-sidebar-tutup]')?.focus();
             } else {
@@ -369,21 +376,30 @@
 
         @if ($adaDropdown)
             // Dropdown sub-halaman: panah di kanan tiap menu membuka atau menutup daftarnya.
+            const aturDropdown = [];
             panel.querySelectorAll('[data-sub-toggle]').forEach((tombol) => {
                 const daftar = document.getElementById(tombol.getAttribute('aria-controls'));
                 const panah = tombol.querySelector('i');
-                tombol.addEventListener('click', () => {
-                    const buka = tombol.getAttribute('aria-expanded') !== 'true';
+                const awal = tombol.getAttribute('aria-expanded') === 'true';
+
+                function atur(buka) {
                     tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
                     daftar.classList.toggle('hidden', !buka);
                     daftar.classList.toggle('flex', buka);
                     panah?.classList.toggle('rotate-180', buka);
+                }
+
+                aturDropdown.push(() => atur(awal));
+                tombol.addEventListener('click', () => {
+                    const buka = tombol.getAttribute('aria-expanded') !== 'true';
+                    atur(buka);
                     if (buka) tombol.closest('.flex-col')?.scrollIntoView({
                         block: 'start',
                         behavior: 'smooth'
                     });
                 });
             });
+            resetDropdown = () => aturDropdown.forEach((kembali) => kembali());
         @endif
 
         // Menu yang sedang aktif langsung terlihat saat sidebar dibuka (gulir ke posisinya di daftar yang panjang).
