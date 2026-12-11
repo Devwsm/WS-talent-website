@@ -771,6 +771,46 @@ body.dash-theme .file\:bg-red-950::file-selector-button,
 body.cms-ic .file\:bg-red-950::file-selector-button {
     color: var(--cms-aksen-teks);
 }
+/* Scrollbar tipis dan halus untuk daftar menu sidebar: tanpa panah, trek transparan, thumb membulat yang samar dan
+   menebal saat disorot. Warna mengikuti tema (terang di CMS Artis yang gelap, biru di CMS Inner Circle yang terang).
+   Aturan standar (Firefox, Chrome/Edge baru) dan ::-webkit-scrollbar (Safari, browser lama) dipasang bersamaan. */
+.cms-scroll {
+    --cms-scroll-thumb: rgb(255 255 255 / 0.16);
+    --cms-scroll-thumb-hover: rgb(255 255 255 / 0.38);
+    scrollbar-width: thin;
+    scrollbar-color: var(--cms-scroll-thumb) transparent;
+}
+body.cms-ic .cms-scroll {
+    --cms-scroll-thumb: rgb(23 105 166 / 0.22);
+    --cms-scroll-thumb-hover: rgb(23 105 166 / 0.5);
+}
+.cms-scroll:hover,
+.cms-scroll:focus-within {
+    scrollbar-color: var(--cms-scroll-thumb-hover) transparent;
+}
+.cms-scroll::-webkit-scrollbar {
+    width: 10px;
+}
+.cms-scroll::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+.cms-scroll::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 4px;
+}
+.cms-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--cms-scroll-thumb);
+    background-clip: content-box;
+    border: 3px solid transparent;
+    border-radius: 999px;
+}
+.cms-scroll::-webkit-scrollbar-thumb:hover,
+.cms-scroll:hover::-webkit-scrollbar-thumb {
+    background-color: var(--cms-scroll-thumb-hover);
+}
+
 /* Menu aktif di sidebar dan tombol Menu (bg-white text-black) memakai aksen. */
 .cms-dock .bg-white,
 .cms-dock.bg-white {

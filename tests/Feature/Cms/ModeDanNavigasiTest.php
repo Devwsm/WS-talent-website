@@ -3,6 +3,7 @@
 namespace Tests\Feature\Cms;
 
 use App\Services\InnerCircle\AcaraService;
+use App\Services\InnerCircle\IcBagian;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -81,6 +82,41 @@ class ModeDanNavigasiTest extends TestCase
         }
         // Dropdown Konten memuat bagian-bagiannya, mis. Aturan check-in.
         $this->assertStringContainsString('Aturan check-in', $html);
+    }
+
+    public function test_dropdown_konten_menandai_bagian_yang_sedang_dibuka(): void
+    {
+        $pertama = array_key_first(IcBagian::semua());
+
+        // /konten langsung membuka bagian pertama; sidebar harus menandainya walau alamatnya tidak memuat nama bagian.
+        $html = $this->admin()->get(route('ic.admin.konten'))->assertOk()->getContent();
+        preg_match('/<aside id="cmsSidebar".*?<\/aside>/s', $html, $sidebar);
+        $this->assertNotEmpty($sidebar);
+        $this->assertMatchesRegularExpression(
+            '/<a href="' . preg_quote(IcBagian::url($pertama), '/') . '"[^>]*aria-current="page"/s',
+            $sidebar[0],
+        );
+
+        // Bagian lain yang dibuka lewat alamatnya sendiri ikut ditandai, dan bagian pertama tidak lagi.
+        $kedua = array_keys(IcBagian::semua())[1];
+        $html = $this->admin()->get(IcBagian::url($kedua))->assertOk()->getContent();
+        preg_match('/<aside id="cmsSidebar".*?<\/aside>/s', $html, $sidebar);
+        $this->assertMatchesRegularExpression(
+            '/<a href="' . preg_quote(IcBagian::url($kedua), '/') . '"[^>]*aria-current="page"/s',
+            $sidebar[0],
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/<a href="' . preg_quote(IcBagian::url($pertama), '/') . '"[^>]*aria-current="page"/s',
+            $sidebar[0],
+        );
+    }
+
+    public function test_daftar_menu_sidebar_memakai_scrollbar_tipis(): void
+    {
+        $html = $this->admin()->get(route('banner'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('cms-scroll', $html);
+        $this->assertStringContainsString('.cms-scroll', file_get_contents(resource_path('css/app.css')));
     }
 
     public function test_sidebar_cms_artis_tanpa_dropdown(): void

@@ -89,18 +89,21 @@
         if (isset($navLinks['konten'])) {
             $anakKonten = [];
             $urlSekarang = rtrim(url()->current(), '/');
+            // Alamat /konten langsung membuka bagian pertama (alamatnya tidak memuat nama bagian), jadi bagian yang
+            // sedang dibuka diambil dari data halaman, bukan dari alamat.
+            $slugKontenAktif = is_array($bagian ?? null) ? $bagian['slug'] ?? null : null;
             foreach (\App\Services\InnerCircle\IcBagian::berkelompok() as $kelompok) {
                 $anakKonten[] = ['judul' => $kelompok['label']];
-                foreach ($kelompok['bagian'] as $slug => $bagian) {
+                foreach ($kelompok['bagian'] as $slug => $infoBagian) {
                     if ($slug === 'game') {
                         continue;
                     }
                     $alamat = \App\Services\InnerCircle\IcBagian::url($slug);
                     $anakKonten[] = [
-                        'label' => $bagian['label'],
-                        'icon' => $bagian['ikon'],
+                        'label' => $infoBagian['label'],
+                        'icon' => $infoBagian['ikon'],
                         'href' => $alamat,
-                        'aktif' => $urlSekarang === rtrim($alamat, '/'),
+                        'aktif' => $slug === $slugKontenAktif || $urlSekarang === rtrim($alamat, '/'),
                         'lencana' => 0,
                     ];
                 }
@@ -216,7 +219,7 @@
     </div>
 
     <nav aria-label="{{ $judulMenu }}"
-        class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pb-3 flex flex-col gap-1">
+        class="cms-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain pl-3 pr-1.5 pb-3 flex flex-col gap-1">
         <a href="{{ route($rumah['route']) }}" title="{{ $rumah['label'] }}"
             @if ($rumahAktif) aria-current="page" @endif
             class="flex shrink-0 items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-semibold transition-colors
@@ -340,6 +343,14 @@
         // Diisi oleh skrip dropdown di bawah: mengembalikan semua dropdown ke keadaan awal halaman.
         let resetDropdown = () => {};
 
+        // Gulir ke menu aktif yang paling dalam (sub-halaman bila ada, kalau tidak menu utamanya).
+        function gulirKeAktif() {
+            const daftarAktif = panel.querySelectorAll('[aria-current="page"]');
+            daftarAktif[daftarAktif.length - 1]?.scrollIntoView({
+                block: 'nearest'
+            });
+        }
+
         function setTerbuka(terbuka, pemicu) {
             panel.classList.remove(...(terbuka ? TUTUP : BUKA));
             panel.classList.add(...(terbuka ? BUKA : TUTUP));
@@ -357,9 +368,7 @@
             if (terbuka) {
                 // Setiap sidebar dibuka, dropdown kembali ke awal (hanya menu aktif yang terbuka), bukan sisa pemakaian sebelumnya.
                 resetDropdown();
-                panel.querySelector('[aria-current="page"]')?.scrollIntoView({
-                    block: 'nearest'
-                });
+                gulirKeAktif();
                 pemicuTerakhir = pemicu || document.activeElement;
                 panel.querySelector('[data-sidebar-tutup]')?.focus();
             } else {
@@ -401,11 +410,5 @@
             });
             resetDropdown = () => aturDropdown.forEach((kembali) => kembali());
         @endif
-
-        // Menu yang sedang aktif langsung terlihat saat sidebar dibuka (gulir ke posisinya di daftar yang panjang).
-        const aktif = panel.querySelector('[aria-current="page"]');
-        if (aktif) aktif.scrollIntoView({
-            block: 'nearest'
-        });
     })();
 </script>
