@@ -735,14 +735,14 @@ body.cms-ic .cms-asli {
     --color-black: #000;
     --color-neutral-900: #171717;
 }
-/* Dock navigasi (desktop), tombol burger, saklar mode, dan bottom sheet (HP) ikut tema halaman.
-   Di atas latar terang bayangan hitam tidak terlihat, jadi dock diberi bayangan biru dan garis tepi tipis sendiri. */
+/* Sidebar navigasi (kiri di desktop, kanan di tablet dan HP), tombol Menu, dan saklar mode ikut tema halaman.
+   Di atas latar terang bayangan hitam tidak terlihat, jadi diberi bayangan biru dan garis tepi tipis sendiri. */
 body.cms-ic .cms-dock:not(#dashSheetOverlay) {
     box-shadow:
         0 0 0 1px rgb(11 71 120 / 0.1),
         0 18px 40px -14px rgb(11 71 120 / 0.35);
 }
-/* Lapisan gelap di belakang bottom sheet (HP) tetap gelap supaya isi halaman redup, bukan memucat. */
+/* Lapisan gelap di belakang sidebar tetap gelap supaya isi halaman redup, bukan memucat. */
 body.cms-ic #dashSheetOverlay {
     --color-black: #0b4778;
 }
@@ -771,7 +771,7 @@ body.dash-theme .file\:bg-red-950::file-selector-button,
 body.cms-ic .file\:bg-red-950::file-selector-button {
     color: var(--cms-aksen-teks);
 }
-/* Menu aktif di dock dan bottom sheet (bg-white text-black) memakai aksen. */
+/* Menu aktif di sidebar dan tombol Menu (bg-white text-black) memakai aksen. */
 .cms-dock .bg-white,
 .cms-dock.bg-white {
     background-color: var(--cms-aksen);

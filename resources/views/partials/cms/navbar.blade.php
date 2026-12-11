@@ -2,41 +2,112 @@
     /*
      * Navbar bersama CMS Artis dan CMS Inner Circle: bentuknya sama persis, yang beda hanya isi menu dan tema warna.
      * Mode ditentukan dari route (ic.admin.* = CMS Inner Circle), tidak disimpan di sesi.
+     *
+     * Bentuk: sidebar melayang yang dibuka lewat tombol "Menu". Di desktop (lg ke atas) terbuka dari KIRI; di tablet dan
+     * HP terbuka dari KANAN supaya mudah dijangkau ibu jari. Menu yang punya sub-halaman (Acara, Konten) berisi dropdown.
      */
     $icAktif = config('inner_circle.aktif');
     $modeIc = $icAktif && request()->routeIs('ic.admin.*');
 
     if ($modeIc) {
-        // Menu CMS Inner Circle diambil dari config('inner_circle.tab_admin'); Ringkasan jadi tombol rumah.
+        // Menu CMS Inner Circle diambil dari config('inner_circle.tab_admin'); Ringkasan jadi baris paling atas.
         $navLinks = [];
         foreach (config('inner_circle.tab_admin') as $kunci => $tab) {
             if ($kunci === 'ringkasan') {
                 continue;
             }
-            $navLinks[] = [
+            $navLinks[$kunci] = [
                 'route' => $tab['route'],
                 'pola' => $tab['route'] . '*',
                 'icon' => $tab['ikon'],
                 'label' => $tab['label'],
                 'lencana' => $kunci === 'klaim' ? (int) ($jumlahKlaimMenunggu ?? 0) : 0,
+                'anak' => [],
             ];
         }
         // Game punya halaman CMS sendiri (aturan angka + semua teks tab Game). Seperti Log, bukan bagian tab_admin.
-        $navLinks[] = [
+        $navLinks['game'] = [
             'route' => 'ic.admin.game',
             'pola' => 'ic.admin.game*',
             'icon' => 'bi-controller',
             'label' => 'Game',
             'lencana' => 0,
+            'anak' => [],
         ];
         // Log CMS Inner Circle ada di ujung menu (bukan bagian tab_admin, supaya kartu pintasan di Dashboard tetap 9 tab).
-        $navLinks[] = [
+        $navLinks['log'] = [
             'route' => 'ic.admin.log.index',
             'pola' => 'ic.admin.log.*',
             'icon' => 'bi-journal-text',
             'label' => 'Log',
             'lencana' => 0,
+            'anak' => [],
         ];
+
+        // Sub-halaman Acara: sama dengan bar chip di atas halaman Acara.
+        $angkaPemeriksaan = (int) ($jumlahPemeriksaanMenunggu ?? 0);
+        $aktifHarih = request()->routeIs('ic.admin.acara.harih*');
+        $aktifGl = request()->routeIs('ic.admin.acara.gl*');
+        $aktifPeriksa = request()->routeIs('ic.admin.acara.pemeriksaan*', 'ic.admin.acara.penanda*');
+        $aktifAtur = request()->routeIs('ic.admin.acara*') && !($aktifHarih || $aktifGl || $aktifPeriksa);
+        if (isset($navLinks['acara'])) {
+            $navLinks['acara']['lencana'] = $angkaPemeriksaan;
+            $navLinks['acara']['anak'] = [
+                [
+                    'label' => 'Pengaturan acara',
+                    'icon' => 'bi-sliders',
+                    'href' => route('ic.admin.acara'),
+                    'aktif' => $aktifAtur,
+                    'lencana' => 0,
+                ],
+                [
+                    'label' => 'Hari H',
+                    'icon' => 'bi-qr-code-scan',
+                    'href' => route('ic.admin.acara.harih'),
+                    'aktif' => $aktifHarih,
+                    'lencana' => 0,
+                ],
+                [
+                    'label' => 'Kelola GL',
+                    'icon' => 'bi-ticket-perforated',
+                    'href' => route('ic.admin.acara.gl.kelola'),
+                    'aktif' => $aktifGl,
+                    'lencana' => 0,
+                ],
+                [
+                    'label' => 'Pemeriksaan',
+                    'icon' => 'bi-shield-check',
+                    'href' => route('ic.admin.acara.pemeriksaan'),
+                    'aktif' => $aktifPeriksa,
+                    'lencana' => $angkaPemeriksaan,
+                ],
+            ];
+        }
+
+        // Sub-halaman Konten: semua bagian teks dan pengaturan, dikelompokkan seperti bar chip di halaman Konten.
+        // Game punya menu sendiri, jadi tidak diulang di sini.
+        if (isset($navLinks['konten'])) {
+            $anakKonten = [];
+            $urlSekarang = rtrim(url()->current(), '/');
+            foreach (\App\Services\InnerCircle\IcBagian::berkelompok() as $kelompok) {
+                $anakKonten[] = ['judul' => $kelompok['label']];
+                foreach ($kelompok['bagian'] as $slug => $bagian) {
+                    if ($slug === 'game') {
+                        continue;
+                    }
+                    $alamat = \App\Services\InnerCircle\IcBagian::url($slug);
+                    $anakKonten[] = [
+                        'label' => $bagian['label'],
+                        'icon' => $bagian['ikon'],
+                        'href' => $alamat,
+                        'aktif' => $urlSekarang === rtrim($alamat, '/'),
+                        'lencana' => 0,
+                    ];
+                }
+            }
+            $navLinks['konten']['anak'] = $anakKonten;
+        }
+
         $rumah = ['route' => 'ic.admin.ringkasan', 'label' => 'Ringkasan Inner Circle'];
         $judulMenu = 'Menu CMS Inner Circle';
         $saklar = [
@@ -69,138 +140,173 @@
             : null;
     }
 
-    $polaAktif = array_map(fn($l) => $l['pola'] ?? $l['route'], $navLinks);
-    $isKontenActive = request()->routeIs($polaAktif);
+    // Skrip dropdown hanya dimuat bila ada menu bersub-halaman (CMS Inner Circle); CMS Artis tanpa dropdown.
+    $adaDropdown = collect($navLinks)->contains(fn($link) => !empty($link['anak']));
     $rumahAktif = request()->routeIs($rumah['route']);
+    // Angka kecil di tombol Menu: total hal yang menunggu (penukaran hadiah dan pemeriksaan kehadiran).
+    $lencanaTotal = $modeIc ? (int) ($jumlahKlaimMenunggu ?? 0) + (int) ($jumlahPemeriksaanMenunggu ?? 0) : 0;
 @endphp
 
-{{-- ============== DESKTOP: dock bawah-tengah, tema gelap, beda dari background halaman ============== --}}
-{{-- Pembungkus tetap di bawah-tengah. Lebarnya mengikuti dock, sehingga saklar mode (melayang sendiri di sisi
-     kanan dock) selalu menempel di sebelah tombol Keluar, baik menu sedang terbuka maupun tertutup. --}}
-<div class="hidden lg:block fixed bottom-5 left-1/2 -translate-x-1/2 z-50">
-    <div
-        class="cms-dock flex items-center
-    rounded-2xl bg-neutral-900 border border-white/10 ring-1 ring-red-950/50
-    p-1.5 shadow-2xl shadow-black/70">
+{{-- ============== TOMBOL BUKA MENU ============== --}}
+{{-- Desktop: tombol melayang di kiri bawah (sidebar terbuka dari kiri), dengan saklar mode di sebelahnya. --}}
+<div data-sidebar-sembunyi
+    class="hidden lg:flex fixed bottom-5 left-5 z-40 items-center gap-3 transition-opacity duration-200">
+    <button type="button" data-sidebar-buka aria-label="Buka {{ $judulMenu }}" aria-expanded="false"
+        aria-controls="cmsSidebar"
+        class="cms-dock flex items-center gap-3 h-14 pl-4 pr-5 rounded-2xl bg-neutral-900 border border-white/10
+        ring-1 ring-red-950/50 shadow-2xl shadow-black/70 text-sm font-semibold text-white hover:bg-neutral-800 transition-colors cursor-pointer">
+        <i class="bi bi-layout-sidebar-inset text-xl" aria-hidden="true"></i>
+        <span>Menu</span>
+        @if ($lencanaTotal > 0)
+            <span
+                class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $lencanaTotal }}</span>
+        @endif
+    </button>
 
-        <a href="{{ route($rumah['route']) }}" aria-label="{{ $rumah['label'] }}" title="{{ $rumah['label'] }}"
-            class="flex justify-center items-center h-12 w-12 rounded-xl shrink-0 text-xl transition-colors
-        {{ $rumahAktif ? 'bg-white text-black' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
-            <i class="bi bi-house-door-fill" aria-hidden="true"></i>
+    @if ($saklar)
+        <a href="{{ route($saklar['route']) }}" title="{{ $saklar['judul'] }}" aria-label="{{ $saklar['judul'] }}"
+            class="cms-dock flex items-center gap-2 h-14 px-4 rounded-2xl bg-neutral-900 border border-white/10
+            ring-1 ring-red-950/50 shadow-2xl shadow-black/70 text-sm font-semibold whitespace-nowrap text-white/80
+            hover:text-white hover:bg-neutral-800 transition-colors">
+            <i class="bi bi-arrow-left-right text-xl" aria-hidden="true"></i>
+            <span class="hidden xl:inline">{{ $saklar['label'] }}</span>
+        </a>
+    @endif
+</div>
+
+{{-- Tablet dan HP: tombol bulat melayang di kanan bawah (sidebar terbuka dari kanan, searah ibu jari). --}}
+<button type="button" data-sidebar-buka data-sidebar-sembunyi aria-label="Buka {{ $judulMenu }}"
+    aria-expanded="false" aria-controls="cmsSidebar"
+    class="cms-dock fixed z-40 bottom-5 right-5 lg:hidden flex justify-center items-center h-14 w-14 rounded-full bg-white text-black
+    text-2xl shadow-lg shadow-black/40 transition-opacity duration-200 cursor-pointer">
+    <i class="bi bi-list" aria-hidden="true"></i>
+    @if ($lencanaTotal > 0)
+        <span
+            class="absolute -top-1 -right-1 min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $lencanaTotal }}</span>
+    @endif
+</button>
+
+@if ($saklar)
+    <a data-sidebar-sembunyi href="{{ route($saklar['route']) }}" title="{{ $saklar['judul'] }}"
+        aria-label="{{ $saklar['judul'] }}"
+        class="cms-dock fixed z-40 bottom-24 right-6 lg:hidden flex justify-center items-center h-12 w-12 rounded-full
+        bg-neutral-900 border border-white/15 text-white text-xl shadow-lg shadow-black/40 transition-opacity duration-200">
+        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+    </a>
+@endif
+
+{{-- ============== LAPISAN GELAP + SIDEBAR ============== --}}
+<div id="dashSheetOverlay" aria-hidden="true"
+    class="cms-dock fixed inset-0 bg-black/60 z-40 opacity-0 invisible transition-opacity duration-300 motion-reduce:transition-none">
+</div>
+
+{{-- Sidebar melayang: kiri di desktop, kanan di tablet dan HP. Tertutup = tak terlihat dan tak bisa difokus (inert). --}}
+<aside id="cmsSidebar" aria-label="Navigasi dashboard" inert
+    class="cms-dock fixed z-50 top-4 bottom-4 right-4 lg:right-auto lg:left-4 w-72 sm:w-80 flex flex-col rounded-3xl
+    bg-neutral-900 border border-white/10 ring-1 ring-red-950/50 shadow-2xl shadow-black/70 text-white
+    transition-all duration-300 ease-out motion-reduce:transition-none invisible opacity-0 translate-x-full lg:-translate-x-full">
+
+    <div class="flex shrink-0 items-center justify-between gap-3 px-5 pt-5 pb-3">
+        <h1 class="text-lg font-bold uppercase leading-tight">{{ $judulMenu }}</h1>
+        <button type="button" data-sidebar-tutup aria-label="Tutup menu"
+            class="flex justify-center items-center h-11 w-11 shrink-0 rounded-full bg-white/10 text-white text-xl
+            hover:bg-white/20 transition-colors cursor-pointer">
+            <i class="bi bi-x" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <nav aria-label="{{ $judulMenu }}"
+        class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pb-3 flex flex-col gap-1">
+        <a href="{{ route($rumah['route']) }}" title="{{ $rumah['label'] }}"
+            @if ($rumahAktif) aria-current="page" @endif
+            class="flex shrink-0 items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-semibold transition-colors
+            {{ $rumahAktif ? 'bg-white text-black' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
+            <i class="bi bi-house-door-fill text-lg w-5 text-center" aria-hidden="true"></i>
+            <span class="min-w-0 truncate">{{ $rumah['label'] }}</span>
         </a>
 
-        <button id="contentBtn" type="button" aria-label="Menu konten" aria-expanded="false" aria-controls="contentMenu"
-            class="flex justify-center items-center h-12 w-12 rounded-xl shrink-0 text-xl transition-colors
-        {{ $isKontenActive ? 'bg-white text-black' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
-            <i class="bi bi-grid-fill" aria-hidden="true"></i>
-        </button>
+        @foreach ($navLinks as $nomor => $link)
+            @php
+                $anak = $link['anak'] ?? [];
+                $adaAnak = $anak !== [];
+                $aktifLink = request()->routeIs($link['pola'] ?? $link['route']);
+                $idAnak = 'subMenu' . $nomor;
+            @endphp
 
-        {{-- Kategori: nyatu dalam dock yang sama, munculnya fade + scale dari sisi tombol menu --}}
-        <div id="contentMenu"
-            class="hidden items-center gap-1 pl-1 pr-1 opacity-0 scale-x-95 origin-left transition-all duration-200 ease-out">
-            @foreach ($navLinks as $link)
-                {{-- Saat menu Inner Circle ikut tampil, 8 menu tidak muat di layar 1024-1279px: label disembunyikan
-                 di rentang itu (ikon + title saja) dan baru tampil penuh mulai 1280px. --}}
-                <a href="{{ route($link['route']) }}"
-                    @if ($icAktif) title="{{ $link['label'] }}" aria-label="{{ $link['label'] }}" @endif
-                    class="flex items-center gap-2 h-12 px-3.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors
-                {{ request()->routeIs($link['pola'] ?? $link['route']) ? 'bg-white text-black' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
-                    <i class="bi {{ $link['icon'] }} text-base" aria-hidden="true"></i>
-                    <span class="{{ $icAktif ? 'hidden xl:inline' : '' }}">{{ $link['label'] }}</span>
+            @if (!$adaAnak)
+                <a href="{{ route($link['route']) }}" title="{{ $link['label'] }}"
+                    @if ($aktifLink) aria-current="page" @endif
+                    class="flex shrink-0 items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-semibold transition-colors
+                    {{ $aktifLink ? 'bg-white text-black' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
+                    <i class="bi {{ $link['icon'] }} text-lg w-5 text-center" aria-hidden="true"></i>
+                    <span class="min-w-0 flex-1 truncate">{{ $link['label'] }}</span>
                     @if (($link['lencana'] ?? 0) > 0)
                         <span
                             class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $link['lencana'] }}</span>
                     @endif
                 </a>
-            @endforeach
+            @else
+                {{-- Menu dengan sub-halaman: baris dibagi dua. Label membuka halaman utamanya, panah membuka dropdown. --}}
+                <div class="flex shrink-0 flex-col gap-1">
+                    <div class="flex shrink-0 items-center gap-1">
+                        <a href="{{ route($link['route']) }}" title="{{ $link['label'] }}"
+                            @if ($aktifLink) aria-current="page" @endif
+                            class="flex flex-1 min-w-0 items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-semibold transition-colors
+                            {{ $aktifLink ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
+                            <i class="bi {{ $link['icon'] }} text-lg w-5 text-center" aria-hidden="true"></i>
+                            <span class="min-w-0 flex-1 truncate">{{ $link['label'] }}</span>
+                            @if (($link['lencana'] ?? 0) > 0)
+                                <span
+                                    class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $link['lencana'] }}</span>
+                            @endif
+                        </a>
+                        <button type="button" data-sub-toggle aria-controls="{{ $idAnak }}"
+                            aria-expanded="{{ $aktifLink ? 'true' : 'false' }}"
+                            aria-label="Sub-halaman {{ $link['label'] }}"
+                            class="flex justify-center items-center h-12 w-11 shrink-0 rounded-xl text-white/60 hover:bg-white/10
+                            hover:text-white transition-colors cursor-pointer">
+                            <i class="bi bi-chevron-down transition-transform duration-200 {{ $aktifLink ? 'rotate-180' : '' }}"
+                                aria-hidden="true"></i>
+                        </button>
+                    </div>
 
-            <div class="w-px h-8 bg-white/10 mx-1 shrink-0"></div>
-        </div>
-
-        <form action="{{ route('logout') }}" method="POST" class="contents" data-swal-confirm
-            data-confirm-icon="question" data-confirm-tone="bahaya" data-confirm-loading="Keluar..."
-            data-confirm-title="Keluar dari CMS?"
-            data-confirm-message="Kamu harus masuk lagi (dengan kode verifikasi) untuk membuka CMS."
-            data-confirm-button="Ya, keluar">
-            @csrf
-            <button type="submit" aria-label="Logout"
-                class="flex justify-center items-center h-12 w-12 rounded-xl shrink-0 text-xl text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer">
-                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-            </button>
-        </form>
-    </div>
-
-    {{-- Saklar mode: tombol melayang sendiri di kanan dock (di sebelah tombol Keluar). Berisi ikon saja agar tidak
-         melebar keluar layar saat menu terbuka; nama CMS tujuan tampil di layar 1536px ke atas dan sebagai tooltip. --}}
-    @if ($saklar)
-        <a href="{{ route($saklar['route']) }}" title="{{ $saklar['judul'] }}" aria-label="{{ $saklar['judul'] }}"
-            class="cms-dock absolute left-full top-0 ml-3 flex items-center gap-2 h-16 px-4 rounded-2xl
-            bg-neutral-900 border border-white/10 ring-1 ring-red-950/50 shadow-2xl shadow-black/70
-            text-sm font-semibold whitespace-nowrap text-white/80 hover:text-white hover:bg-neutral-800 transition-colors">
-            <i class="bi bi-arrow-left-right text-xl" aria-hidden="true"></i>
-            <span class="hidden 2xl:inline">{{ $saklar['label'] }}</span>
-        </a>
-    @endif
-</div>
-
-{{-- ============== MOBILE & TABLET: burger + bottom sheet setengah layar ============== --}}
-<button id="dashOpenBtn" type="button" aria-label="Buka menu dashboard" aria-expanded="false"
-    aria-controls="dashMobileMenu"
-    class="cms-dock fixed z-50 bottom-5 right-5 lg:hidden flex justify-center items-center h-14 w-14 rounded-full bg-white text-black text-2xl shadow-lg shadow-black/40">
-    <i class="bi bi-list" aria-hidden="true"></i>
-</button>
-
-{{-- Saklar mode di HP: tombol bulat melayang tepat di atas tombol burger. --}}
-@if ($saklar)
-    <a id="dashSwitchBtn" href="{{ route($saklar['route']) }}" title="{{ $saklar['judul'] }}"
-        aria-label="{{ $saklar['judul'] }}"
-        class="cms-dock fixed z-50 bottom-24 right-6 lg:hidden flex justify-center items-center h-12 w-12 rounded-full
-        bg-neutral-900 border border-white/15 text-white text-xl shadow-lg shadow-black/40 transition-opacity">
-        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-    </a>
-@endif
-
-<div id="dashSheetOverlay" aria-hidden="true"
-    class="cms-dock fixed inset-0 bg-black/60 z-40 opacity-0 invisible transition-opacity duration-300 lg:hidden"></div>
-
-<nav id="dashMobileMenu" aria-label="Navigasi dashboard"
-    class="cms-dock text-white fixed inset-x-0 bottom-0 z-50 lg:hidden bg-black border-t border-white/10 rounded-t-3xl
-    h-3/5 overflow-y-auto translate-y-full transition-transform duration-300 pb-8">
-
-    {{-- drag handle --}}
-    <div class="flex justify-center pt-3 pb-1 sticky top-0 bg-black">
-        <span class="w-10 h-1.5 rounded-full bg-white/20"></span>
-    </div>
-
-    <div class="flex items-center justify-between px-5 pt-2 pb-4">
-        <h1 class="text-lg font-bold uppercase">{{ $judulMenu }}</h1>
-        <button id="dashCloseBtn" type="button" aria-label="Tutup menu dashboard"
-            class="flex justify-center items-center h-9 w-9 rounded-full bg-white/10 text-white text-xl">
-            <i class="bi bi-x" aria-hidden="true"></i>
-        </button>
-    </div>
-
-    <div class="grid grid-cols-3 gap-3 px-5">
-        <a href="{{ route($rumah['route']) }}"
-            class="menu-link flex flex-col items-center justify-center gap-2 rounded-xl border border-white/10 py-4
-            {{ $rumahAktif ? 'bg-white text-black' : 'text-white/70' }}">
-            <i class="bi bi-house-door-fill text-2xl" aria-hidden="true"></i>
-            <span class="text-xs font-semibold uppercase text-center">{{ $modeIc ? 'Ringkasan' : 'Dashboard' }}</span>
-        </a>
-
-        @foreach ($navLinks as $link)
-            <a href="{{ route($link['route']) }}"
-                class="menu-link flex flex-col items-center justify-center gap-2 rounded-xl border border-white/10 py-4
-                {{ request()->routeIs($link['pola'] ?? $link['route']) ? 'bg-white text-black' : 'text-white/70' }}">
-                <i class="bi {{ $link['icon'] }} text-2xl" aria-hidden="true"></i>
-                <span class="text-xs font-semibold uppercase text-center">{{ $link['label'] }}
-                    @if (($link['lencana'] ?? 0) > 0)
-                        <span
-                            class="ml-0.5 inline-flex min-w-5 h-5 px-1.5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold align-middle">{{ $link['lencana'] }}</span>
-                    @endif
-                </span>
-            </a>
+                    <ul id="{{ $idAnak }}"
+                        class="{{ $aktifLink ? 'flex' : 'hidden' }} flex-col gap-0.5 ml-5 pl-3 border-l border-white/10">
+                        @foreach ($anak as $sub)
+                            @if (isset($sub['judul']))
+                                <li class="shrink-0 px-3 pt-3 pb-1 text-xs font-semibold uppercase tracking-widest text-white/40"
+                                    role="presentation">{{ $sub['judul'] }}</li>
+                            @else
+                                <li class="shrink-0">
+                                    <a href="{{ $sub['href'] }}" title="{{ $sub['label'] }}"
+                                        @if ($sub['aktif']) aria-current="page" @endif
+                                        class="flex shrink-0 items-center gap-3 h-11 px-3 rounded-xl text-sm font-semibold transition-colors
+                                        {{ $sub['aktif'] ? 'bg-white text-black' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
+                                        <i class="bi {{ $sub['icon'] }} text-base w-5 text-center"
+                                            aria-hidden="true"></i>
+                                        <span class="min-w-0 flex-1 truncate">{{ $sub['label'] }}</span>
+                                        @if (($sub['lencana'] ?? 0) > 0)
+                                            <span
+                                                class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $sub['lencana'] }}</span>
+                                        @endif
+                                    </a>
+                                </li>
+                            @endif
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         @endforeach
+    </nav>
+
+    <div class="flex shrink-0 flex-col gap-1 border-t border-white/10 p-3">
+        @if ($saklar)
+            <a href="{{ route($saklar['route']) }}" title="{{ $saklar['judul'] }}"
+                class="flex items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-colors">
+                <i class="bi {{ $saklar['icon'] }} text-lg w-5 text-center" aria-hidden="true"></i>
+                <span class="min-w-0 flex-1 truncate">{{ $saklar['judul'] }}</span>
+            </a>
+        @endif
 
         <form action="{{ route('logout') }}" method="POST" class="contents" data-swal-confirm
             data-confirm-icon="question" data-confirm-tone="bahaya" data-confirm-loading="Keluar..."
@@ -209,92 +315,81 @@
             data-confirm-button="Ya, keluar">
             @csrf
             <button type="submit"
-                class="menu-link w-full flex flex-col items-center justify-center gap-2 rounded-xl border border-red-500/20 py-4 text-red-500 cursor-pointer">
-                <i class="bi bi-box-arrow-right text-2xl" aria-hidden="true"></i>
-                <span class="text-xs font-semibold uppercase text-center">Logout</span>
+                class="flex items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-semibold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer">
+                <i class="bi bi-box-arrow-right text-lg w-5 text-center" aria-hidden="true"></i>
+                <span>Logout</span>
             </button>
         </form>
     </div>
-</nav>
+</aside>
 
 <script>
-    // ---- Desktop: dock + kategori fade/scale dari tombol menu ----
-    const contentBtn = document.getElementById('contentBtn');
-    const contentMenu = document.getElementById('contentMenu');
-    let closeTimeout = null;
+    (function() {
+        const panel = document.getElementById('cmsSidebar');
+        const overlay = document.getElementById('dashSheetOverlay');
+        if (!panel || !overlay) return;
 
-    function openContentMenu() {
-        clearTimeout(closeTimeout);
-        contentMenu.classList.remove('hidden');
-        contentMenu.classList.add('flex');
-        // paksa reflow dulu sebelum transisi, biar browser sempat render state awal (opacity-0)
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                contentMenu.classList.remove('opacity-0', 'scale-x-95');
-                contentMenu.classList.add('opacity-100', 'scale-x-100');
+        const pembuka = document.querySelectorAll('[data-sidebar-buka]');
+        const penutup = document.querySelectorAll('[data-sidebar-tutup]');
+        const disembunyikan = document.querySelectorAll('[data-sidebar-sembunyi]');
+
+        // Tertutup: tak terlihat, bergeser ke tepi (kanan di HP/tablet, kiri di desktop). Terbuka: tampil di tempatnya.
+        const TUTUP = ['invisible', 'opacity-0', 'translate-x-full', 'lg:-translate-x-full'];
+        const BUKA = ['visible', 'opacity-100', 'translate-x-0', 'lg:translate-x-0'];
+        let pemicuTerakhir = null;
+
+        function setTerbuka(terbuka, pemicu) {
+            panel.classList.remove(...(terbuka ? TUTUP : BUKA));
+            panel.classList.add(...(terbuka ? BUKA : TUTUP));
+            panel.inert = !terbuka;
+            overlay.classList.toggle('opacity-0', !terbuka);
+            overlay.classList.toggle('invisible', !terbuka);
+            document.body.classList.toggle('overflow-hidden', terbuka);
+            pembuka.forEach((b) => b.setAttribute('aria-expanded', terbuka ? 'true' : 'false'));
+            // Tombol pembuka dan saklar melayang minggir selama sidebar terbuka, supaya tidak menumpuk.
+            disembunyikan.forEach((el) => {
+                el.classList.toggle('opacity-0', terbuka);
+                el.classList.toggle('pointer-events-none', terbuka);
             });
-        });
-        contentBtn.setAttribute('aria-expanded', 'true');
-    }
 
-    function closeContentMenu() {
-        contentMenu.classList.remove('opacity-100', 'scale-x-100');
-        contentMenu.classList.add('opacity-0', 'scale-x-95');
-        contentBtn.setAttribute('aria-expanded', 'false');
-        closeTimeout = setTimeout(() => {
-            contentMenu.classList.add('hidden');
-            contentMenu.classList.remove('flex');
-        }, 200);
-    }
-
-    contentBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = contentBtn.getAttribute('aria-expanded') === 'true';
-        isOpen ? closeContentMenu() : openContentMenu();
-    });
-
-    document.addEventListener('click', (e) => {
-        if (contentMenu && !contentMenu.contains(e.target) && !contentBtn.contains(e.target)) {
-            closeContentMenu();
+            if (terbuka) {
+                pemicuTerakhir = pemicu || document.activeElement;
+                panel.querySelector('[data-sidebar-tutup]')?.focus();
+            } else {
+                pemicuTerakhir?.focus?.();
+            }
         }
-    });
 
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeContentMenu();
-    });
+        pembuka.forEach((b) => b.addEventListener('click', () => setTerbuka(true, b)));
+        penutup.forEach((b) => b.addEventListener('click', () => setTerbuka(false)));
+        overlay.addEventListener('click', () => setTerbuka(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !panel.inert) setTerbuka(false);
+        });
 
-    // ---- Mobile: burger + bottom sheet ----
-    const dashOpenBtn = document.getElementById('dashOpenBtn');
-    const dashCloseBtn = document.getElementById('dashCloseBtn');
-    const dashMobileMenu = document.getElementById('dashMobileMenu');
-    const dashSheetOverlay = document.getElementById('dashSheetOverlay');
-    const dashSwitchBtn = document.getElementById('dashSwitchBtn');
+        @if ($adaDropdown)
+            // Dropdown sub-halaman: panah di kanan tiap menu membuka atau menutup daftarnya.
+            panel.querySelectorAll('[data-sub-toggle]').forEach((tombol) => {
+                const daftar = document.getElementById(tombol.getAttribute('aria-controls'));
+                const panah = tombol.querySelector('i');
+                tombol.addEventListener('click', () => {
+                    const buka = tombol.getAttribute('aria-expanded') !== 'true';
+                    tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
+                    daftar.classList.toggle('hidden', !buka);
+                    daftar.classList.toggle('flex', buka);
+                    panah?.classList.toggle('rotate-180', buka);
+                    if (buka) tombol.closest('.flex-col')?.scrollIntoView({
+                        block: 'start',
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        @endif
 
-    function openDashSheet() {
-        dashMobileMenu.classList.remove('translate-y-full');
-        dashSheetOverlay.classList.remove('opacity-0', 'invisible');
-        dashOpenBtn.setAttribute('aria-expanded', 'true');
-        dashSwitchBtn?.classList.add('opacity-0', 'pointer-events-none');
-        document.body.classList.add('overflow-hidden');
-    }
-
-    function closeDashSheet() {
-        dashMobileMenu.classList.add('translate-y-full');
-        dashSheetOverlay.classList.add('opacity-0', 'invisible');
-        dashOpenBtn.setAttribute('aria-expanded', 'false');
-        dashSwitchBtn?.classList.remove('opacity-0', 'pointer-events-none');
-        document.body.classList.remove('overflow-hidden');
-    }
-
-    dashOpenBtn?.addEventListener('click', openDashSheet);
-    dashCloseBtn?.addEventListener('click', closeDashSheet);
-    dashSheetOverlay?.addEventListener('click', closeDashSheet);
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeDashSheet();
-    });
-
-    document.querySelectorAll('#dashMobileMenu .menu-link').forEach((link) => {
-        link.addEventListener('click', closeDashSheet);
-    });
+        // Menu yang sedang aktif langsung terlihat saat sidebar dibuka (gulir ke posisinya di daftar yang panjang).
+        const aktif = panel.querySelector('[aria-current="page"]');
+        if (aktif) aktif.scrollIntoView({
+            block: 'nearest'
+        });
+    })();
 </script>

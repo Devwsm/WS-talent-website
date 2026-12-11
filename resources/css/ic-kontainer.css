@@ -41,6 +41,11 @@
         overflow-wrap: anywhere;
     }
 }
+@container ic-panel (max-width: 440px) {
+    .ic-replika--halaman .ic-jadwal li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 .ic-replika--halaman .ic-auth__kartu {
     padding: 34px clamp(22px, 5cqw, 36px);
 }

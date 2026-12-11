@@ -63,7 +63,10 @@ class KontenBagianTest extends TestCase
         }
 
         $this->assertStringContainsString('class="cms-chips"', $html);
-        $this->assertSame(1, substr_count($html, 'aria-current="page"'));
+        // Hitung hanya di navbar chip Konten (sidebar dan header halaman punya penanda aktif sendiri).
+        preg_match('/<nav aria-label="Bagian konten".*?<\/nav>/s', $html, $chip);
+        $this->assertNotEmpty($chip, 'navbar chip Bagian konten tidak ditemukan');
+        $this->assertSame(1, substr_count($chip[0], 'aria-current="page"'));
         $this->assertStringNotContainsString('overflow-x-auto', $html);
     }
 

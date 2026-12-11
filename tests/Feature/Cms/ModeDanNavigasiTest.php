@@ -70,6 +70,27 @@ class ModeDanNavigasiTest extends TestCase
         $this->assertStringNotContainsString('aria-label="Bagian Inner Circle"', $html);
     }
 
+    public function test_sidebar_inner_circle_punya_dropdown_acara_dan_konten(): void
+    {
+        $html = $this->admin()->get(route('ic.admin.ringkasan'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="cmsSidebar"', $html);
+        $this->assertStringContainsString('data-sub-toggle', $html);
+        foreach (['ic.admin.acara', 'ic.admin.acara.harih', 'ic.admin.acara.gl.kelola', 'ic.admin.acara.pemeriksaan'] as $nama) {
+            $this->assertStringContainsString('href="' . route($nama) . '"', $html, $nama);
+        }
+        // Dropdown Konten memuat bagian-bagiannya, mis. Aturan check-in.
+        $this->assertStringContainsString('Aturan check-in', $html);
+    }
+
+    public function test_sidebar_cms_artis_tanpa_dropdown(): void
+    {
+        $html = $this->admin()->get(route('banner'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="cmsSidebar"', $html);
+        $this->assertStringNotContainsString('data-sub-toggle', $html);
+    }
+
     public function test_saklar_hilang_bila_inner_circle_dimatikan(): void
     {
         config(['inner_circle.aktif' => false]);
