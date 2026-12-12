@@ -85,6 +85,10 @@
                     @if ($p->catatan_admin)
                         <p class="ic-bantuan"><b>Catatan WSM:</b> {{ $p->catatan_admin }}</p>
                     @endif
+                    @if ($p->kompensasi_poin)
+                        <p class="ic-bantuan"><b>Kompensasi:</b> +{{ ic_angka($p->kompensasi_poin) }} poin sudah masuk ke
+                            saldomu.</p>
+                    @endif
                 </div>
                 <span class="ic-pil ic-pil--{{ $status['warna'] }}">{{ $status['label'] }}</span>
             </div>

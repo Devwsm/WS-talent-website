@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Pengaduan satu anggota. Status: baru, diproses, selesai (daftar baku di config/inner_circle.php `pengaduan`).
- * Perubahan status lewat PengaduanService.
+ * Perubahan status lewat PengaduanService. Pengaduan yang sudah selesai terkunci: tidak bisa diubah atau dibuka lagi.
  */
 class ic_pengaduan extends Model
 {
@@ -25,6 +25,8 @@ class ic_pengaduan extends Model
         'isi',
         'status',
         'catatan_admin',
+        'kompensasi_poin',
+        'kompensasi_poin_id',
         'diproses_oleh',
     ];
 
@@ -32,6 +34,12 @@ class ic_pengaduan extends Model
     public static function statusTerbuka(): array
     {
         return [self::BARU, self::DIPROSES];
+    }
+
+    /** Sudah selesai = terkunci (catatan, status, dan kompensasi tidak bisa diubah lagi). */
+    public function terkunci(): bool
+    {
+        return $this->status === self::SELESAI;
     }
 
     public function member(): BelongsTo

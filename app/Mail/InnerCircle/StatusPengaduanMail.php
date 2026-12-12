@@ -12,6 +12,7 @@ class StatusPengaduanMail extends PesanIc
         private string $labelStatus,
         private ?string $catatan,
         private string $url,
+        private ?int $kompensasi = null,
     ) {}
 
     protected function subjek(): string
@@ -37,6 +38,7 @@ class StatusPengaduanMail extends PesanIc
             'paragraf' => array_values(array_filter([
                 $kalimat,
                 filled($this->catatan) ? 'Catatan dari tim WSM: ' . $this->catatan : null,
+                $this->kompensasi ? 'Sebagai permohonan maaf, kami menambahkan ' . ic_angka($this->kompensasi) . ' poin ke saldomu.' : null,
             ])),
             'tombol' => ['teks' => 'Lihat pengaduanku', 'url' => $this->url],
             'catatan' => [],

@@ -251,6 +251,7 @@ class EmailService
             $pengaduan->labelStatus(),
             $pengaduan->catatan_admin,
             self::resmi(fn() => route('ic.pengaduan')),
+            $pengaduan->kompensasi_poin !== null ? (int) $pengaduan->kompensasi_poin : null,
         )));
     }
 

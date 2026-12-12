@@ -153,6 +153,9 @@ class adminController extends Controller
     {
         [$query, $q, $status, $via, $akun] = $this->saringAnggota($request);
 
+        // Badge "pengaduan belum selesai" di tiap anggota supaya staff langsung melihatnya.
+        $query->withCount(['pengaduan as pengaduan_terbuka' => fn($p) => $p->whereIn('status', ic_pengaduan::statusTerbuka())]);
+
         return $this->tampil('members', [
             'anggota' => $query->paginate(self::PER_HALAMAN_ANGGOTA)->withQueryString(),
             'totalAnggota' => member::query()->count(),

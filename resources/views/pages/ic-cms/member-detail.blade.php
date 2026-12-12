@@ -222,64 +222,192 @@
                     @endif
                 </div>
 
-                {{-- Pengaduan anggota (Fase 9): tindak lanjut langsung dari sini --}}
-                <div class="min-w-0" id="pengaduan">
-                    <h2 class="font-bold uppercase tracking-wide text-sm mb-4 flex items-center gap-2">
+                {{-- Pengaduan anggota: tindak lanjut langsung dari sini. Yang belum selesai di atas; yang sudah selesai terkunci (hanya dibaca). --}}
+                @php
+                    $daftarPengaduan = $pengaduanAnggota->sortBy(fn($x) => $x->terkunci() ? 1 : 0)->values();
+                    $pengaduanTerbuka = $pengaduanAnggota
+                        ->whereIn('status', \App\Models\ic_pengaduan::statusTerbuka())
+                        ->count();
+                    $kelasStatusPengaduan = [
+                        'baru' => 'border-amber-300/30 bg-amber-300/10 text-amber-200',
+                        'diproses' => 'border-sky-300/30 bg-sky-300/10 text-sky-200',
+                        'selesai' => 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200',
+                    ];
+                    $layananPengaduan = app(\App\Services\InnerCircle\PengaduanService::class);
+                @endphp
+                <section class="lg:col-span-3 min-w-0 scroll-mt-8" id="pengaduan" aria-labelledby="judul-pengaduan">
+                    <h2 id="judul-pengaduan"
+                        class="font-bold uppercase tracking-wide text-sm mb-4 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <i class="bi bi-chat-left-text-fill text-white/50" aria-hidden="true"></i> Pengaduan
                         ({{ $pengaduanAnggota->count() }})
+                        @if ($pengaduanTerbuka > 0)
+                            <span
+                                class="rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-0.5 text-xs font-bold normal-case tracking-normal text-amber-200">{{ $pengaduanTerbuka }}
+                                belum selesai</span>
+                        @endif
                     </h2>
                     @if ($pengaduanAnggota->isEmpty())
                         @include('partials/cms/empty-state', [
                             'message' => 'Belum ada pengaduan dari anggota ini.',
                         ])
                     @else
-                        <ul class="flex flex-col gap-3">
-                            @foreach ($pengaduanAnggota as $p)
-                                <li class="rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">
-                                    <p class="font-semibold text-sm wrap-anywhere">
-                                        {{ $kategoriPengaduan[$p->kategori] ?? $p->kategori }}
-                                        <span class="font-normal text-white/50">·
-                                            {{ $statusPengaduan[$p->status]['label'] ?? $p->status }}</span>
-                                    </p>
-                                    <p class="text-xs text-white/50">
-                                        {{ $p->created_at->locale('id')->translatedFormat('j M Y, H.i') }}
-                                        @if ($p->event)
-                                            · {{ $p->event->venue }}, {{ $p->event->kota }}
-                                        @endif
-                                    </p>
-                                    <p class="text-sm text-white/80 mt-2 whitespace-pre-line wrap-anywhere">
+                        <ul class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                            @foreach ($daftarPengaduan as $p)
+                                @php
+                                    $saran = $layananPengaduan->sarankanKompensasi($p);
+                                    $idp = $p->id_pengaduan;
+                                @endphp
+                                <li class="rounded-3xl border border-white/10 bg-white/5 p-5 min-w-0 flex flex-col gap-4">
+                                    <div class="flex flex-wrap items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <p class="font-bold wrap-anywhere">
+                                                {{ $kategoriPengaduan[$p->kategori] ?? $p->kategori }}</p>
+                                            <p class="text-xs text-white/50 wrap-anywhere">
+                                                {{ $p->created_at->locale('id')->translatedFormat('j M Y, H.i') }}
+                                                @if ($p->event)
+                                                    · {{ $p->event->venue }}, {{ $p->event->kota }}
+                                                @endif
+                                            </p>
+                                        </div>
+                                        <span
+                                            class="shrink-0 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold {{ $kelasStatusPengaduan[$p->status] ?? 'border-white/15' }}">
+                                            @if ($p->terkunci())
+                                                <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                                            @endif
+                                            {{ $statusPengaduan[$p->status]['label'] ?? $p->status }}
+                                        </span>
+                                    </div>
+
+                                    <p
+                                        class="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm whitespace-pre-line wrap-anywhere">
                                         {{ $p->isi }}</p>
 
-                                    <form method="POST"
-                                        action="{{ route('ic.admin.pengaduan.proses', $p->id_pengaduan) }}"
-                                        class="mt-3 flex flex-col gap-2">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="dari" value="{{ $p->status }}">
-                                        <label for="p-status-{{ $p->id_pengaduan }}"
-                                            class="{{ $labelKelas }}">Status</label>
-                                        <select id="p-status-{{ $p->id_pengaduan }}" name="status"
-                                            class="{{ $inputKelas }} scheme-dark">
-                                            @foreach ($statusPengaduan as $kunci => $s)
-                                                <option class="bg-neutral-900" value="{{ $kunci }}"
-                                                    @selected($kunci === $p->status)>{{ $s['label'] }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="p-catatan-{{ $p->id_pengaduan }}"
-                                            class="{{ $labelKelas }}">Catatan untuk
-                                            anggota</label>
-                                        <textarea id="p-catatan-{{ $p->id_pengaduan }}" name="catatan" rows="2"
-                                            maxlength="{{ config('inner_circle.pengaduan.catatan_maks') }}" class="{{ $inputKelas }}">{{ $p->catatan_admin }}</textarea>
-                                        <button type="submit"
-                                            class="h-11 px-5 rounded-full bg-white text-black text-xs font-semibold hover:bg-white/80 transition-colors w-fit">
-                                            Simpan
-                                        </button>
-                                    </form>
+                                    @if ($p->terkunci())
+                                        {{-- Selesai = terkunci: hanya dibaca, tanpa form. --}}
+                                        <div
+                                            class="flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/20 p-4 text-sm">
+                                            <div class="flex flex-col gap-1">
+                                                <p class="{{ $labelKelas }}">Catatan untuk anggota</p>
+                                                <p class="whitespace-pre-line wrap-anywhere">
+                                                    {{ $p->catatan_admin ?: 'Tanpa catatan.' }}</p>
+                                            </div>
+                                            @if ($p->kompensasi_poin !== null)
+                                                <p class="flex items-start gap-2 font-semibold text-emerald-200">
+                                                    <i class="bi bi-check-circle-fill mt-0.5 shrink-0"
+                                                        aria-hidden="true"></i>
+                                                    <span>Kompensasi +{{ ic_angka($p->kompensasi_poin) }} poin sudah masuk
+                                                        dan tercatat di riwayat poin.</span>
+                                                </p>
+                                            @else
+                                                <p class="flex items-start gap-2 text-white/60">
+                                                    <i class="bi bi-dash-circle mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                    <span>Tanpa kompensasi poin.</span>
+                                                </p>
+                                            @endif
+                                            <p class="flex items-start gap-2 text-xs text-white/50">
+                                                <i class="bi bi-lock-fill mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                <span>Diselesaikan{{ $p->diproses_oleh ? ' oleh ' . $p->diproses_oleh : '' }}
+                                                    · {{ $p->updated_at->locale('id')->translatedFormat('j M Y, H.i') }}.
+                                                    Terkunci, tidak bisa diubah lagi.</span>
+                                            </p>
+                                        </div>
+                                    @else
+                                        <form method="POST" action="{{ route('ic.admin.pengaduan.proses', $idp) }}"
+                                            class="flex flex-col gap-4" data-pengaduan-form>
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="dari" value="{{ $p->status }}">
+
+                                            <div class="flex flex-col gap-2 min-w-0">
+                                                <label for="p-catatan-{{ $idp }}"
+                                                    class="{{ $labelKelas }}">Balasan
+                                                    untuk anggota</label>
+                                                <textarea id="p-catatan-{{ $idp }}" name="catatan" rows="3"
+                                                    maxlength="{{ config('inner_circle.pengaduan.catatan_maks') }}"
+                                                    placeholder="Tulis balasan singkat (boleh dikosongkan)" class="{{ $inputKelas }} w-full">{{ $p->catatan_admin }}</textarea>
+                                            </div>
+
+                                            <div
+                                                class="rounded-2xl border border-white/10 bg-black/20 p-4 flex flex-col gap-3">
+                                                <label class="flex items-start gap-3 cursor-pointer">
+                                                    <input type="checkbox" name="beri_kompensasi" value="1" checked
+                                                        data-kompensasi-centang
+                                                        class="mt-1 h-4 w-4 shrink-0 cursor-pointer">
+                                                    <span class="text-sm font-semibold">Beri poin kompensasi
+                                                        <span class="block text-xs font-normal text-white/50">Poin masuk
+                                                            saat kamu menekan Selesaikan. Hanya bisa sekali per
+                                                            pengaduan.</span>
+                                                    </span>
+                                                </label>
+                                                <div class="flex flex-col gap-1.5">
+                                                    <label for="p-poin-{{ $idp }}"
+                                                        class="{{ $labelKelas }}">Jumlah
+                                                        poin</label>
+                                                    <input type="number" id="p-poin-{{ $idp }}"
+                                                        name="kompensasi" min="1"
+                                                        max="{{ config('inner_circle.poin.manual_maks') }}"
+                                                        value="{{ $saran['jumlah'] }}" inputmode="numeric"
+                                                        data-kompensasi-jumlah
+                                                        class="{{ $inputKelas }} w-full sm:w-48 disabled:opacity-50" />
+                                                    <p class="text-xs text-white/50">{{ $saran['ket'] }} Bisa diubah.</p>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex flex-col-reverse sm:flex-row sm:items-center gap-2">
+                                                {{-- Tombol pertama = yang dipakai saat Enter ditekan, jadi aman (tidak menyelesaikan). --}}
+                                                <button type="submit" name="status" value="diproses"
+                                                    class="h-11 px-5 inline-flex items-center justify-center gap-2 rounded-full border border-white/15 text-xs font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-colors cursor-pointer">
+                                                    <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                                                    {{ $p->status === 'baru' ? 'Tandai diproses' : 'Simpan balasan' }}
+                                                </button>
+                                                <button type="submit" name="status" value="selesai"
+                                                    class="h-11 px-5 inline-flex items-center justify-center gap-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-white/80 transition-colors cursor-pointer">
+                                                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                                                    <span data-selesai-teks>Selesaikan</span>
+                                                </button>
+                                            </div>
+                                            <p class="text-xs text-white/50">Setelah diselesaikan, pengaduan terkunci dan
+                                                tidak bisa diubah lagi.</p>
+                                        </form>
+                                    @endif
                                 </li>
                             @endforeach
                         </ul>
+
+                        <script>
+                            (function() {
+                                document.querySelectorAll('[data-pengaduan-form]').forEach((form) => {
+                                    const centang = form.querySelector('[data-kompensasi-centang]');
+                                    const jumlah = form.querySelector('[data-kompensasi-jumlah]');
+                                    const teks = form.querySelector('[data-selesai-teks]');
+
+                                    // Jumlah poin hanya aktif bila kompensasi dicentang; teks tombol Selesaikan ikut menyesuaikan.
+                                    const segarkan = () => {
+                                        jumlah.disabled = !centang.checked;
+                                        const beri = centang.checked && Number(jumlah.value) > 0;
+                                        teks.textContent = beri ?
+                                            'Selesaikan dan beri +' + Number(jumlah.value).toLocaleString('id-ID') + ' poin' :
+                                            'Selesaikan tanpa poin';
+                                    };
+
+                                    form.addEventListener('change', segarkan);
+                                    form.addEventListener('input', segarkan);
+                                    segarkan();
+
+                                    // Selesai itu final (terkunci), jadi minta konfirmasi dulu.
+                                    form.addEventListener('submit', (e) => {
+                                        if (e.submitter && e.submitter.value === 'selesai' &&
+                                            !window.confirm(
+                                                'Selesaikan pengaduan ini? Setelah selesai, pengaduan terkunci dan tidak bisa diubah lagi.'
+                                                )) {
+                                            e.preventDefault();
+                                        }
+                                    });
+                                });
+                            })();
+                        </script>
                     @endif
-                </div>
+                </section>
             </div>
         </div>
     </div>
@@ -301,8 +429,7 @@
         </div>
     </x-ic-cms.action-dialog>
 
-    <x-ic-cms.action-dialog id="dialogKurangi" judul="Kurangi poin (koreksi)" :aksi="route('ic.admin.anggota.kurangi', $anggota->id_member)"
-        tombol="Kurangi">
+    <x-ic-cms.action-dialog id="dialogKurangi" judul="Kurangi poin (koreksi)" :aksi="route('ic.admin.anggota.kurangi', $anggota->id_member)" tombol="Kurangi">
         <p class="text-sm text-white/60">Dipakai untuk memperbaiki poin yang salah dicatat. Pengurangan ditulis sebagai
             baris
             koreksi di riwayat; baris lama tidak dihapus. Check-in yang sudah tercatat tetap ada, jadi anggota tidak bisa
@@ -323,8 +450,8 @@
         </div>
     </x-ic-cms.action-dialog>
 
-    <x-ic-cms.action-dialog id="dialogNonaktif" judul="Nonaktifkan akun" method="PATCH" bahaya
-        :aksi="route('ic.admin.anggota.nonaktifkan', $anggota->id_member)" tombol="Nonaktifkan">
+    <x-ic-cms.action-dialog id="dialogNonaktif" judul="Nonaktifkan akun" method="PATCH" bahaya :aksi="route('ic.admin.anggota.nonaktifkan', $anggota->id_member)"
+        tombol="Nonaktifkan">
         <p class="text-sm text-white/60">{{ $anggota->nama }} tidak akan bisa masuk (kata sandi maupun Google) dan sesi
             yang
             sedang berjalan berakhir. Poin, kenangan, dan klaimnya tidak dihapus; akun bisa diaktifkan kembali kapan

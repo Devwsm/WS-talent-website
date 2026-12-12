@@ -285,6 +285,9 @@ return [
         'catatan_maks' => 300,
         'batas_per_hari' => 3,
         'batas_per_menit' => 3,
+        // Kompensasi poin saat pengaduan diselesaikan: kategori check-in dan GL otomatis memakai poin check-in mandiri / GL
+        // (acara terkait bila ada), kategori lain memakai angka bawaan ini. Selalu bisa diubah petugas (maks poin.manual_maks).
+        'kompensasi_bawaan' => 500,
         'kategori' => [
             'checkin' => 'Check-in dan poin',
             'gl' => 'GL gratis dan undian',

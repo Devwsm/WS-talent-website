@@ -118,7 +118,7 @@
                     <ul class="grid grid-cols-1 xl:grid-cols-2 gap-3">
                         @foreach ($anggota as $m)
                             <li
-                                class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 transition-colors hover:border-white/20 min-w-0">
+                                class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border bg-white/5 p-4 transition-colors min-w-0 {{ ($m->pengaduan_terbuka ?? 0) > 0 ? 'border-amber-300/50' : 'border-white/10 hover:border-white/20' }}">
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <x-ic-cms.member-photo :member="$m" ukuran="w-12 h-12 text-2xl" />
                                     <div class="min-w-0">
@@ -137,6 +137,13 @@
                                         </p>
                                         {{-- Status email dan cara daftar pertama kali. Teks selalu ada (warna hanya pelengkap). --}}
                                         <p class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                            @if (($m->pengaduan_terbuka ?? 0) > 0)
+                                                <a href="{{ route('ic.admin.anggota.detail', $m->id_member) }}#pengaduan"
+                                                    class="inline-flex items-center gap-1 rounded-full border border-amber-300/50 bg-amber-300/20 px-2 py-0.5 text-xs font-bold text-amber-200 hover:bg-amber-300/30 transition-colors">
+                                                    <i class="bi bi-chat-left-text-fill" aria-hidden="true"></i>
+                                                    {{ $m->pengaduan_terbuka }} pengaduan belum selesai
+                                                </a>
+                                            @endif
                                             @if ($m->diblokir())
                                                 <span
                                                     class="inline-flex items-center gap-1 rounded-full border border-red-400/30 bg-red-400/10 px-2 py-0.5 text-xs font-semibold text-red-300">

@@ -627,7 +627,9 @@ body.cms-ic {
     --color-amber-100: #5c3d00;
     --color-amber-200: #7a5200;
     --color-amber-950: #f3dca8;
+    --color-emerald-100: #065f46;
     --color-emerald-200: #0a6847;
+    --color-sky-100: #0c4a6e;
     --color-sky-200: #0b5b8c;
 }
 /* Keterbacaan (tema terang): "putih" dibalik jadi biru tua, jadi text-white/30..70 menghasilkan biru pucat di atas

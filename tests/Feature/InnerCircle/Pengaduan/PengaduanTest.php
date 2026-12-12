@@ -5,6 +5,7 @@ namespace Tests\Feature\InnerCircle\Pengaduan;
 use App\Mail\InnerCircle\StatusPengaduanMail;
 use App\Models\ic_event;
 use App\Models\ic_pengaduan;
+use App\Models\ic_poin;
 use App\Models\member;
 use App\Services\InnerCircle\AcaraService;
 use App\Services\InnerCircle\EmailService;
@@ -299,5 +300,163 @@ class PengaduanTest extends TestCase
 
         $this->admin()->get(route('ic.admin.email', ['jenis' => 'pengaduan']))->assertOk()->assertSee('Status pengaduan berubah');
         $this->admin()->get(route('ic.admin.email.pratinjau', 'pengaduan'))->assertOk()->assertSee('WS Inner Circle');
+    }
+
+    // ---------- kompensasi poin ----------
+
+    public function test_form_kompensasi_terisi_otomatis_menurut_kategori(): void
+    {
+        $m = $this->anggota();
+        $this->kirim($m, ['kategori' => 'checkin']);
+        $this->kirim($m, ['kategori' => 'gl']);
+        $this->kirim($m, ['kategori' => 'akun']);
+
+        $html = $this->admin()->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()->getContent();
+
+        // Check-in = poin mandiri, GL = poin GL, kategori lain = angka bawaan kompensasi (tetap ada isinya).
+        preg_match_all('/name="kompensasi"[^>]*value="(\d+)"/', $html, $cocok);
+        $this->assertEqualsCanonicalizing(
+            [(string) app(\App\Services\InnerCircle\IcAturan::class)->poinMandiri(), (string) app(\App\Services\InnerCircle\IcAturan::class)->poinGl(), '500'],
+            $cocok[1],
+        );
+    }
+
+    public function test_kompensasi_dengan_acara_memakai_poin_acara_itu(): void
+    {
+        $m = $this->anggota();
+        $acara = $this->acara();
+        $acara->update(['poin_mandiri' => 3500]);
+        $this->kirim($m, ['kategori' => 'checkin', 'event_id' => $acara->id_event]);
+
+        $saran = app(\App\Services\InnerCircle\PengaduanService::class)->sarankanKompensasi(ic_pengaduan::with('event')->first());
+
+        $this->assertSame(3500, $saran['jumlah']);
+    }
+
+    public function test_selesai_dengan_kompensasi_menambah_poin_sekali_dan_tercatat(): void
+    {
+        Mail::fake();
+        $m = $this->anggota();
+        $this->kirim($m, ['kategori' => 'checkin']);
+        $p = ic_pengaduan::first();
+        $url = route('ic.admin.pengaduan.proses', $p->id_pengaduan);
+
+        $this->admin()->patch($url, ['status' => 'selesai', 'dari' => 'baru', 'catatan' => 'Sudah beres', 'beri_kompensasi' => '1', 'kompensasi' => '2000'])
+            ->assertSessionHas('success');
+
+        $this->assertSame(2000, $m->fresh()->poin_total);
+        $this->assertSame([2000, 'selesai'], [$p->fresh()->kompensasi_poin, $p->fresh()->status]);
+        $baris = ic_poin::query()->where('member_id', $m->id_member)->firstOrFail();
+        $this->assertSame(['manual', 2000, 'Kompensasi pengaduan', 'admin'], [$baris->sumber, $baris->jumlah, $baris->judul, $baris->dicatat_oleh]);
+        $this->assertSame($baris->getKey(), $p->fresh()->kompensasi_poin_id);
+        Mail::assertSent(StatusPengaduanMail::class, 1);
+
+        // Anggota melihat kompensasinya.
+        $this->actingAs($m, 'member')->get(route('ic.pengaduan'))->assertSee('Kompensasi')->assertSee('2.000');
+
+        // Tidak bisa diberikan dua kali: pengaduan selesai terkunci, jadi tidak bisa dibuka lagi lalu diselesaikan ulang.
+        $this->admin()->patch($url, ['status' => 'baru', 'dari' => 'selesai', 'catatan' => ''])->assertSessionHas('error');
+        $this->admin()->patch($url, ['status' => 'selesai', 'dari' => 'selesai', 'catatan' => '', 'beri_kompensasi' => '1', 'kompensasi' => '500'])
+            ->assertSessionHas('error');
+        $this->assertSame('selesai', $p->fresh()->status);
+        $this->assertSame(2000, $m->fresh()->poin_total);
+        $this->assertSame(1, ic_poin::query()->where('member_id', $m->id_member)->count());
+    }
+
+    public function test_kompensasi_diabaikan_bila_status_belum_selesai_atau_tidak_dicentang(): void
+    {
+        Mail::fake();
+        $m = $this->anggota();
+        $this->kirim($m, ['kategori' => 'gl']);
+        $p = ic_pengaduan::first();
+        $url = route('ic.admin.pengaduan.proses', $p->id_pengaduan);
+
+        $this->admin()->patch($url, ['status' => 'diproses', 'dari' => 'baru', 'catatan' => 'Dicek', 'beri_kompensasi' => '1', 'kompensasi' => '1000'])
+            ->assertSessionHas('success');
+        $this->admin()->patch($url, ['status' => 'selesai', 'dari' => 'diproses', 'catatan' => 'Selesai tanpa poin', 'kompensasi' => '1000'])
+            ->assertSessionHas('success');
+
+        $this->assertSame(0, $m->fresh()->poin_total);
+        $this->assertNull($p->fresh()->kompensasi_poin);
+        $this->assertSame(0, ic_poin::query()->where('member_id', $m->id_member)->count());
+    }
+
+    public function test_kompensasi_divalidasi_dan_dibatasi(): void
+    {
+        $m = $this->anggota();
+        $this->kirim($m);
+        $url = route('ic.admin.pengaduan.proses', ic_pengaduan::first()->id_pengaduan);
+        $dasar = ['status' => 'selesai', 'dari' => 'baru', 'beri_kompensasi' => '1'];
+
+        $this->admin()->patch($url, $dasar + ['kompensasi' => '0'])->assertSessionHasErrors('kompensasi');
+        $this->admin()->patch($url, $dasar + ['kompensasi' => 'banyak'])->assertSessionHasErrors('kompensasi');
+        $this->admin()->patch($url, $dasar + ['kompensasi' => (string) (config('inner_circle.poin.manual_maks') + 1)])->assertSessionHasErrors('kompensasi');
+
+        // Dicentang tetapi jumlah kosong: ditolak, bukan diam-diam selesai tanpa poin.
+        $this->admin()->patch($url, $dasar)->assertSessionHasErrors('kompensasi');
+
+        $this->assertSame(0, $m->fresh()->poin_total);
+        $this->assertSame('baru', ic_pengaduan::first()->status);
+
+        // Status selain Selesai tidak membaca isian kompensasi sama sekali.
+        $this->admin()->patch($url, ['status' => 'diproses', 'dari' => 'baru', 'beri_kompensasi' => '1', 'kompensasi' => 'banyak'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('diproses', ic_pengaduan::first()->status);
+        $this->assertSame(0, $m->fresh()->poin_total);
+    }
+
+    // ---------- pengaduan disederhanakan, terkunci saat selesai, dan badge ----------
+
+    public function test_form_admin_sederhana_tanpa_balasan_cepat_dan_ada_pilihan_poin(): void
+    {
+        $m = $this->anggota();
+        $this->kirim($m);
+
+        $this->admin()->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()
+            ->assertDontSee('Balasan cepat')
+            ->assertSee('Beri poin kompensasi')->assertSee('Tandai diproses')->assertSee('Selesaikan');
+    }
+
+    public function test_pengaduan_selesai_terkunci_dan_tidak_bisa_diubah_lagi(): void
+    {
+        Mail::fake();
+        $m = $this->anggota();
+        $this->kirim($m, ['kategori' => 'gl']);
+        $p = ic_pengaduan::first();
+        $url = route('ic.admin.pengaduan.proses', $p->id_pengaduan);
+
+        $this->admin()->patch($url, ['status' => 'selesai', 'dari' => 'baru', 'catatan' => 'Sudah beres'])->assertSessionHas('success');
+        Mail::assertSent(StatusPengaduanMail::class, 1);
+
+        // Tidak bisa dibuka lagi, diubah catatannya, atau diberi poin, apa pun status yang dikirim.
+        foreach (['baru', 'diproses', 'selesai'] as $tujuan) {
+            $this->admin()->patch($url, ['status' => $tujuan, 'dari' => 'selesai', 'catatan' => 'Diubah'])->assertSessionHas('error');
+        }
+        $this->admin()->patch($url, ['status' => 'selesai', 'dari' => 'baru', 'catatan' => 'Diubah', 'beri_kompensasi' => '1', 'kompensasi' => '1000'])
+            ->assertSessionHas('error');
+
+        $p->refresh();
+        $this->assertSame(['selesai', 'Sudah beres', null], [$p->status, $p->catatan_admin, $p->kompensasi_poin]);
+        $this->assertSame(0, $m->fresh()->poin_total);
+        Mail::assertSent(StatusPengaduanMail::class, 1);
+
+        // Halaman admin hanya menampilkan hasilnya, tanpa form.
+        $this->admin()->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()
+            ->assertSee('Sudah beres')->assertSee('Tanpa kompensasi poin')->assertSee('Terkunci, tidak bisa diubah lagi')
+            ->assertDontSee($url, false);
+    }
+
+    public function test_anggota_dengan_pengaduan_belum_selesai_diberi_badge_di_daftar(): void
+    {
+        $a = $this->anggota('a@contoh.test', 'Anggota Mengadu');
+        $b = $this->anggota('b@contoh.test', 'Anggota Tenang');
+        $this->kirim($a);
+        $this->kirim($a, ['isi' => 'Pengaduan kedua yang juga belum selesai ya.']);
+        $this->kirim($b);
+        ic_pengaduan::where('member_id', $b->id_member)->update(['status' => 'selesai']);
+
+        $this->admin()->get(route('ic.admin.anggota'))->assertOk()
+            ->assertSee('2 pengaduan belum selesai')->assertDontSee('1 pengaduan belum selesai')
+            ->assertSee(route('ic.admin.anggota.detail', $a->id_member) . '#pengaduan', false);
     }
 }
