@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Cms;
 
+use App\Models\ic_pengaduan;
+use App\Models\member;
 use App\Services\InnerCircle\AcaraService;
 use App\Services\InnerCircle\IcBagian;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -109,6 +111,34 @@ class ModeDanNavigasiTest extends TestCase
             '/<a href="' . preg_quote(IcBagian::url($pertama), '/') . '"[^>]*aria-current="page"/s',
             $sidebar[0],
         );
+    }
+
+    public function test_sidebar_menandai_pengaduan_terbuka_di_halaman_cms_mana_pun(): void
+    {
+        $m = member::create(['nama' => 'Anggota Uji', 'email' => 'a@contoh.test', 'password' => 'rahasia123']);
+        ic_pengaduan::create(['member_id' => $m->getKey(), 'kategori' => 'checkin', 'isi' => 'Check-in saya gagal', 'status' => ic_pengaduan::BARU]);
+        ic_pengaduan::create(['member_id' => $m->getKey(), 'kategori' => 'checkin', 'isi' => 'Sudah beres', 'status' => ic_pengaduan::SELESAI]);
+
+        // Halaman yang controllernya tidak mengirim angka apa pun (Email, Konten) tetap memuat penandanya: 1 yang terbuka.
+        foreach (['ic.admin.email', 'ic.admin.konten', 'ic.admin.kenangan', 'ic.admin.ringkasan'] as $nama) {
+            $html = $this->admin()->get(route($nama))->assertOk()->getContent();
+            preg_match('/<aside id="cmsSidebar".*?<\/aside>/s', $html, $sidebar);
+            $this->assertNotEmpty($sidebar, $nama);
+            $this->assertMatchesRegularExpression(
+                '/<a href="' . preg_quote(route('ic.admin.anggota'), '/') . '"[^>]*>(?:(?!<\/a>).)*?cms-lencana[^>]*>\s*1\s*<\/span>/s',
+                $sidebar[0],
+                $nama,
+            );
+        }
+    }
+
+    public function test_lencana_tidak_memakai_text_white_agar_terbaca_di_tema_terang(): void
+    {
+        $css = file_get_contents(resource_path('css/app.css'));
+        $this->assertMatchesRegularExpression('/\.cms-lencana\s*\{[^}]*background-color:\s*#dc2626[^}]*color:\s*#fff/s', $css);
+
+        $html = $this->admin()->get(route('ic.admin.ringkasan'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('bg-red-500 text-white', $html);
     }
 
     public function test_daftar_menu_sidebar_memakai_scrollbar_tipis(): void

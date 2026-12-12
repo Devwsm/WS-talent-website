@@ -21,7 +21,12 @@
                 'pola' => $tab['route'] . '*',
                 'icon' => $tab['ikon'],
                 'label' => $tab['label'],
-                'lencana' => $kunci === 'klaim' ? (int) ($jumlahKlaimMenunggu ?? 0) : 0,
+                // Penanda "perlu ditinjau" dari sisi anggota: penukaran (klaim), pengaduan (di Anggota), dan pemeriksaan (di Acara).
+                'lencana' => match ($kunci) {
+                    'klaim' => (int) ($jumlahKlaimMenunggu ?? 0),
+                    'anggota' => (int) ($jumlahPengaduanTerbuka ?? 0),
+                    default => 0,
+                },
                 'anak' => [],
             ];
         }
@@ -147,7 +152,11 @@
     $adaDropdown = collect($navLinks)->contains(fn($link) => !empty($link['anak']));
     $rumahAktif = request()->routeIs($rumah['route']);
     // Angka kecil di tombol Menu: total hal yang menunggu (penukaran hadiah dan pemeriksaan kehadiran).
-    $lencanaTotal = $modeIc ? (int) ($jumlahKlaimMenunggu ?? 0) + (int) ($jumlahPemeriksaanMenunggu ?? 0) : 0;
+    $lencanaTotal = $modeIc
+        ? (int) ($jumlahKlaimMenunggu ?? 0) +
+            (int) ($jumlahPemeriksaanMenunggu ?? 0) +
+            (int) ($jumlahPengaduanTerbuka ?? 0)
+        : 0;
 @endphp
 
 {{-- ============== TOMBOL BUKA MENU ============== --}}
@@ -162,7 +171,7 @@
         <span>Menu</span>
         @if ($lencanaTotal > 0)
             <span
-                class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $lencanaTotal }}</span>
+                class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full cms-lencana text-xs font-bold">{{ $lencanaTotal }}</span>
         @endif
     </button>
 
@@ -185,7 +194,7 @@
     <i class="bi bi-list" aria-hidden="true"></i>
     @if ($lencanaTotal > 0)
         <span
-            class="absolute -top-1 -right-1 min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $lencanaTotal }}</span>
+            class="absolute -top-1 -right-1 min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full cms-lencana text-xs font-bold">{{ $lencanaTotal }}</span>
     @endif
 </button>
 
@@ -245,7 +254,7 @@
                     <span class="min-w-0 flex-1 truncate">{{ $link['label'] }}</span>
                     @if (($link['lencana'] ?? 0) > 0)
                         <span
-                            class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $link['lencana'] }}</span>
+                            class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full cms-lencana text-xs font-bold">{{ $link['lencana'] }}</span>
                     @endif
                 </a>
             @else
@@ -260,7 +269,7 @@
                             <span class="min-w-0 flex-1 truncate">{{ $link['label'] }}</span>
                             @if (($link['lencana'] ?? 0) > 0)
                                 <span
-                                    class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $link['lencana'] }}</span>
+                                    class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full cms-lencana text-xs font-bold">{{ $link['lencana'] }}</span>
                             @endif
                         </a>
                         <button type="button" data-sub-toggle aria-controls="{{ $idAnak }}"
@@ -290,7 +299,7 @@
                                         <span class="min-w-0 flex-1 truncate">{{ $sub['label'] }}</span>
                                         @if (($sub['lencana'] ?? 0) > 0)
                                             <span
-                                                class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">{{ $sub['lencana'] }}</span>
+                                                class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full cms-lencana text-xs font-bold">{{ $sub['lencana'] }}</span>
                                         @endif
                                     </a>
                                 </li>

@@ -771,6 +771,16 @@ body.dash-theme .file\:bg-red-950::file-selector-button,
 body.cms-ic .file\:bg-red-950::file-selector-button {
     color: var(--cms-aksen-teks);
 }
+/* Lencana angka "perlu ditinjau" (sidebar, tombol Menu, chip Pemeriksaan): warna dikunci merah pekat dengan angka putih.
+   Jangan memakai text-white di sini: di tema CMS Inner Circle "putih" dibalik jadi biru tua, sehingga angkanya
+   menjadi biru tua di atas merah dan tidak terbaca. Putih di atas #dc2626 kontrasnya 4,8:1 (lolos WCAG AA). */
+.cms-lencana {
+    background-color: #dc2626;
+    color: #fff;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
 /* Scrollbar tipis dan halus untuk daftar menu sidebar: tanpa panah, trek transparan, thumb membulat yang samar dan
    menebal saat disorot. Warna mengikuti tema (terang di CMS Artis yang gelap, biru di CMS Inner Circle yang terang).
    Aturan standar (Firefox, Chrome/Edge baru) dan ::-webkit-scrollbar (Safari, browser lama) dipasang bersamaan. */

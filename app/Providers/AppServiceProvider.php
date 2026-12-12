@@ -6,6 +6,7 @@ use App\Models\ic_memory;
 use App\Policies\MemoryPolicy;
 use App\Support\CachePublik;
 use App\View\Composers\FooterProfileComposer;
+use App\View\Composers\NavbarCmsIcComposer;
 use App\View\Composers\NavbarPublikComposer;
 use App\View\Composers\ThemeColorComposer;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -51,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
         );
 
         View::composer('partials.site.footer', FooterProfileComposer::class);
+
+        // Sidebar CMS Inner Circle: angka penanda perlu ditinjau selalu tersedia di halaman CMS mana pun.
+        View::composer('partials.cms.navbar', NavbarCmsIcComposer::class);
 
         // Navbar publik: link News hanya tampil bila ada berita.
         View::composer('partials.site.navbar', NavbarPublikComposer::class);

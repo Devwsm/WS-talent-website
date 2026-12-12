@@ -32,7 +32,7 @@
                     aria-hidden="true"></i>
                 <span>{{ $b['label'] }}</span>
                 @if ($kunciBagian === 'pemeriksaan' && $angkaPemeriksaan > 0)
-                    <span class="rounded-full bg-red-500 px-1.5 text-xs font-bold leading-4 text-white"
+                    <span class="rounded-full cms-lencana px-1.5 text-xs font-bold leading-4"
                         aria-label="{{ $angkaPemeriksaan }} perlu ditinjau">{{ $angkaPemeriksaan }}</span>
                 @endif
             </a>
