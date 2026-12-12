@@ -14,15 +14,21 @@
     <div class="ic-dompet-grup">
         <a class="ic-dompet" href="#riwayat"
             aria-label="Saldo poin {{ ic_angka($metrik->total_poin) }}. Lihat riwayat aktivitas">
-            <span class="ic-dompet__ikon" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
-            <span class="ic-dompet__isi">
-                <small>Saldo poin</small>
-                <strong>{{ ic_angka($metrik->total_poin) }}</strong>
-                @if ($metrik->poin_tertahan > 0)
-                    <em>{{ ic_angka($metrik->poin_tertahan) }} poin sedang ditahan</em>
-                @endif
+            <span class="ic-dompet__atas">
+                <span class="ic-dompet__label"><i class="bi bi-wallet2" aria-hidden="true"></i> Saldo poin</span>
+                <span class="ic-dompet__chip">Riwayat <i class="bi bi-arrow-down" aria-hidden="true"></i></span>
             </span>
-            <span class="ic-dompet__aksi">Riwayat <i class="bi bi-arrow-down" aria-hidden="true"></i></span>
+            <span class="ic-dompet__saldo">
+                <strong data-ic-hitung="{{ (int) $metrik->total_poin }}">{{ ic_angka($metrik->total_poin) }}</strong>
+                <span>poin</span>
+            </span>
+            @if ($metrik->poin_tertahan > 0)
+                <span class="ic-dompet__info ic-dompet__info--tahan"><i class="bi bi-hourglass-split"
+                        aria-hidden="true"></i> {{ ic_angka($metrik->poin_tertahan) }} poin sedang ditahan</span>
+            @else
+                <span class="ic-dompet__info">Tekan untuk lihat dari mana saja poinmu.</span>
+            @endif
+            <span class="ic-dompet__koin" aria-hidden="true"></span>
         </a>
 
         <div class="ic-dompet-mini">

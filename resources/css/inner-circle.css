@@ -2319,6 +2319,9 @@ a.ic-komentar-pintas {
 .ic-metrik small {
     display: block;
     margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ic-tinta);
 }
 
 /* ---------- Dompet poin (Profil) ---------- */
@@ -2327,77 +2330,250 @@ a.ic-komentar-pintas {
     gap: 15px;
 }
 
+/* Kartu dompet: gradien biru tua berlapis dengan cahaya emas di sudut kanan bawah, koin melayang, dan kilau yang
+   menyapu pelan. Semua teks putih/emas di sisi gelap kartu supaya kontrasnya tinggi (di atas 7:1). */
 .ic-dompet {
     container-type: inline-size;
-    display: flex;
-    align-items: center;
-    gap: 16px;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 20px;
     padding: 22px;
-    border-radius: 24px;
+    overflow: hidden;
+    border-radius: 28px;
     color: #fff;
-    background: linear-gradient(135deg, var(--ic-judul), var(--ic-aksen));
-    box-shadow: 0 10px 24px -14px var(--ic-judul);
+    background:
+        radial-gradient(
+            110% 90% at 100% 100%,
+            rgba(255, 191, 87, 0.42),
+            transparent 58%
+        ),
+        radial-gradient(90% 80% at 0% 0%, #0b63a8, transparent 62%),
+        linear-gradient(135deg, #032f55 0%, #05467c 48%, #17629a 100%);
+    box-shadow:
+        0 20px 36px -20px rgba(3, 47, 85, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
     transition:
-        transform 0.15s ease,
-        box-shadow 0.15s ease;
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s ease;
+    animation: ic-dompet-masuk 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .ic-dompet:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px -14px var(--ic-judul);
+    transform: translateY(-3px);
+    box-shadow:
+        0 26px 42px -20px rgba(3, 47, 85, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
-.ic-dompet__ikon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.18);
-    font-size: 24px;
+.ic-dompet:active {
+    transform: scale(0.985);
 }
 
-.ic-dompet__isi {
+.ic-dompet:focus-visible {
+    outline: 3px solid var(--ic-emas);
+    outline-offset: 3px;
+}
+
+/* Cincin besar di pojok kanan atas dan kilau yang menyapu. */
+.ic-dompet::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -80px;
+    right: -70px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 30px solid rgba(255, 255, 255, 0.07);
+}
+
+.ic-dompet::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -40%;
+    bottom: -40%;
+    left: -60%;
+    width: 40%;
+    transform: skewX(-20deg);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.18),
+        transparent
+    );
+    animation: ic-dompet-kilau 7s ease-in-out 1.2s infinite;
+}
+
+.ic-dompet__atas {
     display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
-.ic-dompet__isi small {
-    font-size: 13px;
-    font-weight: 700;
-    opacity: 0.85;
-}
-
-.ic-dompet__isi strong {
-    font-family: var(--ic-font-judul);
-    font-weight: 700;
-    font-size: clamp(28px, 9cqi, 44px);
-    line-height: 1;
-    letter-spacing: -0.05em;
-    white-space: nowrap;
-}
-
-.ic-dompet__isi em {
-    font-size: 12px;
-    font-style: normal;
-    opacity: 0.85;
-}
-
-.ic-dompet__aksi {
+.ic-dompet__label {
     display: inline-flex;
-    flex: none;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #fff;
+}
+
+.ic-dompet__label i {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    font-size: 16px;
+}
+
+/* Tombol Riwayat putih penuh: paling terbaca di atas biru tua. */
+.ic-dompet__chip {
+    display: inline-flex;
     align-items: center;
     gap: 6px;
     min-height: 36px;
     padding: 0 14px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18);
+    background: #fff;
+    color: var(--ic-judul);
     font-size: 12px;
     font-weight: 800;
+    box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+}
+
+.ic-dompet__chip i {
+    transition: transform 0.2s ease;
+}
+
+.ic-dompet:hover .ic-dompet__chip i {
+    transform: translateY(3px);
+}
+
+.ic-dompet__saldo {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ic-dompet__saldo strong {
+    font-family: var(--ic-font-judul);
+    font-weight: 700;
+    font-size: clamp(36px, 15cqi, 60px);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
+}
+
+.ic-dompet__saldo span {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffe3a6;
+}
+
+.ic-dompet__info {
+    max-width: 62%;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.ic-dompet__info--tahan {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 191, 87, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 191, 87, 0.5);
+    color: #fff1cc;
+}
+
+/* Tiga koin emas yang melayang pelan di kanan bawah (hiasan, di belakang teks). */
+.ic-dompet__koin {
+    --ic-koin: radial-gradient(
+        circle at 32% 28%,
+        #fff6cf 0,
+        #ffd777 30%,
+        #f5a623 68%,
+        #c9790a 100%
+    );
+    position: absolute;
+    z-index: -1;
+    right: 22px;
+    bottom: 18px;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: var(--ic-koin);
+    box-shadow:
+        inset 0 0 0 5px rgba(255, 255, 255, 0.3),
+        inset 0 0 0 6px rgba(160, 90, 0, 0.3),
+        0 10px 18px -8px rgba(0, 0, 0, 0.55);
+    animation: ic-dompet-melayang 5s ease-in-out infinite;
+}
+
+.ic-dompet__koin::before,
+.ic-dompet__koin::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: var(--ic-koin);
+    box-shadow:
+        inset 0 0 0 4px rgba(255, 255, 255, 0.28),
+        0 8px 14px -8px rgba(0, 0, 0, 0.5);
+}
+
+.ic-dompet__koin::before {
+    left: -38px;
+    bottom: -6px;
+    width: 42px;
+    height: 42px;
+    animation: ic-dompet-melayang 6s ease-in-out -2s infinite;
+}
+
+.ic-dompet__koin::after {
+    top: -30px;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+    opacity: 0.92;
+    animation: ic-dompet-melayang 4.5s ease-in-out -1s infinite;
+}
+
+@keyframes ic-dompet-masuk {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0) scale(0.97);
+    }
+}
+
+@keyframes ic-dompet-kilau {
+    0%,
+    55% {
+        left: -60%;
+    }
+    100% {
+        left: 130%;
+    }
+}
+
+@keyframes ic-dompet-melayang {
+    50% {
+        transform: translate3d(0, -7px, 0) rotate(8deg);
+    }
 }
 
 .ic-dompet-mini {
@@ -2407,6 +2583,18 @@ a.ic-komentar-pintas {
 }
 
 /* Kartu metrik yang bisa ditekan (ke halaman Hadiah). */
+.ic-dompet-mini .ic-metrik {
+    animation: ic-dompet-masuk 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.ic-dompet-mini .ic-metrik:nth-child(1) {
+    animation-delay: 0.12s;
+}
+
+.ic-dompet-mini .ic-metrik:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
 .ic-metrik--tautan {
     position: relative;
     color: inherit;
@@ -2427,6 +2615,11 @@ a.ic-komentar-pintas {
     transform: translateY(-50%);
     color: var(--ic-redup);
     font-size: 14px;
+}
+
+/* ---------- Riwayat aktivitas (Profil): tujuan gulir dari kartu dompet ---------- */
+#riwayat {
+    scroll-margin-top: 24px;
 }
 
 /* ---------- Responsif ---------- */
@@ -2537,14 +2730,25 @@ a.ic-komentar-pintas {
         padding: 14px;
     }
     .ic-dompet {
-        padding: 16px;
-        gap: 12px;
+        padding: 18px;
+        gap: 16px;
+        border-radius: 24px;
     }
-    .ic-dompet__ikon {
-        width: 44px;
-        height: 44px;
-        border-radius: 15px;
-        font-size: 20px;
+    .ic-dompet__koin {
+        right: 16px;
+        bottom: 14px;
+        width: 50px;
+        height: 50px;
+    }
+    .ic-dompet__koin::before {
+        left: -30px;
+        width: 34px;
+        height: 34px;
+    }
+    .ic-dompet__koin::after {
+        top: -24px;
+        width: 24px;
+        height: 24px;
     }
     .ic-dompet-grup,
     .ic-dompet-mini {

@@ -1051,3 +1051,8 @@ document.querySelectorAll("[data-ic-muat-ulang-detik]").forEach((el) => {
         detik * 1000 + Math.random() * 2000,
     );
 });
+
+// Profil: saldo dompet menghitung naik dan menggulir halus ke Riwayat; modulnya baru diunduh bila ada di halaman.
+if (document.querySelector("[data-ic-hitung]")) {
+    import("./ic-dompet.js");
+}
