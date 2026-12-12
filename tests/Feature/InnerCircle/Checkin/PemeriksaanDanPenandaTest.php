@@ -215,6 +215,24 @@ class PemeriksaanDanPenandaTest extends TestCase
         $this->patch(route('ic.admin.acara.penanda.ubah', 1), ['status' => 'aman'])->assertRedirect();
     }
 
+    public function test_halaman_pemeriksaan_mengingatkan_batas_hapus_otomatis_acara(): void
+    {
+        // Acara Des 2026 mulai terhapus otomatis 1 Feb 2027 (awal bulan kedua setelah bulan acara).
+        $contoh = (new ic_event)->forceFill(['tanggal' => '2026-12-11']);
+        $this->assertSame('2027-02-01', $contoh->tanggal_hapus_otomatis->toDateString());
+
+        $m = $this->anggota();
+        $e = $this->acara();
+        $this->actingAs($m, 'member')->post(route('ic.pemeriksaan.ajukan'), ['acara' => $e->kode, 'alasan' => 'izin_ditolak'])
+            ->assertRedirect();
+
+        $this->admin()->get(route('ic.admin.acara.pemeriksaan'))
+            ->assertOk()
+            ->assertSee('Segera tinjau pengajuan')
+            ->assertSee('Tinjau sebelum')
+            ->assertSee($e->fresh()->tanggal_hapus_otomatis->locale('id')->translatedFormat('j F Y'));
+    }
+
     // ---------- penanda ----------
 
     public function test_perangkat_sama_di_dua_akun_menandai_keduanya_tanpa_menahan_check_in(): void

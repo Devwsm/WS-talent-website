@@ -174,6 +174,15 @@ class ic_event extends Model
         return $query->whereDate('tanggal', '<', now()->subMonthNoOverflow()->startOfMonth()->toDateString());
     }
 
+    /**
+     * Tanggal acara ini mulai terhapus otomatis: awal bulan kedua setelah bulan acara (acara Des 2026 → 1 Feb 2027).
+     * Sama dengan aturan scopeLewatDuaBulan; dipakai untuk himbauan batas tinjau di halaman Pemeriksaan.
+     */
+    protected function tanggalHapusOtomatis(): Attribute
+    {
+        return Attribute::get(fn() => $this->tanggal->copy()->startOfMonth()->addMonthsNoOverflow(2));
+    }
+
     protected function tampilDiAnggota(): Attribute
     {
         return Attribute::get(fn() => $this->tampil_anggota ?? ! $this->tanggal->lt(now()->startOfMonth()));

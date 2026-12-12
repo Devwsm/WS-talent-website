@@ -60,6 +60,23 @@
                 </div>
             @endif
 
+            <div role="note"
+                class="flex items-start gap-3 rounded-3xl border border-amber-300/30 bg-amber-300/10 p-5 text-sm text-amber-100">
+                <i class="bi bi-hourglass-split text-lg shrink-0" aria-hidden="true"></i>
+                <div class="flex flex-col gap-1.5">
+                    <p class="font-bold">Segera tinjau pengajuan, jangan ditunda.</p>
+                    <ul class="flex flex-col gap-1 list-disc pl-5">
+                        <li>Menyetujui terlambat tetap memberi poin penuh. Tidak ada batas hari untuk menyetujui.</li>
+                        <li>Batasnya ada di acara: acara dihapus otomatis tiap dini hari mulai awal bulan kedua setelah
+                            bulan acara (mis. acara Desember mulai terhapus 1 Februari).</li>
+                        <li>Pengajuan yang masih menunggu ikut terhapus bersama acaranya, dan poinnya tidak bisa diberikan
+                            lagi. Hanya acara yang sudah punya anggota tercatat hadir yang dipertahankan.</li>
+                        <li>Tombol hapus massal di Pengaturan acara menjalankan aturan yang sama. Tinjau semua pengajuan
+                            acara itu dulu sebelum menekannya.</li>
+                    </ul>
+                </div>
+            </div>
+
             <section aria-labelledby="judul-cara" class="{{ $kelasKartu }}">
                 <h2 id="judul-cara" class="font-bold uppercase tracking-wide text-sm flex items-center gap-2">
                     <i class="bi bi-info-circle text-white/50" aria-hidden="true"></i> Cara kerjanya
@@ -115,8 +132,7 @@
                                     <div class="min-w-0">
                                         @if ($p->anggota)
                                             <div class="flex items-center gap-3 min-w-0">
-                                                <x-ic-cms.member-photo :member="$p->anggota"
-                                                    ukuran="w-10 h-10 text-lg" />
+                                                <x-ic-cms.member-photo :member="$p->anggota" ukuran="w-10 h-10 text-lg" />
                                                 <div class="min-w-0">
                                                     <a href="{{ route('ic.admin.anggota.detail', $p->anggota->id_member) }}"
                                                         class="font-bold hover:underline">{{ $p->anggota->nama }}</a>
@@ -174,6 +190,19 @@
                                 @endif
 
                                 @if ($p->menunggu())
+                                    @php
+                                        $tanggalHapus = $p->event->tanggal_hapus_otomatis;
+                                        $sisaHari = (int) now()->startOfDay()->diffInDays($tanggalHapus, false);
+                                    @endphp
+                                    <p
+                                        class="flex items-start gap-2 rounded-2xl border px-4 py-3 text-sm {{ $sisaHari <= 7 ? 'border-red-300/30 bg-red-300/10 text-red-100' : 'border-amber-300/30 bg-amber-300/10 text-amber-100' }}">
+                                        <i class="bi bi-hourglass-split mt-0.5 shrink-0" aria-hidden="true"></i>
+                                        <span>Tinjau sebelum
+                                            <strong>{{ $tanggalHapus->locale('id')->translatedFormat('j F Y') }}</strong>
+                                            ({{ $sisaHari > 0 ? $sisaHari . ' hari lagi' : 'hari ini' }})
+                                            . Setelah itu acara
+                                            dihapus otomatis dan pengajuan ini ikut hilang tanpa poin.</span>
+                                    </p>
                                     <div class="grid gap-4 lg:grid-cols-2">
                                         <form method="POST"
                                             action="{{ route('ic.admin.acara.pemeriksaan.setujui', $p->id_pemeriksaan) }}"
