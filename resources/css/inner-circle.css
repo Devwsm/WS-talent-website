@@ -2321,6 +2321,114 @@ a.ic-komentar-pintas {
     margin-top: 8px;
 }
 
+/* ---------- Dompet poin (Profil) ---------- */
+.ic-dompet-grup {
+    display: grid;
+    gap: 15px;
+}
+
+.ic-dompet {
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    border-radius: 24px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--ic-judul), var(--ic-aksen));
+    box-shadow: 0 10px 24px -14px var(--ic-judul);
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.ic-dompet:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -14px var(--ic-judul);
+}
+
+.ic-dompet__ikon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 24px;
+}
+
+.ic-dompet__isi {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ic-dompet__isi small {
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.85;
+}
+
+.ic-dompet__isi strong {
+    font-family: var(--ic-font-judul);
+    font-weight: 700;
+    font-size: clamp(28px, 9cqi, 44px);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+}
+
+.ic-dompet__isi em {
+    font-size: 12px;
+    font-style: normal;
+    opacity: 0.85;
+}
+
+.ic-dompet__aksi {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.ic-dompet-mini {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+/* Kartu metrik yang bisa ditekan (ke halaman Hadiah). */
+.ic-metrik--tautan {
+    position: relative;
+    color: inherit;
+    transition:
+        transform 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.ic-metrik--tautan:hover {
+    transform: translateY(-2px);
+    border-color: var(--ic-aksen);
+}
+
+.ic-metrik--tautan > i {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    transform: translateY(-50%);
+    color: var(--ic-redup);
+    font-size: 14px;
+}
+
 /* ---------- Responsif ---------- */
 @media (max-width: 780px) {
     .ic-shell {
@@ -2427,6 +2535,20 @@ a.ic-komentar-pintas {
     }
     .ic-metrik {
         padding: 14px;
+    }
+    .ic-dompet {
+        padding: 16px;
+        gap: 12px;
+    }
+    .ic-dompet__ikon {
+        width: 44px;
+        height: 44px;
+        border-radius: 15px;
+        font-size: 20px;
+    }
+    .ic-dompet-grup,
+    .ic-dompet-mini {
+        gap: 10px;
     }
     .ic-pilihan-daftar {
         grid-template-columns: 1fr;

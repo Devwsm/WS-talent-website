@@ -139,6 +139,27 @@
                         Acara yang sudah punya check-in anggota tidak ikut terhapus. Acara yang lebih lama dari bulan
                         lalu dihapus otomatis tiap hari pukul 03.30 WIB.
                     </p>
+
+                    {{-- Acara kembar: tanggal dan venue sama (biasanya listing ganda dari Bandsintown). Yang paling lengkap
+                         dipertahankan; yang sudah punya check-in atau pendaftaran GL anggota tidak disentuh. --}}
+                    <div class="mt-2 flex flex-col gap-2 border-t border-white/10 pt-3">
+                        <form method="POST" action="{{ route('ic.admin.acara.rapikan-kembar') }}" class="inline-flex"
+                            data-swal-confirm data-confirm-icon="question" data-confirm-tone="bahaya"
+                            data-confirm-title="Rapikan acara kembar?"
+                            data-confirm-message="{{ $kembar['bisa'] }} acara kembar (tanggal dan venue sama) dihapus. Satu acara yang paling lengkap pengaturannya tetap dipertahankan.{{ $kembar['terkunci'] > 0 ? ' ' . $kembar['terkunci'] . ' acara kembar yang sudah punya check-in atau pendaftaran GL anggota tidak ikut dihapus.' : '' }}"
+                            data-confirm-button="Ya, rapikan" data-confirm-loading="Merapikan...">
+                            @csrf
+                            <button type="submit" @disabled($kembar['bisa'] === 0)
+                                class="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-white/20 text-white/80 text-xs font-semibold hover:bg-white/10 transition-colors disabled:opacity-40 disabled:pointer-events-none">
+                                <i class="bi bi-copy" aria-hidden="true"></i>
+                                Rapikan acara kembar · {{ $kembar['bisa'] }}
+                            </button>
+                        </form>
+                        <p class="text-xs text-white/50">
+                            Bandsintown kadang mengirim dua listing untuk satu acara. Sinkron berikutnya tidak lagi
+                            membuat acara kembar, tombol ini membersihkan yang sudah terlanjur ada.
+                        </p>
+                    </div>
                 </div>
 
                 <form method="GET" action="{{ route('ic.admin.acara') }}#jadwal" role="search"

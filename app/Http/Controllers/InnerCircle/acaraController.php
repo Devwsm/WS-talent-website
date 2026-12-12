@@ -90,6 +90,7 @@ class acaraController extends Controller
             'bitTerakhir' => ($terakhir = ic_event::query()->max('disinkron_pada')) ? \Carbon\Carbon::parse($terakhir) : null,
             'ikonPeta' => $this->ikonPeta(),
             'hapusMassal' => $this->ringkasHapusMassal(),
+            'kembar' => $this->ringkasKembar(),
         ]);
     }
 
@@ -111,6 +112,42 @@ class acaraController extends Controller
             'bulan_lalu' => $hitung(ic_event::query()->bulanLalu())
                 + ['nama' => now()->subMonthNoOverflow()->locale('id')->translatedFormat('F Y')],
         ];
+    }
+
+    /**
+     * Isi tombol Rapikan acara kembar: jumlah acara kembar yang akan dihapus dan yang dipertahankan karena sudah
+     * dipakai anggota (check-in atau pendaftaran GL).
+     *
+     * @return array{bisa: int, terkunci: int}
+     */
+    private function ringkasKembar(): array
+    {
+        $kelompok = app(AcaraService::class)->kelompokKembar();
+
+        return [
+            'bisa' => collect($kelompok)->sum(fn($k) => count($k['bisa_hapus'])),
+            'terkunci' => collect($kelompok)->sum(fn($k) => count($k['terkunci'])),
+        ];
+    }
+
+    /** Hapus acara kembar (tanggal dan venue sama) yang belum dipakai anggota; satu acara paling lengkap dipertahankan. */
+    public function rapikanKembar(Request $request, AcaraService $acara): RedirectResponse
+    {
+        $hasil = $acara->rapikanKembar();
+        $dilewati = $hasil['dilewati'] > 0
+            ? " {$hasil['dilewati']} acara kembar dipertahankan karena sudah punya check-in atau pendaftaran GL anggota."
+            : '';
+
+        if ($hasil['dihapus'] === 0) {
+            return back()->with($hasil['dilewati'] > 0 ? 'error' : 'success', $hasil['dilewati'] > 0
+                ? "Tidak ada acara kembar yang dihapus.{$dilewati}"
+                : 'Tidak ada acara kembar. Jadwal sudah rapi.');
+        }
+
+        $pesan = "{$hasil['dihapus']} acara kembar dihapus.{$dilewati}";
+        $request->attributes->set('log_ket', $pesan);
+
+        return back()->with('success', $pesan);
     }
 
     public function simpanAcara(simpanEventRequest $request, AcaraService $acara): RedirectResponse
@@ -378,6 +415,9 @@ class acaraController extends Controller
         }
 
         $pesan = "Bandsintown: {$hasil['total']} acara dibaca, {$hasil['dibuat']} baru, {$hasil['diperbarui']} diperbarui, {$hasil['terhubung']} ditautkan ke acara yang sudah ada.";
+        if ($hasil['kembar'] > 0) {
+            $pesan .= " {$hasil['kembar']} listing kembar dari Bandsintown dilewati (tanggal dan venue sama dengan acara yang sudah ada).";
+        }
         if ($hasil['hilang']) {
             $pesan .= ' Tidak lagi ada di Bandsintown (cek manual, tidak dihapus otomatis): ' . implode('; ', array_slice($hasil['hilang'], 0, 5)) . '.';
         }

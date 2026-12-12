@@ -47,13 +47,35 @@
             });
         }
 
+        // Bandsintown kadang mengirim dua listing untuk satu acara (ID berbeda, tanggal dan venue sama), jadi widgetnya
+        // menampilkan baris kembar. Baris kedua dan seterusnya disembunyikan (bukan dihapus) supaya widget tidak terganggu.
+        function sembunyikanKembar() {
+            const sudahAda = new Set();
+            bagian.querySelectorAll(".bit-event").forEach((baris) => {
+                const ambil = (kelas) => (baris.querySelector(kelas)?.textContent ?? "").replace(/\s+/g,
+                        " ").trim()
+                    .toLowerCase();
+                const kunci = ambil(".bit-date") + "|" + ambil(".bit-venue");
+                if (kunci === "|") return;
+                if (sudahAda.has(kunci)) {
+                    baris.style.display = "none";
+                    baris.setAttribute("aria-hidden", "true");
+                } else {
+                    sudahAda.add(kunci);
+                }
+            });
+        }
+
         let sudahMuat = false;
 
         function muatWidget() {
             if (sudahMuat) return;
             sudahMuat = true;
 
-            const pengamat = new MutationObserver(beriNama);
+            const pengamat = new MutationObserver(() => {
+                beriNama();
+                sembunyikanKembar();
+            });
             pengamat.observe(bagian, {
                 childList: true,
                 subtree: true

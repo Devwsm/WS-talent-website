@@ -107,6 +107,127 @@ class AcaraService
         return $hasil;
     }
 
+    /**
+     * Acara kembar: lebih dari satu acara dengan tanggal dan venue yang sama (biasanya listing ganda dari Bandsintown,
+     * lihat BandsintownService). Tiap kelompok dikembalikan dengan satu acara yang DIPERTAHANKAN (yang paling lengkap
+     * pengaturannya) dan sisanya. Sisa yang sudah punya check-in atau pendaftaran GL anggota tidak boleh dihapus.
+     *
+     * @return array<int, array{pertahankan: ic_event, lainnya: array<int, ic_event>, bisa_hapus: array<int, ic_event>, terkunci: array<int, ic_event>}>
+     */
+    public function kelompokKembar(): array
+    {
+        $semua = ic_event::query()->withCount(['poin', 'antreanGl'])->orderBy('id_event')->get();
+        $bit = app(BandsintownService::class);
+        $kelompok = [];
+
+        foreach ($semua->groupBy(fn(ic_event $e) => $e->tanggal->toDateString()) as $harian) {
+            $dipakai = [];
+
+            foreach ($harian as $e) {
+                if (isset($dipakai[$e->getKey()])) {
+                    continue;
+                }
+
+                $gugus = $harian->filter(fn(ic_event $x) => ! isset($dipakai[$x->getKey()])
+                    && ($x->is($e) || $bit->mirip($x->venue, $e->venue)))->values();
+
+                foreach ($gugus as $x) {
+                    $dipakai[$x->getKey()] = true;
+                }
+
+                if ($gugus->count() < 2) {
+                    continue;
+                }
+
+                // Yang dipertahankan: paling banyak dipakai anggota, lalu paling lengkap diatur, lalu yang paling awal dibuat.
+                $urut = $gugus->sortBy([
+                    fn($a, $b) => (int) ($b->poin_count > 0) <=> (int) ($a->poin_count > 0),
+                    fn($a, $b) => (int) ($b->antrean_gl_count > 0) <=> (int) ($a->antrean_gl_count > 0),
+                    fn($a, $b) => $this->kelengkapan($b) <=> $this->kelengkapan($a),
+                    fn($a, $b) => $a->getKey() <=> $b->getKey(),
+                ])->values();
+
+                $lainnya = $urut->slice(1)->values();
+
+                $kelompok[] = [
+                    'pertahankan' => $urut->first(),
+                    'lainnya' => $lainnya->all(),
+                    'bisa_hapus' => $lainnya->filter(fn($x) => (int) $x->poin_count === 0 && (int) $x->antrean_gl_count === 0)->values()->all(),
+                    'terkunci' => $lainnya->filter(fn($x) => (int) $x->poin_count > 0 || (int) $x->antrean_gl_count > 0)->values()->all(),
+                ];
+            }
+        }
+
+        return $kelompok;
+    }
+
+    /** Skor sederhana: makin banyak pengaturan acara yang sudah diisi admin, makin tinggi. */
+    private function kelengkapan(ic_event $e): int
+    {
+        return (int) $e->punya_gl
+            + (int) ($e->lokasi_lat !== null)
+            + (int) filled($e->poster)
+            + (int) filled($e->username_acara)
+            + (int) filled($e->deskripsi)
+            + (int) ($e->tampil_anggota !== null);
+    }
+
+    /**
+     * Hapus acara kembar yang aman dihapus (belum punya check-in dan pendaftaran GL). Acara yang dipertahankan
+     * menyimpan tautan Bandsintown bila sebelumnya kosong, dan pengaduan yang menunjuk ke acara kembar dipindahkan ke
+     * acara yang dipertahankan supaya konteksnya tidak hilang.
+     *
+     * @return array{dihapus: int, dilewati: int}
+     */
+    public function rapikanKembar(): array
+    {
+        $dihapus = 0;
+        $dilewati = 0;
+
+        foreach ($this->kelompokKembar() as $k) {
+            $dilewati += count($k['terkunci']);
+
+            foreach ($k['bisa_hapus'] as $x) {
+                $poster = $x->poster;
+
+                try {
+                    DB::transaction(function () use ($x, $k) {
+                        $utama = $k['pertahankan'];
+
+                        if ($utama->bit_id === null && $x->bit_id !== null) {
+                            $bitId = $x->bit_id;
+                            $bitUrl = $x->bit_url;
+                            $x->forceFill(['bit_id' => null])->save();
+                            $utama->forceFill(['bit_id' => $bitId, 'bit_url' => $bitUrl])->save();
+                        }
+
+                        \App\Models\ic_pengaduan::query()
+                            ->where('event_id', $x->getKey())
+                            ->update(['event_id' => $utama->getKey()]);
+
+                        $x->delete();
+                    });
+                } catch (QueryException) {
+                    $dilewati++;
+
+                    continue;
+                }
+
+                $dihapus++;
+
+                if (filled($poster) && $poster !== $k['pertahankan']->poster) {
+                    try {
+                        Storage::disk('public')->delete($poster);
+                    } catch (Throwable) {
+                        // Berkas yatim tidak boleh menggagalkan perapian.
+                    }
+                }
+            }
+        }
+
+        return ['dihapus' => $dihapus, 'dilewati' => $dilewati];
+    }
+
     /** @param  array{tanggal: string, tipe: string, kota?: ?string, venue?: ?string, jendela_mulai?: ?string, jendela_selesai?: ?string}  $data */
     public function buat(array $data, ?string $kode = null): ic_event
     {

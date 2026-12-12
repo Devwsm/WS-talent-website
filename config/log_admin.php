@@ -238,6 +238,11 @@ return [
             'nama' => ['{venue}, {kota}', '{venue}', '{kota}', '{kode}'],
             'sumber' => ['model' => \App\Models\ic_event::class, 'param' => 'kode', 'kolom' => 'kode'],
         ],
+        'ic.admin.acara.rapikan-kembar' => [
+            'judul' => 'Acara kembar dirapikan',
+            'ket' => 'Acara kembar (tanggal dan venue sama) dihapus dari jadwal.',
+            'gagal' => 'Acara kembar gagal dirapikan',
+        ],
         'ic.admin.acara.hapus-massal' => [
             'judul' => 'Acara dihapus sekaligus',
             'ket' => 'Beberapa acara dihapus sekaligus dari jadwal.',

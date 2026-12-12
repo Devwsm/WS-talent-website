@@ -28,7 +28,7 @@ class SinkronBandsintown extends Command
             return self::FAILURE;
         }
 
-        $this->info("Bandsintown: {$hasil['total']} acara dibaca, {$hasil['dibuat']} baru, {$hasil['diperbarui']} diperbarui, {$hasil['terhubung']} ditautkan ke acara manual.");
+        $this->info("Bandsintown: {$hasil['total']} acara dibaca, {$hasil['dibuat']} baru, {$hasil['diperbarui']} diperbarui, {$hasil['terhubung']} ditautkan ke acara manual" . ($hasil['kembar'] > 0 ? ", {$hasil['kembar']} listing kembar dilewati." : '.'));
 
         foreach ($hasil['hilang'] as $baris) {
             $this->warn("Tidak lagi ada di Bandsintown (cek manual): {$baris}");

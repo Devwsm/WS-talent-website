@@ -9,18 +9,33 @@
     {{-- Satu kartu member: foto, nama, Member ID, email, saldo. Pensil di kartu membuka popup Ubah profil (di bawah). --}}
     <x-ic.member-card :member="$member" detail />
 
-    <div class="ic-metrik-grid">
-        <div class="ic-metrik">
-            <strong>{{ ic_angka($metrik->total_poin) }}</strong>
-            <small>Saldo poin</small>
-        </div>
-        <div class="ic-metrik">
-            <strong>{{ $metrik->tahap_terbuka }}</strong>
-            <small>Hadiah bisa ditukar</small>
-        </div>
-        <div class="ic-metrik">
-            <strong>{{ $metrik->jumlah_klaim }}</strong>
-            <small>Penukaran hadiah</small>
+    {{-- Dompet poin: saldo jadi kartu dompet (tekan = turun ke Riwayat aktivitas); dua kartu kecil di bawahnya
+         membuka halaman Hadiah. --}}
+    <div class="ic-dompet-grup">
+        <a class="ic-dompet" href="#riwayat"
+            aria-label="Saldo poin {{ ic_angka($metrik->total_poin) }}. Lihat riwayat aktivitas">
+            <span class="ic-dompet__ikon" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
+            <span class="ic-dompet__isi">
+                <small>Saldo poin</small>
+                <strong>{{ ic_angka($metrik->total_poin) }}</strong>
+                @if ($metrik->poin_tertahan > 0)
+                    <em>{{ ic_angka($metrik->poin_tertahan) }} poin sedang ditahan</em>
+                @endif
+            </span>
+            <span class="ic-dompet__aksi">Riwayat <i class="bi bi-arrow-down" aria-hidden="true"></i></span>
+        </a>
+
+        <div class="ic-dompet-mini">
+            <a class="ic-metrik ic-metrik--tautan" href="{{ route('ic.hadiah') }}">
+                <strong>{{ $metrik->tahap_terbuka }}</strong>
+                <small>Hadiah bisa ditukar</small>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+            <a class="ic-metrik ic-metrik--tautan" href="{{ route('ic.hadiah') }}#klaim">
+                <strong>{{ $metrik->jumlah_klaim }}</strong>
+                <small>Penukaran hadiah</small>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
         </div>
     </div>
 
@@ -133,12 +148,14 @@
             </div>
         </section>
 
-        <form method="POST" action="{{ route('ic.profil.nama') }}" class="ic-profil-ubah__nama" data-ic-sekali novalidate>
+        <form method="POST" action="{{ route('ic.profil.nama') }}" class="ic-profil-ubah__nama" data-ic-sekali
+            novalidate>
             @csrf
             @method('PATCH')
             <label class="ic-label" for="ganti-nama">Ganti nama</label>
-            <input class="ic-input" type="text" id="ganti-nama" name="nama" value="{{ old('nama', $member->nama) }}"
-                maxlength="100" autocomplete="name" required @error('nama') aria-invalid="true" @enderror>
+            <input class="ic-input" type="text" id="ganti-nama" name="nama"
+                value="{{ old('nama', $member->nama) }}" maxlength="100" autocomplete="name" required
+                @error('nama') aria-invalid="true" @enderror>
             <p class="ic-bantuan">Boleh pakai spasi. Namamu tampil di kartu member, kenangan, dan komentar.</p>
             @error('nama')
                 <p class="ic-galat" role="alert">{{ $message }}</p>

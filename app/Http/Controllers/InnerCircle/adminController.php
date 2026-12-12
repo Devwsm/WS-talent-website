@@ -17,6 +17,7 @@ use App\Http\Requests\InnerCircle\ubahKlaimRequest;
 use App\Models\ic_broadcast;
 use App\Models\ic_claim;
 use App\Models\ic_event;
+use App\Models\ic_gl_antrean;
 use App\Models\ic_memory;
 use App\Models\ic_pengaduan;
 use App\Models\ic_reward_tunggu;
@@ -33,6 +34,7 @@ use App\Services\InnerCircle\EmailService;
 use App\Services\InnerCircle\CheckinService;
 use App\Services\InnerCircle\ClaimService;
 use App\Services\InnerCircle\GeocodeService;
+use App\Services\InnerCircle\GlService;
 use App\Services\InnerCircle\LokasiService;
 use App\Services\InnerCircle\KenanganService;
 use App\Services\InnerCircle\KlaimGagal;
@@ -48,6 +50,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 /**
  * Panel admin WS Inner Circle di dashboard CMS (7 tab).
@@ -201,27 +205,81 @@ class adminController extends Controller
         );
     }
 
-    /** Profil satu anggota: data akun, tindakan admin, riwayat poin, dan klaim hadiah. */
-    public function detailAnggota(int $id)
+    /** Profil satu anggota: data akun, tindakan admin, riwayat poin + GL, dan klaim hadiah. */
+    public function detailAnggota(int $id, Request $request)
     {
         $anggota = member::query()
             ->withCount(['poin as total_checkin' => fn($s) => $s->where('sumber', 'checkin')])
             ->withMax(['poin as terakhir_checkin' => fn($s) => $s->where('sumber', 'checkin')], 'created_at')
             ->findOrFail($id);
 
+        // Riwayat poin dan GL digabung dalam satu garis waktu supaya staf bisa mencocokkan pengaduan dengan kejadiannya.
+        $poin = ic_poin::query()
+            ->with('event')
+            ->where('member_id', $anggota->getKey())
+            ->orderByDesc('created_at')
+            ->orderByDesc('id_poin')
+            ->get();
+        $gl = ic_gl_antrean::query()
+            ->with('event')
+            ->where('member_id', $anggota->getKey())
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id_antrean')
+            ->get();
+
+        $checkinPerAcara = $poin->where('sumber', 'checkin')->whereNotNull('event_id')->groupBy('event_id')->map->first();
+        $glPerAcara = $gl->whereNotNull('event_id')->keyBy('event_id');
+
+        $jenis = in_array($request->query('jenis'), ['poin', 'gl'], true) ? $request->query('jenis') : 'semua';
+
         return $this->tampil('member-detail', [
             'anggota' => $anggota,
-            'riwayat' => ic_poin::query()
-                ->with('event')
-                ->where('member_id', $anggota->getKey())
-                ->orderByDesc('created_at')
-                ->orderByDesc('id_poin')
-                ->paginate(self::PER_HALAMAN_ANGGOTA)
-                ->withQueryString(),
+            'riwayat' => $this->susunRiwayat($request, $poin, $gl, $checkinPerAcara, $jenis),
+            'jenisRiwayat' => $jenis,
+            'jumlahPoin' => $poin->count(),
+            'jumlahGl' => $gl->count(),
+            'glPerAcara' => $glPerAcara,
+            'checkinPerAcara' => $checkinPerAcara,
             'klaimAnggota' => ic_claim::query()->with('reward')->where('member_id', $anggota->getKey())->orderByDesc('id_claim')->get(),
             'dompet' => app(ClaimService::class)->dompet($anggota),
             'pengaduanAnggota' => ic_pengaduan::query()->with('event')->where('member_id', $anggota->getKey())->orderByDesc('id_pengaduan')->get(),
         ]);
+    }
+
+    /**
+     * Garis waktu anggota (terbaru di atas): baris poin (`jenis` = poin, memuat model ic_poin) dan baris GL gratis
+     * (`jenis` = gl, memuat model ic_gl_antrean, status sebenarnya, dan check-in acara yang sama bila ada).
+     * Staf melihat status GL yang sebenarnya; `anggota_melihat_menunggu` menandai hasil yang belum dibuka untuk anggota.
+     */
+    private function susunRiwayat(Request $request, Collection $poin, Collection $gl, Collection $checkinPerAcara, string $jenis): LengthAwarePaginator
+    {
+        $layananGl = app(GlService::class);
+
+        $barisPoin = $poin->map(fn($p) => (object) ['jenis' => 'poin', 'waktu' => $p->created_at, 'poin' => $p]);
+        $barisGl = $gl->map(fn($b) => (object) [
+            'jenis' => 'gl',
+            'waktu' => $b->updated_at ?? $b->created_at,
+            'gl' => $b,
+            'checkin' => $checkinPerAcara->get($b->event_id),
+            'anggota_melihat_menunggu' => $layananGl->statusTampil($b) === 'menunggu',
+        ]);
+
+        $gabung = match ($jenis) {
+            'poin' => $barisPoin,
+            'gl' => $barisGl,
+            default => $barisPoin->concat($barisGl),
+        };
+        $gabung = $gabung->sortByDesc(fn($r) => $r->waktu->getTimestamp())->values();
+
+        $halaman = max(1, (int) $request->query('page', 1));
+
+        return (new LengthAwarePaginator(
+            $gabung->forPage($halaman, self::PER_HALAMAN_ANGGOTA)->values(),
+            $gabung->count(),
+            self::PER_HALAMAN_ANGGOTA,
+            $halaman,
+            ['path' => $request->url(), 'query' => $request->query()],
+        ))->fragment('riwayat');
     }
 
     /** Kurangi poin (koreksi salah input). Ditulis sebagai baris negatif di riwayat, tidak menghapus baris lama. */

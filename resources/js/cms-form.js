@@ -79,6 +79,23 @@ window.MediaPreview = MediaPreview;
 const PESAN_BUANG =
     "Ada perubahan yang belum disimpan. Tutup dan buang perubahan itu?";
 
+/** Tanya lewat SweetAlert (bukan confirm bawaan browser): true bila admin memilih membuang perubahan. */
+async function tanyaBuang() {
+    const hasil = await window.Swal.fire({
+        icon: "warning",
+        title: "Buang perubahan?",
+        text: PESAN_BUANG,
+        showCancelButton: true,
+        confirmButtonText: "Ya, buang",
+        cancelButtonText: "Lanjut mengedit",
+        reverseButtons: true,
+        // Fokus awal di tombol aman, jadi Enter yang tidak sengaja tidak membuang isian.
+        focusCancel: true,
+    });
+
+    return hasil.isConfirmed;
+}
+
 /** Form yang dijaga: POST, punya isian yang bisa diubah, dan tidak menandai data-tanpa-jaga. */
 function formDijaga(form) {
     if (
@@ -125,9 +142,19 @@ function pasangPenjaga() {
         if (dialog && !dialog.dataset.jagaTerpasang) {
             dialog.dataset.jagaTerpasang = "1";
             const tutupAsli = dialog.close.bind(dialog);
-            const tutup = (hasil) => {
+            let menunggu = false;
+            const tutup = async (hasil) => {
                 if (kotor.has(form)) {
-                    if (!window.confirm(PESAN_BUANG)) return;
+                    // Popup sedang terbuka: Esc atau klik ganda tidak boleh memunculkan popup kedua.
+                    if (menunggu) return;
+                    menunggu = true;
+                    let buang = false;
+                    try {
+                        buang = await tanyaBuang();
+                    } finally {
+                        menunggu = false;
+                    }
+                    if (!buang) return;
                     form.reset();
                 }
                 tutupAsli(hasil);

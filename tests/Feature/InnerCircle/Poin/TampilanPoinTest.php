@@ -50,7 +50,7 @@ class TampilanPoinTest extends TestCase
         $admin = $this->withSession(['login' => true, 'user' => 'admin']);
 
         $admin->get(route('ic.admin.anggota'))->assertOk()->assertSee('12.000')->assertSee('Tambah poin');
-        $detail = $admin->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()->assertSee('Riwayat poin');
+        $detail = $admin->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()->assertSee('Riwayat aktivitas');
         // Spasi dan baris baru di HTML dirapatkan dulu: formatter Blade di editor bisa memecah satu kalimat jadi beberapa baris.
         $teks = preg_replace('/\s+/', ' ', $detail->getContent());
         $this->assertStringContainsString('Maksimal 10.000 poin per penambahan.', $teks);

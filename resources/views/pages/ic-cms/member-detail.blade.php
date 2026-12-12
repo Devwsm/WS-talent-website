@@ -26,7 +26,8 @@
             @include('partials.ic-cms.header', [
                 'aktif' => 'anggota',
                 'judul' => 'Detail anggota',
-                'deskripsi' => 'Riwayat poin, penukaran hadiah, pengaduan, dan pengaturan akun satu anggota.',
+                'deskripsi' =>
+                    'Riwayat poin dan GL, penukaran hadiah, pengaduan, dan pengaturan akun satu anggota.',
                 'pakaiCss' => false,
             ])
 
@@ -151,43 +152,128 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                {{-- Riwayat poin: buku besar lengkap, termasuk koreksi --}}
-                <div class="lg:col-span-2 min-w-0">
-                    <h2 class="font-bold uppercase tracking-wide text-sm mb-4 flex items-center gap-2">
-                        <i class="bi bi-stars text-white/50" aria-hidden="true"></i> Riwayat poin
+                {{-- Riwayat aktivitas: poin (termasuk koreksi) dan GL gratis dalam satu garis waktu, supaya staf bisa
+                     mencocokkan pengaduan dengan kejadian sebenarnya. --}}
+                <div class="lg:col-span-2 min-w-0 scroll-mt-8" id="riwayat">
+                    <h2 class="font-bold uppercase tracking-wide text-sm mb-3 flex items-center gap-2">
+                        <i class="bi bi-stars text-white/50" aria-hidden="true"></i> Riwayat aktivitas
                         ({{ $riwayat->total() }})
                     </h2>
+
+                    @php
+                        $chipRiwayat = [
+                            'semua' => ['Semua', $jumlahPoin + $jumlahGl],
+                            'poin' => ['Poin', $jumlahPoin],
+                            'gl' => ['GL gratis', $jumlahGl],
+                        ];
+                        $kelasStatusGl = [
+                            'menang' => 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200',
+                            'antri' => 'border-sky-300/30 bg-sky-300/10 text-sky-200',
+                            'tidak_terpilih' => 'border-white/15 bg-white/5 text-white/60',
+                        ];
+                    @endphp
+                    <nav class="flex flex-wrap gap-2 mb-4" aria-label="Saring riwayat">
+                        @foreach ($chipRiwayat as $kunci => [$label, $jumlah])
+                            <a href="{{ route('ic.admin.anggota.detail', ['id' => $anggota->id_member, 'jenis' => $kunci === 'semua' ? null : $kunci]) }}#riwayat"
+                                @if ($jenisRiwayat === $kunci) aria-current="true" @endif
+                                class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border text-xs font-semibold transition-colors {{ $jenisRiwayat === $kunci ? 'border-white bg-white text-black' : 'border-white/15 text-white/70 hover:bg-white/10 hover:text-white' }}">
+                                {{ $label }} <span class="opacity-60">{{ $jumlah }}</span>
+                            </a>
+                        @endforeach
+                    </nav>
+
                     @if ($riwayat->isEmpty())
                         @include('partials/cms/empty-state', [
-                            'message' => 'Anggota ini belum punya riwayat poin.',
+                            'message' => 'Belum ada riwayat untuk ditampilkan.',
                         ])
                     @else
                         <ul class="flex flex-col gap-3">
-                            @foreach ($riwayat as $s)
-                                <li
-                                    class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">
-                                    <div class="min-w-0 flex-1">
-                                        <p class="font-semibold text-sm wrap-anywhere">{{ $s->judul }}</p>
-                                        <p class="text-xs text-white/50">
-                                            {{ $s->created_at->locale('id')->translatedFormat('j M Y, H.i') }} ·
-                                            {{ $sumberLabel[$s->sumber] ?? $s->sumber }}
-                                            @if ($s->event)
-                                                · {{ $s->event->venue }}, {{ $s->event->kota }}
+                            @foreach ($riwayat as $r)
+                                @if ($r->jenis === 'poin')
+                                    @php $s = $r->poin; @endphp
+                                    <li
+                                        class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">
+                                        <div class="min-w-0 flex-1">
+                                            <p class="font-semibold text-sm wrap-anywhere">{{ $s->judul }}</p>
+                                            <p class="text-xs text-white/50">
+                                                {{ $s->created_at->locale('id')->translatedFormat('j M Y, H.i') }} ·
+                                                {{ $sumberLabel[$s->sumber] ?? $s->sumber }}
+                                                @if ($s->event)
+                                                    · {{ $s->event->venue }}, {{ $s->event->kota }}
+                                                @endif
+                                                @if ($s->dicatat_oleh)
+                                                    · oleh {{ $s->dicatat_oleh }}
+                                                @endif
+                                            </p>
+                                            @if ($s->catatan)
+                                                <p class="text-xs text-white/40 mt-0.5 wrap-anywhere">Catatan:
+                                                    {{ $s->catatan }}</p>
                                             @endif
-                                            @if ($s->dicatat_oleh)
-                                                · oleh {{ $s->dicatat_oleh }}
+                                        </div>
+                                        <span
+                                            class="shrink-0 text-lg font-bold tabular-nums {{ $s->koreksi() ? 'text-red-300' : 'text-emerald-200' }}">
+                                            {{ $s->jumlah > 0 ? '+' : '−' }}{{ ic_angka(abs($s->jumlah)) }}
+                                        </span>
+                                    </li>
+                                @else
+                                    @php
+                                        $g = $r->gl;
+                                        $labelGl = match ($g->status) {
+                                            'menang' => $g->rebutan() ? 'Dapat GL' : 'Menang GL',
+                                            'tidak_terpilih' => 'Tidak terpilih',
+                                            default => 'Dalam antrean',
+                                        };
+                                    @endphp
+                                    <li
+                                        class="flex flex-col gap-2 rounded-2xl border border-white/10 border-l-4 border-l-sky-300/60 bg-white/5 p-4 min-w-0">
+                                        <div class="flex items-start gap-3">
+                                            <div class="min-w-0 flex-1">
+                                                <p class="font-semibold text-sm wrap-anywhere flex items-center gap-2">
+                                                    <i class="bi bi-ticket-perforated-fill text-sky-200 shrink-0"
+                                                        aria-hidden="true"></i>
+                                                    GL gratis · {{ $g->acara_venue ?? ($g->acara_kode ?? 'Acara') }}
+                                                </p>
+                                                <p class="text-xs text-white/50">
+                                                    {{ $g->acara_tanggal?->locale('id')->translatedFormat('D, j M Y') ?? '-' }}
+                                                    @if ($g->acara_kota)
+                                                        · {{ $g->acara_kota }}
+                                                    @endif
+                                                    · {{ $g->mode_label }}
+                                                </p>
+                                            </div>
+                                            <span
+                                                class="shrink-0 inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold {{ $kelasStatusGl[$g->status] ?? 'border-white/15' }}">{{ $labelGl }}</span>
+                                        </div>
+                                        <ul class="text-xs text-white/50 flex flex-col gap-0.5">
+                                            <li>Daftar antre:
+                                                {{ $g->created_at->locale('id')->translatedFormat('j M Y, H.i') }}</li>
+                                            @if ($g->status !== 'antri')
+                                                <li>Hasil keluar:
+                                                    {{ $g->updated_at->locale('id')->translatedFormat('j M Y, H.i') }}
+                                                </li>
                                             @endif
-                                        </p>
-                                        @if ($s->catatan)
-                                            <p class="text-xs text-white/40 mt-0.5 wrap-anywhere">Catatan:
-                                                {{ $s->catatan }}</p>
-                                        @endif
-                                    </div>
-                                    <span
-                                        class="shrink-0 text-lg font-bold tabular-nums {{ $s->koreksi() ? 'text-red-300' : 'text-emerald-200' }}">
-                                        {{ $s->jumlah > 0 ? '+' : '−' }}{{ ic_angka(abs($s->jumlah)) }}
-                                    </span>
-                                </li>
+                                            @if ($g->status === 'menang')
+                                                <li>Kartu GL dikirim:
+                                                    {{ $g->kartu_dikirim_pada ? $g->kartu_dikirim_pada->locale('id')->translatedFormat('j M Y, H.i') : 'belum' }}
+                                                </li>
+                                                <li>Diterima di show:
+                                                    {{ $g->diterima_show_pada ? $g->diterima_show_pada->locale('id')->translatedFormat('j M Y, H.i') : 'belum' }}
+                                                </li>
+                                                <li class="{{ $r->checkin ? 'text-emerald-200/80' : '' }}">
+                                                    Check-in acara ini:
+                                                    {{ $r->checkin ? '+' . ic_angka($r->checkin->jumlah) . ' poin · ' . $r->checkin->created_at->locale('id')->translatedFormat('j M Y, H.i') : 'belum ada' }}
+                                                </li>
+                                            @endif
+                                            @if ($r->anggota_melihat_menunggu)
+                                                <li class="text-amber-200/80">Anggota masih melihat "Menunggu hasil"
+                                                    sampai hasil dibuka hari H.</li>
+                                            @endif
+                                            @if ($g->acara_dihapus)
+                                                <li>Acara ini sudah dihapus dari jadwal.</li>
+                                            @endif
+                                        </ul>
+                                    </li>
+                                @endif
                             @endforeach
                         </ul>
                         @include('partials.cms.pagination', ['paginator' => $riwayat])
@@ -208,7 +294,8 @@
                         <ul class="flex flex-col gap-3">
                             @foreach ($klaimAnggota as $k)
                                 <li class="rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">
-                                    <p class="font-semibold text-sm wrap-anywhere">{{ $k->reward?->judul ?? 'Hadiah' }}</p>
+                                    <p class="font-semibold text-sm wrap-anywhere">{{ $k->reward?->judul ?? 'Hadiah' }}
+                                    </p>
                                     <p class="text-xs text-white/50">
                                         {{ ic_angka($k->poin_ditahan ?: $k->reward?->harga_poin) }} poin ·
                                         {{ $k->created_at->locale('id')->translatedFormat('j M Y') }} ·
@@ -217,7 +304,8 @@
                             @endforeach
                         </ul>
                         <a href="{{ route('ic.admin.klaim') }}"
-                            class="inline-block mt-3 text-xs text-white/50 hover:text-white transition-colors">Kelola di tab
+                            class="inline-block mt-3 text-xs text-white/50 hover:text-white transition-colors">Kelola di
+                            tab
                             Penukaran →</a>
                     @endif
                 </div>
@@ -281,6 +369,38 @@
                                     <p
                                         class="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm whitespace-pre-line wrap-anywhere">
                                         {{ $p->isi }}</p>
+
+                                    {{-- Bukti dari sistem untuk acara yang diadukan: status GL dan check-in anggota di acara itu. --}}
+                                    @if ($p->event_id)
+                                        @php
+                                            $glAcara = $glPerAcara->get($p->event_id);
+                                            $checkinAcara = $checkinPerAcara->get($p->event_id);
+                                            $labelGlAcara = $glAcara
+                                                ? match ($glAcara->status) {
+                                                    'menang' => $glAcara->rebutan() ? 'Dapat GL' : 'Menang GL',
+                                                    'tidak_terpilih' => 'Tidak terpilih',
+                                                    default => 'Dalam antrean',
+                                                }
+                                                : null;
+                                        @endphp
+                                        <div
+                                            class="flex flex-col gap-1 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-xs text-white/60">
+                                            <p class="{{ $labelKelas }} text-xs!">Catatan sistem untuk acara ini</p>
+                                            <p>
+                                                <i class="bi bi-ticket-perforated-fill text-sky-200"
+                                                    aria-hidden="true"></i>
+                                                GL gratis:
+                                                <b
+                                                    class="text-white/80">{{ $labelGlAcara ? $labelGlAcara . ' (' . $glAcara->mode_label . ')' : 'tidak ikut antrean GL' }}</b>
+                                            </p>
+                                            <p>
+                                                <i class="bi bi-geo-alt-fill text-sky-200" aria-hidden="true"></i>
+                                                Check-in:
+                                                <b
+                                                    class="text-white/80">{{ $checkinAcara ? 'sudah, +' . ic_angka($checkinAcara->jumlah) . ' poin (' . $checkinAcara->created_at->locale('id')->translatedFormat('j M Y, H.i') . ')' : 'belum ada check-in' }}</b>
+                                            </p>
+                                        </div>
+                                    @endif
 
                                     @if ($p->terkunci())
                                         {{-- Selesai = terkunci: hanya dibaca, tanpa form. --}}
@@ -360,7 +480,13 @@
                                                     <i class="bi bi-hourglass-split" aria-hidden="true"></i>
                                                     {{ $p->status === 'baru' ? 'Tandai diproses' : 'Simpan balasan' }}
                                                 </button>
-                                                <button type="submit" name="status" value="selesai"
+                                                {{-- Selesai itu final (terkunci), jadi minta konfirmasi lewat SweetAlert (data-swal-confirm di tombol). --}}
+                                                <button type="submit" name="status" value="selesai" data-swal-confirm
+                                                    data-confirm-icon="question"
+                                                    data-confirm-title="Selesaikan pengaduan ini?"
+                                                    data-confirm-message="Setelah selesai, pengaduan terkunci dan tidak bisa diubah lagi."
+                                                    data-confirm-button="Ya, selesaikan"
+                                                    data-confirm-loading="Menyelesaikan..."
                                                     class="h-11 px-5 inline-flex items-center justify-center gap-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-white/80 transition-colors cursor-pointer">
                                                     <i class="bi bi-check2-circle" aria-hidden="true"></i>
                                                     <span data-selesai-teks>Selesaikan</span>
@@ -394,15 +520,6 @@
                                     form.addEventListener('input', segarkan);
                                     segarkan();
 
-                                    // Selesai itu final (terkunci), jadi minta konfirmasi dulu.
-                                    form.addEventListener('submit', (e) => {
-                                        if (e.submitter && e.submitter.value === 'selesai' &&
-                                            !window.confirm(
-                                                'Selesaikan pengaduan ini? Setelah selesai, pengaduan terkunci dan tidak bisa diubah lagi.'
-                                                )) {
-                                            e.preventDefault();
-                                        }
-                                    });
                                 });
                             })();
                         </script>

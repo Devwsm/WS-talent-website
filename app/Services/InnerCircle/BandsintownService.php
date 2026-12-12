@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Log;
  * - Hanya acara bersumber `bandsintown` yang tanggal/kota/venue-nya diperbarui. Begitu admin mengubah salah satunya
  *   lewat dashboard, acara itu menjadi `manual` dan tidak ditimpa lagi (lihat adminController@ubahAcara).
  * - Tipe acara tidak pernah ditimpa. Acara baru ditebak dari namanya (festival atau club), admin bisa mengubahnya.
+ * - Bandsintown kadang mengirim dua listing (ID berbeda) untuk satu acara yang sama, mis. dibuat artis dan juga oleh
+ *   venue. Listing kembar dikenali dari tanggal + nama venue yang sama dengan acara yang sudah ada, lalu DILEWATI
+ *   (tidak dibuatkan acara baru). Pengecekannya selalu dari data jadwal sendiri, jadi tidak perlu menyimpan apa pun.
  * - Tidak ada penghapusan otomatis (QR yang sudah dicetak tidak boleh hilang diam-diam). Acara yang tidak lagi ada di
  *   Bandsintown hanya dilaporkan di hasil.
  */
@@ -36,7 +39,7 @@ class BandsintownService
     }
 
     /**
-     * @return array{total: int, dibuat: int, diperbarui: int, terhubung: int, hilang: array<int, string>}
+     * @return array{total: int, dibuat: int, diperbarui: int, terhubung: int, kembar: int, hilang: array<int, string>}
      *
      * @throws SinkronGagal
      */
@@ -45,7 +48,7 @@ class BandsintownService
         $daftar = $this->ambil();
         $sekarang = now();
 
-        $hasil = ['total' => 0, 'dibuat' => 0, 'diperbarui' => 0, 'terhubung' => 0, 'hilang' => []];
+        $hasil = ['total' => 0, 'dibuat' => 0, 'diperbarui' => 0, 'terhubung' => 0, 'kembar' => 0, 'hilang' => []];
         $idTerlihat = [];
 
         DB::transaction(function () use ($daftar, $sekarang, &$hasil, &$idTerlihat) {
@@ -84,15 +87,20 @@ class BandsintownService
                     continue;
                 }
 
+                // Acara dengan tanggal dan venue yang sama sudah ada: bila belum tertaut ke Bandsintown, ditautkan; bila sudah
+                // tertaut ke listing lain, ini listing kembar dari Bandsintown dan dilewati supaya jadwal tidak dobel.
                 $kembar = ic_event::query()
-                    ->whereNull('bit_id')
                     ->whereDate('tanggal', $p['tanggal'])
                     ->get()
                     ->first(fn(ic_event $e) => $this->mirip($e->venue, $p['venue']));
 
                 if ($kembar) {
-                    $kembar->forceFill(['bit_id' => $p['bit_id'], 'bit_url' => $p['bit_url'], 'disinkron_pada' => $sekarang])->save();
-                    $hasil['terhubung']++;
+                    if ($kembar->bit_id === null) {
+                        $kembar->forceFill(['bit_id' => $p['bit_id'], 'bit_url' => $p['bit_url'], 'disinkron_pada' => $sekarang])->save();
+                        $hasil['terhubung']++;
+                    } else {
+                        $hasil['kembar']++;
+                    }
 
                     continue;
                 }
@@ -214,7 +222,7 @@ class BandsintownService
         return mb_substr($url, 0, 255);
     }
 
-    private function mirip(?string $a, ?string $b): bool
+    public function mirip(?string $a, ?string $b): bool
     {
         $a = $this->bakukan($a);
         $b = $this->bakukan($b);
