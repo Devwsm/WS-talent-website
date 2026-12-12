@@ -398,6 +398,7 @@
     .ic-replika--halaman .ic-kartu-anggota--detail {
         gap: 18px;
         padding: 20px;
+        border-radius: 24px;
     }
     .ic-replika--halaman .ic-kartu-anggota__profil {
         gap: 14px;

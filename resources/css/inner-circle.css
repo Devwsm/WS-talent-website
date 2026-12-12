@@ -2356,7 +2356,8 @@ a.ic-komentar-pintas {
     transition:
         transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.25s ease;
-    animation: ic-dompet-masuk 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: ic-dompet-masuk 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s
+        backwards;
 }
 
 .ic-dompet:hover {
@@ -2588,11 +2589,11 @@ a.ic-komentar-pintas {
 }
 
 .ic-dompet-mini .ic-metrik:nth-child(1) {
-    animation-delay: 0.12s;
+    animation-delay: 0.22s;
 }
 
 .ic-dompet-mini .ic-metrik:nth-child(2) {
-    animation-delay: 0.2s;
+    animation-delay: 0.3s;
 }
 
 .ic-metrik--tautan {
@@ -4057,14 +4058,57 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     overflow-wrap: anywhere;
 }
 .ic-kartu-anggota--detail {
+    isolation: isolate;
     min-height: 0;
     gap: 22px;
     margin: 18px 0 15px;
     padding: 28px;
+    border-color: rgba(255, 255, 255, 0.8);
+    border-radius: 28px;
+    color: #032f55;
+    /* Kartu biru muda bersinar: setara bobotnya dengan kartu dompet yang biru tua, teksnya biru tua pekat. */
     background:
-        radial-gradient(circle at 100% 0%, #cde7f7 0, transparent 46%),
-        linear-gradient(180deg, #fff 0%, #eaf6fd 100%);
-    box-shadow: 0 14px 34px rgba(4, 38, 84, 0.1);
+        radial-gradient(
+            90% 80% at 0% 100%,
+            rgba(255, 255, 255, 0.75),
+            transparent 60%
+        ),
+        radial-gradient(
+            80% 70% at 100% 0%,
+            rgba(255, 191, 87, 0.3),
+            transparent 55%
+        ),
+        linear-gradient(135deg, #e3f4ff 0%, #b5ddf5 48%, #85c3ec 100%);
+    box-shadow:
+        0 20px 36px -22px rgba(3, 47, 85, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    animation: ic-dompet-masuk 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+/* Guratan lingkaran ala kartu keanggotaan di pojok kanan atas, memudar ke tengah. */
+.ic-kartu-anggota--detail::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-radial-gradient(
+        circle at 100% 0%,
+        rgba(255, 255, 255, 0.55) 0 2px,
+        transparent 2px 24px
+    );
+    -webkit-mask-image: radial-gradient(
+        circle at 100% 0%,
+        #000 0,
+        transparent 62%
+    );
+    mask-image: radial-gradient(circle at 100% 0%, #000 0, transparent 62%);
+}
+.ic-kartu-anggota--detail::after {
+    z-index: 0;
+    right: 6px;
+    bottom: -62px;
+    font-size: 170px;
+    color: rgba(255, 255, 255, 0.4);
 }
 .ic-kartu-anggota__pensil {
     display: grid;
@@ -4165,10 +4209,49 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.04em;
 }
+/* Warna teks dan elemen di dalam kartu member (profil): gelap dan jelas di atas biru muda. */
+.ic-kartu-anggota--detail .ic-sub {
+    color: #0b3a63;
+    font-weight: 800;
+}
+.ic-kartu-anggota--detail .ic-kartu-anggota__nama {
+    color: #032f55;
+}
+.ic-kartu-anggota--detail .ic-kartu-anggota__email {
+    color: #1d4668;
+    font-weight: 600;
+}
+.ic-kartu-anggota--detail .ic-kartu-anggota__pensil {
+    border-color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.85);
+    color: #05467c;
+    box-shadow: 0 8px 16px -10px rgba(3, 47, 85, 0.6);
+}
+.ic-kartu-anggota--detail .ic-avatar--kartu {
+    box-shadow:
+        0 0 0 3px #fff,
+        0 0 0 6px var(--ic-emas),
+        0 14px 26px -6px rgba(3, 47, 85, 0.4);
+}
+.ic-kartu-anggota--detail .ic-kartu-anggota__statistik > div {
+    border-color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.62);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 16px -12px rgba(3, 47, 85, 0.55);
+}
+.ic-kartu-anggota--detail .ic-kartu-anggota__statistik dt {
+    color: #1d4668;
+}
+.ic-kartu-anggota--detail .ic-kartu-anggota__statistik dd {
+    color: #032f55;
+}
+
 @media (max-width: 480px) {
     .ic-kartu-anggota--detail {
         gap: 18px;
         padding: 20px;
+        border-radius: 24px;
     }
     .ic-kartu-anggota__profil {
         gap: 14px;
