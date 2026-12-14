@@ -256,4 +256,91 @@ class DataDiriTest extends TestCase
         $csv = $this->withSession(['login' => true, 'user' => 'admin'])->get(route('ic.admin.anggota.ekspor'))->streamedContent();
         $this->assertStringContainsString('Bandung;6281234567890;"Kuliah: Universitas Padjadjaran, Teknik Informatika"', str_replace("\r\n", "\n", $csv));
     }
+
+    public function test_domisili_dipilih_dari_daftar_kota_dan_disimpan_sebagai_nama_daftar(): void
+    {
+        $m = $this->anggota();
+
+        $this->kirim($m, ['domisili_pilih' => 'Kota Bandung', 'domisili_lain' => ''])->assertSessionHasNoErrors();
+
+        $this->assertSame('Kota Bandung', $m->fresh()->domisili);
+        $this->assertSame(50, $m->fresh()->poin_total);
+    }
+
+    public function test_domisili_tulis_sendiri_bila_kota_tidak_ada_di_daftar(): void
+    {
+        $m = $this->anggota();
+
+        $this->kirim($m, ['domisili_pilih' => '__lainnya', 'domisili_lain' => '  Pulau   Kecil '])->assertSessionHasNoErrors();
+
+        $this->assertSame('Pulau Kecil', $m->fresh()->domisili);
+
+        // Tulisan sendiri tampil lagi sebagai "tidak ada di daftar" dengan isinya di kolom tulis sendiri.
+        $html = $this->actingAs($m->fresh(), 'member')->get(route('ic.profil'))->assertOk()->getContent();
+        $this->assertStringContainsString('value="Pulau Kecil"', $html);
+        $this->assertMatchesRegularExpression('/<option value="__lainnya"\s+selected>/', $html);
+    }
+
+    public function test_pilihan_kota_tersimpan_tampil_terpilih_di_form(): void
+    {
+        $m = $this->anggota();
+        $this->kirim($m, ['domisili_pilih' => 'Kota Bandung']);
+
+        $html = $this->actingAs($m->fresh(), 'member')->get(route('ic.profil'))->assertOk()
+            ->assertSee('data-ic-kota', false)
+            ->assertSee('Kota saya tidak ada di daftar')
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/<option value="Kota Bandung"\s+selected>/', $html);
+        $this->assertStringContainsString('data-ic-tersimpan="Kota Bandung"', $html);
+        $this->assertStringContainsString('data-ic-telepon', $html);
+    }
+
+    public function test_tulis_sendiri_wajib_diisi_dan_pilihan_di_luar_daftar_ditolak(): void
+    {
+        $m = $this->anggota();
+
+        $this->kirim($m, ['domisili_pilih' => '__lainnya', 'domisili_lain' => ''])
+            ->assertSessionHasErrors(['domisili_lain' => 'Tulis nama kota atau kabupaten tempat tinggalmu.']);
+        $this->kirim($m, ['domisili_pilih' => 'Kota Khayalan'])->assertSessionHasErrors('domisili_pilih');
+        $this->kirim($m, ['domisili_pilih' => '__lainnya', 'domisili_lain' => '<b>x</b>'])->assertSessionHasErrors('domisili_lain');
+
+        $this->assertNull($m->fresh()->domisili);
+    }
+
+    public function test_mengosongkan_pilihan_kota_menghapus_domisili(): void
+    {
+        $m = $this->anggota();
+        $this->kirim($m, ['domisili_pilih' => 'Kota Bandung']);
+
+        $this->kirim($m, ['domisili_pilih' => '', 'domisili_lain' => ''])->assertSessionHasNoErrors();
+
+        $this->assertNull($m->fresh()->domisili);
+    }
+
+    public function test_daftar_kota_lengkap_dan_tanpa_duplikat(): void
+    {
+        $daftar = config('kota_indonesia');
+
+        $this->assertCount(514, $daftar);
+        $this->assertSame($daftar, array_values(array_unique($daftar)));
+        $this->assertContains('Kota Bandung', $daftar);
+        $this->assertContains('Kabupaten Bandung Barat', $daftar);
+        $this->assertContains('Kota Jakarta Selatan', $daftar);
+    }
+
+    public function test_galat_domisili_tulis_sendiri_menampilkan_isian_tadi_dan_membuka_popup(): void
+    {
+        $m = $this->anggota();
+
+        $this->actingAs($m, 'member')->from(route('ic.profil'))
+            ->patch(route('ic.profil.data'), ['domisili_pilih' => '__lainnya', 'domisili_lain' => '<b>x</b>'])
+            ->assertRedirect(route('ic.profil'));
+
+        $html = $this->actingAs($m, 'member')->get(route('ic.profil'))->assertOk()
+            ->assertSee('data-ic-buka-awal', false)
+            ->assertSee('Domisili hanya boleh berisi huruf')
+            ->getContent();
+        $this->assertMatchesRegularExpression('/<option value="__lainnya"\s+selected>/', $html);
+    }
 }

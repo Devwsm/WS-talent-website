@@ -198,7 +198,7 @@
             <label class="ic-label" for="ganti-nama">Ganti nama</label>
             <input class="ic-input" type="text" id="ganti-nama" name="nama"
                 value="{{ old('nama', $member->nama) }}" maxlength="100" autocomplete="name" required
-                @error('nama') aria-invalid="true" @enderror>
+                data-ic-tersimpan="{{ $member->nama }}" @error('nama') aria-invalid="true" @enderror>
             <p class="ic-bantuan">Boleh pakai spasi. Namamu tampil di kartu member, kenangan, dan komentar.</p>
             @error('nama')
                 <p class="ic-galat" role="alert">{{ $message }}</p>
@@ -218,37 +218,104 @@
         $contohAwal = 'Pilih kegiatan utamamu dulu';
         $labelDetail = $kegiatan[$jenisDipilih]['label_detail'] ?? $labelAwal;
         $contohDetail = $kegiatan[$jenisDipilih]['contoh'] ?? $contohAwal;
+
+        // Domisili: kota/kabupaten dari daftar (kotak cari), atau "Kota saya tidak ada di daftar" + tulisan sendiri.
+        // Nilai tersimpan yang tidak ada di daftar (mis. ditulis sendiri sebelumnya) tampil sebagai tulisan sendiri.
+        $daftarKota = config('kota_indonesia');
+        $lainnya = \App\Http\Requests\InnerCircle\simpanDataDiriRequest::LAINNYA;
+        $domisiliTersimpan = (string) $member->domisili;
+        $pilihTersimpan =
+            $domisiliTersimpan === ''
+                ? ''
+                : (in_array($domisiliTersimpan, $daftarKota, true)
+                    ? $domisiliTersimpan
+                    : $lainnya);
+        $lainTersimpan = $pilihTersimpan === $lainnya ? $domisiliTersimpan : '';
+        $kotaDipilih = $pilihTersimpan;
+        $kotaLain = $lainTersimpan;
+        if (
+            $errors->hasAny([
+                'domisili',
+                'domisili_pilih',
+                'domisili_lain',
+                'no_wa',
+                'pekerjaan_jenis',
+                'pekerjaan_detail',
+            ])
+        ) {
+            // Form data diri baru saja gagal divalidasi (di kolom mana pun): tampilkan lagi apa yang tadi diisi, bukan nilai tersimpan.
+            $langsung = old('domisili'); // kiriman langsung tanpa kotak cari
+            if (old('domisili_pilih') !== null || old('domisili_lain') !== null) {
+                $kotaDipilih = (string) old('domisili_pilih');
+                $kotaLain = (string) old('domisili_lain');
+            } elseif ($langsung !== null) {
+                $kotaDipilih = in_array($langsung, $daftarKota, true) ? $langsung : $lainnya;
+                $kotaLain = in_array($langsung, $daftarKota, true) ? '' : $langsung;
+            }
+        }
     @endphp
-    <x-ic.modal id="modal-data-diri" judul="Data dirimu" :eyebrow="'+' . ic_angka($poinPerData) . ' poin per data'" lembar :terbuka="$errors->hasAny(['domisili', 'no_wa', 'pekerjaan_jenis', 'pekerjaan_detail'])">
+    <x-ic.modal id="modal-data-diri" judul="Data dirimu" :eyebrow="'+' . ic_angka($poinPerData) . ' poin per data'" lembar :terbuka="$errors->hasAny([
+        'domisili',
+        'domisili_pilih',
+        'domisili_lain',
+        'no_wa',
+        'pekerjaan_jenis',
+        'pekerjaan_detail',
+    ])">
         <form method="POST" action="{{ route('ic.profil.data') }}" data-ic-sekali novalidate>
             @csrf
             @method('PATCH')
             <p class="ic-bantuan">Semua kolom boleh dikosongkan. Setiap data yang terisi untuk pertama kali memberi
                 +{{ ic_angka($poinPerData) }} poin.</p>
 
+            {{-- Kotak cari: JavaScript mengubah <select> ini jadi kolom ketik + daftar yang tersaring. Tanpa JavaScript tetap
+                 berupa pilihan biasa, dan kolom "tulis sendiri" di bawahnya selalu terlihat. --}}
             <label class="ic-label" for="data-domisili">Domisili: kota atau kabupaten tempat tinggalmu sekarang</label>
-            <input class="ic-input" type="text" id="data-domisili" name="domisili"
-                value="{{ old('domisili', $member->domisili) }}" maxlength="80" autocomplete="address-level2"
-                placeholder="Contoh: Bandung" @error('domisili') aria-invalid="true" @enderror>
+            <select class="ic-input" id="data-domisili" name="domisili_pilih" data-ic-kota
+                data-ic-tersimpan="{{ $pilihTersimpan }}" data-ic-lainnya="{{ $lainnya }}"
+                data-ic-placeholder="Ketik untuk mencari, contoh: Bandung"
+                @if ($errors->hasAny(['domisili_pilih', 'domisili'])) aria-invalid="true" @endif>
+                <option value="">Pilih kota atau kabupaten</option>
+                @foreach ($daftarKota as $namaKota)
+                    <option value="{{ $namaKota }}" @selected($kotaDipilih === $namaKota)>{{ $namaKota }}</option>
+                @endforeach
+                <option value="{{ $lainnya }}" @selected($kotaDipilih === $lainnya)>Kota saya tidak ada di daftar</option>
+            </select>
             <p class="ic-bantuan">Cukup nama kota atau kabupaten, tidak perlu alamat lengkap.</p>
+            @error('domisili_pilih')
+                <p class="ic-galat" role="alert">{{ $message }}</p>
+            @enderror
             @error('domisili')
                 <p class="ic-galat" role="alert">{{ $message }}</p>
             @enderror
 
+            <div data-ic-kota-lain>
+                <label class="ic-label" for="data-domisili-lain">Tulis sendiri kota atau kabupatenmu</label>
+                <input class="ic-input" type="text" id="data-domisili-lain" name="domisili_lain"
+                    value="{{ $kotaLain }}" maxlength="80" autocomplete="address-level2"
+                    placeholder="Contoh: Bandung" data-ic-tersimpan="{{ $lainTersimpan }}"
+                    @error('domisili_lain') aria-invalid="true" @enderror>
+                @error('domisili_lain')
+                    <p class="ic-galat" role="alert">{{ $message }}</p>
+                @enderror
+            </div>
+
             <label class="ic-label" for="data-wa">Nomor WhatsApp aktif</label>
             <input class="ic-input" type="tel" inputmode="tel" id="data-wa" name="no_wa"
                 value="{{ old('no_wa', \App\Services\InnerCircle\DataDiriService::lokal($member->no_wa)) }}"
-                maxlength="20" autocomplete="tel" placeholder="Contoh: 081234567890"
+                maxlength="20" autocomplete="tel" placeholder="Contoh: 081234567890" data-ic-telepon
+                data-ic-tersimpan="{{ \App\Services\InnerCircle\DataDiriService::lokal($member->no_wa) }}"
                 @error('no_wa') aria-invalid="true" @enderror>
-            <p class="ic-bantuan">Nomor HP yang terdaftar di WhatsApp dan bisa dihubungi. Boleh diawali 08 atau +62.</p>
+            <p class="ic-bantuan">Hanya angka. Nomor HP yang terdaftar di WhatsApp dan bisa dihubungi, boleh diawali 08
+                atau +62.</p>
             @error('no_wa')
                 <p class="ic-galat" role="alert">{{ $message }}</p>
             @enderror
 
             <label class="ic-label" for="data-kegiatan">Kegiatan utamamu saat ini</label>
             <select class="ic-input" id="data-kegiatan" name="pekerjaan_jenis" data-ic-kegiatan
-                data-ic-label-awal="{{ $labelAwal }}" data-ic-contoh-awal="{{ $contohAwal }}"
-                @error('pekerjaan_jenis') aria-invalid="true" @enderror>
+                data-ic-tersimpan="{{ $member->pekerjaan_jenis }}" data-ic-label-awal="{{ $labelAwal }}"
+                data-ic-contoh-awal="{{ $contohAwal }}" @error('pekerjaan_jenis') aria-invalid="true" @enderror>
                 <option value="">Pilih salah satu</option>
                 @foreach ($kegiatan as $kunci => $k)
                     <option value="{{ $kunci }}" data-label="{{ $k['label_detail'] }}"
@@ -263,6 +330,7 @@
             <input class="ic-input" type="text" id="data-kegiatan-detail" name="pekerjaan_detail"
                 value="{{ old('pekerjaan_detail', $member->pekerjaan_detail) }}" maxlength="120"
                 placeholder="{{ $contohDetail }}" data-ic-kegiatan-detail
+                data-ic-tersimpan="{{ $member->pekerjaan_detail }}"
                 @error('pekerjaan_detail') aria-invalid="true" @enderror>
             <p class="ic-bantuan">Pilih kegiatan utamamu di atas dulu, lalu tulis detailnya di kolom ini.</p>
             @error('pekerjaan_detail')
@@ -293,7 +361,8 @@
                 @if ($punyaSandi)
                     <label class="ic-label" for="hapus-sandi">Kata sandi saat ini</label>
                     <input class="ic-input" type="password" id="hapus-sandi" name="sandi"
-                        autocomplete="current-password" required @error('sandi') aria-invalid="true" @enderror>
+                        autocomplete="current-password" required data-ic-tersimpan=""
+                        @error('sandi') aria-invalid="true" @enderror>
                     @error('sandi')
                         <p class="ic-galat" role="alert">{{ $message }}</p>
                     @enderror
@@ -301,7 +370,8 @@
 
                 <label class="ic-label" for="hapus-konfirmasi">Ketik <b>HAPUS</b> untuk melanjutkan</label>
                 <input class="ic-input" type="text" id="hapus-konfirmasi" name="konfirmasi" autocomplete="off"
-                    autocapitalize="characters" required @error('konfirmasi') aria-invalid="true" @enderror>
+                    autocapitalize="characters" required data-ic-tersimpan=""
+                    @error('konfirmasi') aria-invalid="true" @enderror>
                 @error('konfirmasi')
                     <p class="ic-galat" role="alert">{{ $message }}</p>
                 @enderror

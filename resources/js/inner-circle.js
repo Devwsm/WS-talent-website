@@ -1077,3 +1077,241 @@ document.querySelectorAll("select[data-ic-kegiatan]").forEach((pilih) => {
     pilih.addEventListener("change", sesuaikan);
     sesuaikan();
 });
+
+// Kolom nomor telepon: huruf tidak bisa diketik atau ditempel (hanya angka, +, spasi, strip, dan kurung).
+document.querySelectorAll("input[data-ic-telepon]").forEach((el) => {
+    const bukanNomor = /[^\d+\s()-]/g;
+    const bersihkan = (teks) =>
+        teks.replace(bukanNomor, "").replace(/(?!^)\+/g, "");
+
+    el.addEventListener("beforeinput", (e) => {
+        if (e.data && /[^\d+\s()-]/.test(e.data)) e.preventDefault();
+    });
+    el.addEventListener("input", () => {
+        const bersih = bersihkan(el.value);
+        if (bersih !== el.value) el.value = bersih;
+    });
+});
+
+// Kotak cari kota/kabupaten (Profil, Data dirimu): <select data-ic-kota> berubah jadi kolom ketik + daftar tersaring.
+// Pilihan terakhir "Kota saya tidak ada di daftar" membuka kolom tulis sendiri. Tanpa JavaScript tetap berupa pilihan biasa.
+document.querySelectorAll("select[data-ic-kota]").forEach((pilih) => {
+    const LAINNYA = pilih.dataset.icLainnya;
+    const form = pilih.closest("form");
+    const pembungkusLain = form?.querySelector("[data-ic-kota-lain]");
+    const kolomLain = pembungkusLain?.querySelector("input");
+    if (!form || !pembungkusLain || !kolomLain) return;
+
+    const MAKS_TAMPIL = 40;
+    const opsi = Array.from(pilih.options).filter(
+        (o) => o.value !== "" && o.value !== LAINNYA,
+    );
+    const labelLain = Array.from(pilih.options).find(
+        (o) => o.value === LAINNYA,
+    )?.textContent;
+    const normal = (t) => t.toLowerCase();
+
+    const bungkus = document.createElement("div");
+    bungkus.className = "ic-kombo";
+    const cari = document.createElement("input");
+    cari.type = "text";
+    cari.className = "ic-input";
+    cari.id = pilih.id;
+    cari.autocomplete = "off";
+    cari.placeholder = pilih.dataset.icPlaceholder || "";
+    cari.setAttribute("role", "combobox");
+    cari.setAttribute("aria-autocomplete", "list");
+    cari.setAttribute("aria-expanded", "false");
+    if (pilih.getAttribute("aria-invalid") === "true") {
+        cari.setAttribute("aria-invalid", "true");
+    }
+    const daftar = document.createElement("ul");
+    daftar.className = "ic-kombo__daftar";
+    daftar.id = `${pilih.id}-daftar`;
+    daftar.setAttribute("role", "listbox");
+    daftar.hidden = true;
+    cari.setAttribute("aria-controls", daftar.id);
+
+    pilih.removeAttribute("id");
+    pilih.hidden = true;
+    pilih.tabIndex = -1;
+    pilih.before(bungkus);
+    bungkus.append(cari, daftar);
+
+    let aktif = -1;
+    let butir = [];
+
+    const teksTerpilih = () => {
+        if (pilih.value === LAINNYA) return labelLain || "";
+        return pilih.value;
+    };
+
+    // Kolom "tulis sendiri" hanya aktif (dan ikut terkirim) bila pilihannya "tidak ada di daftar".
+    const aturKolomLain = () => {
+        const tampil = pilih.value === LAINNYA;
+        pembungkusLain.hidden = !tampil;
+        kolomLain.disabled = !tampil;
+    };
+
+    const sinkron = () => {
+        cari.value = teksTerpilih();
+        aturKolomLain();
+    };
+
+    const tutupDaftar = () => {
+        daftar.hidden = true;
+        cari.setAttribute("aria-expanded", "false");
+        cari.removeAttribute("aria-activedescendant");
+        aktif = -1;
+    };
+
+    const sorot = (indeks) => {
+        aktif = indeks;
+        butir.forEach((li, i) => {
+            const nyala = i === aktif;
+            li.setAttribute("aria-selected", nyala ? "true" : "false");
+            if (nyala) {
+                cari.setAttribute("aria-activedescendant", li.id);
+                li.scrollIntoView({ block: "nearest" });
+            }
+        });
+    };
+
+    const pilihNilai = (nilai, fokusLain = true) => {
+        pilih.value = nilai;
+        sinkron();
+        tutupDaftar();
+        pilih.dispatchEvent(new Event("change", { bubbles: true }));
+        if (nilai === LAINNYA && fokusLain) kolomLain.focus();
+    };
+
+    const gambar = (kata) => {
+        const kunci = normal(kata.trim());
+        // Bila isi kolom sama dengan pilihan yang sudah dipilih, tampilkan semua (bukan hanya satu).
+        const semua = kunci === "" || kata === teksTerpilih();
+        const cocok = opsi.filter(
+            (o) => semua || normal(o.value).includes(kunci),
+        );
+        const tampil = cocok.slice(0, MAKS_TAMPIL);
+
+        daftar.textContent = "";
+        butir = [];
+        tampil.forEach((o, i) => {
+            const li = document.createElement("li");
+            li.className = "ic-kombo__opsi";
+            li.id = `${daftar.id}-${i}`;
+            li.setAttribute("role", "option");
+            li.setAttribute("aria-selected", "false");
+            li.dataset.nilai = o.value;
+            li.textContent = o.value;
+            daftar.append(li);
+            butir.push(li);
+        });
+
+        if (cocok.length > tampil.length) {
+            const info = document.createElement("li");
+            info.className = "ic-kombo__info";
+            info.setAttribute("role", "presentation");
+            info.textContent = `${cocok.length - tampil.length} hasil lagi. Ketik lebih lengkap untuk mempersempit.`;
+            daftar.append(info);
+        }
+        if (cocok.length === 0) {
+            const info = document.createElement("li");
+            info.className = "ic-kombo__info";
+            info.setAttribute("role", "presentation");
+            info.textContent = "Tidak ada yang cocok.";
+            daftar.append(info);
+        }
+
+        const lain = document.createElement("li");
+        lain.className = "ic-kombo__opsi ic-kombo__opsi--lain";
+        lain.id = `${daftar.id}-lain`;
+        lain.setAttribute("role", "option");
+        lain.setAttribute("aria-selected", "false");
+        lain.dataset.nilai = LAINNYA;
+        lain.textContent = labelLain;
+        daftar.append(lain);
+        butir.push(lain);
+
+        daftar.hidden = false;
+        cari.setAttribute("aria-expanded", "true");
+        aktif = -1;
+    };
+
+    cari.addEventListener("focus", () => {
+        cari.select();
+        gambar(cari.value);
+    });
+    cari.addEventListener("input", () => {
+        // Mengosongkan kolom = menghapus pilihan.
+        if (cari.value === "" && pilih.value !== "") {
+            pilih.value = "";
+            aturKolomLain();
+            pilih.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        gambar(cari.value);
+    });
+    cari.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (daftar.hidden) gambar(cari.value);
+            const n = butir.length;
+            sorot(
+                e.key === "ArrowDown" ? (aktif + 1) % n : (aktif - 1 + n) % n,
+            );
+        } else if (e.key === "Enter") {
+            // Enter memilih butir yang disorot, bukan mengirim form.
+            if (!daftar.hidden) {
+                e.preventDefault();
+                if (aktif >= 0) pilihNilai(butir[aktif].dataset.nilai);
+                else if (
+                    butir.length === 2 &&
+                    butir[0].dataset.nilai !== LAINNYA
+                )
+                    pilihNilai(butir[0].dataset.nilai);
+            }
+        } else if (e.key === "Escape" && !daftar.hidden) {
+            // Escape menutup daftar saja, bukan seluruh popup.
+            e.stopPropagation();
+            sinkron();
+            tutupDaftar();
+        }
+    });
+    // mousedown (bukan click) supaya kolom belum kehilangan fokus saat butir ditekan.
+    daftar.addEventListener("mousedown", (e) => {
+        const li = e.target.closest("[data-nilai]");
+        if (!li) return;
+        e.preventDefault();
+        pilihNilai(li.dataset.nilai);
+    });
+    bungkus.addEventListener("focusout", () => {
+        setTimeout(() => {
+            if (!bungkus.contains(document.activeElement)) {
+                sinkron();
+                tutupDaftar();
+            }
+        }, 0);
+    });
+    // Perubahan dari luar (mis. nilai dikembalikan saat popup ditutup).
+    pilih.addEventListener("change", sinkron);
+
+    sinkron();
+});
+
+// Popup yang ditutup membersihkan galat validasi dan mengembalikan isian ke nilai tersimpan (data-ic-tersimpan),
+// supaya saat dibuka lagi tampil bersih, bukan galat dan isian salah yang lama.
+document.querySelectorAll(".ic-modal").forEach((modal) => {
+    modal.addEventListener("ic:modal-tutup", () => {
+        modal.querySelectorAll(".ic-galat").forEach((el) => el.remove());
+        modal
+            .querySelectorAll("[aria-invalid]")
+            .forEach((el) => el.removeAttribute("aria-invalid"));
+        modal.removeAttribute("data-ic-buka-awal");
+
+        modal.querySelectorAll("[data-ic-tersimpan]").forEach((el) => {
+            if (el.value === el.dataset.icTersimpan) return;
+            el.value = el.dataset.icTersimpan;
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+    });
+});
