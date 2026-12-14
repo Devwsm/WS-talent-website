@@ -103,7 +103,7 @@
                             'label' => 'Hapus yang disembunyikan',
                             'judul' => 'Hapus semua acara yang disembunyikan?',
                             'sebutan' =>
-                                'yang disembunyikan dari anggota (manual atau otomatis karena bulannya sudah lewat)',
+                                'yang disembunyikan dari anggota (manual, atau otomatis karena acaranya sudah lewat)',
                             'data' => $hapusMassal['tersembunyi'],
                         ],
                         [
@@ -146,6 +146,7 @@
                         <form method="POST" action="{{ route('ic.admin.acara.rapikan-kembar') }}" class="inline-flex"
                             data-swal-confirm data-confirm-icon="question" data-confirm-tone="bahaya"
                             data-confirm-title="Rapikan acara kembar?"
+                            data-confirm-daftar="{{ json_encode($kembar['daftar'], JSON_UNESCAPED_UNICODE) }}"
                             data-confirm-message="{{ $kembar['bisa'] }} acara kembar (tanggal dan venue sama) dihapus. Satu acara yang paling lengkap pengaturannya tetap dipertahankan.{{ $kembar['terkunci'] > 0 ? ' ' . $kembar['terkunci'] . ' acara kembar yang sudah punya check-in atau pendaftaran GL anggota tidak ikut dihapus.' : '' }}"
                             data-confirm-button="Ya, rapikan" data-confirm-loading="Merapikan...">
                             @csrf

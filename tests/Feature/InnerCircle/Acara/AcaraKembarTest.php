@@ -83,6 +83,42 @@ class AcaraKembarTest extends TestCase
         $this->assertNotNull(ic_event::find($lain->id_event));
     }
 
+    public function test_popup_rapikan_memuat_nama_acara_yang_dipertahankan_dihapus_dan_dilewati(): void
+    {
+        $m = $this->anggota();
+        $polos = $this->acara();
+        $lengkap = $this->acara();
+        $lengkap->forceFill(['kuota_gl' => 10])->save();
+        $dipakai = $this->acara();
+        ic_gl_antrean::create(['event_id' => $dipakai->id_event, 'member_id' => $m->id_member, 'status' => ic_gl_antrean::ANTRI]);
+        $this->acara('Southbank Club Bandung', '2030-05-18'); // bukan kembar: tidak ikut di daftar
+
+        $daftar = app(AcaraService::class)->daftarKonfirmasiKembar();
+
+        // Yang dipertahankan: acara yang sudah dipakai anggota. Yang dihapus: sisanya, yang paling lengkap lebih dulu.
+        $this->assertCount(1, $daftar);
+        $this->assertSame(\Carbon\Carbon::parse('2030-05-17')->locale('id')->translatedFormat('D, j M Y'), $daftar[0]['judul']);
+        $label = fn($e) => "Black Owl - Medan · Kota Medan · {$e->kode}";
+        $this->assertSame(['Dipertahankan', $label($dipakai)], $daftar[0]['baris'][0]);
+        $this->assertSame(['Dihapus', $label($lengkap) . ', ' . $label($polos)], $daftar[0]['baris'][1]);
+        $this->assertCount(2, $daftar[0]['baris'], 'tanpa acara terkunci, tidak ada baris "Tidak dihapus"');
+
+        // Daftar itu ikut terkirim ke tombol Rapikan di halaman CMS, jadi muncul di popup konfirmasinya.
+        $html = $this->admin()->get(route('ic.admin.acara'))->assertOk()->getContent();
+        $this->assertStringContainsString('data-confirm-daftar=', $html);
+        $this->assertStringContainsString($label($polos), $html);
+        $this->assertStringContainsString($label($lengkap), $html);
+    }
+
+    public function test_popup_rapikan_kosong_bila_tidak_ada_acara_kembar(): void
+    {
+        $this->acara('Black Owl - Medan', '2030-05-17');
+        $this->acara('Southbank Club Bandung', '2030-05-18');
+
+        $this->assertSame([], app(AcaraService::class)->daftarKonfirmasiKembar());
+        $this->admin()->get(route('ic.admin.acara'))->assertOk()->assertSee('data-confirm-daftar="[]"', false);
+    }
+
     public function test_rapikan_tidak_menghapus_acara_kembar_yang_sudah_dipakai_anggota(): void
     {
         $m = $this->anggota();

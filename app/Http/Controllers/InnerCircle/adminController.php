@@ -194,13 +194,17 @@ class adminController extends Controller
                     $m->total_checkin,
                     $m->terakhir_checkin?->format('Y-m-d H:i'),
                     $m->diblokir() ? 'Dinonaktifkan' : 'Aktif',
+                    $m->domisili,
+                    // Angka 62812... tanpa tanda + (tanda + di awal sel akan diberi petik oleh CsvEkspor).
+                    $m->no_wa ?? '',
+                    $m->dataDiriTerisi('pekerjaan') ? trim(($m->pekerjaan_label ? $m->pekerjaan_label . ': ' : '') . $m->pekerjaan_detail) : '',
                 ];
             }
         })();
 
         return CsvEkspor::unduh(
             'anggota-inner-circle-' . now()->format('Ymd-His') . '.csv',
-            ['Kode', 'Nama', 'Email', 'Email terverifikasi', 'Daftar via', 'Google terhubung', 'Bergabung', 'Total poin', 'Jumlah check-in', 'Check-in terakhir', 'Status akun'],
+            ['Kode', 'Nama', 'Email', 'Email terverifikasi', 'Daftar via', 'Google terhubung', 'Bergabung', 'Total poin', 'Jumlah check-in', 'Check-in terakhir', 'Status akun', 'Domisili', 'Nomor WhatsApp (62...)', 'Pekerjaan atau kuliah'],
             $baris,
         );
     }

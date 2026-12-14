@@ -14,6 +14,7 @@ use App\Models\ic_poin;
 use App\Models\member;
 use App\Services\InnerCircle\CheckinGagal;
 use App\Services\InnerCircle\CheckinService;
+use App\Services\InnerCircle\DataDiriService;
 use App\Services\InnerCircle\PemeriksaanService;
 use App\Support\SidikPerangkat;
 use App\Services\InnerCircle\ClaimService;
@@ -143,7 +144,7 @@ class memberController extends Controller
         $tipe = $this->teks($request, 'tipe');
 
         // Pilihan bulan dari tanggal acara yang ada (format 2026-10). Nilai lain, termasuk ?bulan=10 dari tautan lama, dianggap "semua".
-        // Acara yang disembunyikan (manual, atau otomatis karena bulannya sudah lewat) tidak ikut jadi pilihan.
+        // Acara yang disembunyikan (manual, atau otomatis karena acaranya sudah lewat) tidak ikut jadi pilihan.
         $bulanPilihan = ic_event::pilihanBulan(true);
 
         $filter = [
@@ -329,6 +330,7 @@ class memberController extends Controller
         return view('pages.ic.profile', [
             'member' => $anggota,
             'maksFotoMb' => config('inner_circle.foto_profil_maks_kb') / 1024,
+            'dataDiri' => app(DataDiriService::class)->ringkasan($anggota),
             'metrik' => (object) [
                 'total_poin' => $anggota->poin_total,
                 'tahap_terbuka' => $rewards->filter(fn($r) => $r->status_member === 'terbuka')->count(),
@@ -462,6 +464,7 @@ class memberController extends Controller
             ->each(fn($p) => $p->setAttribute('kategori', match ($p->sumber) {
                 'checkin' => in_array($p->event_id, $acaraMenang, true) ? 'checkin_gl' : 'checkin',
                 'game' => 'game',
+                'profil' => 'profil',
                 'manual' => 'manual',
                 'tukar', 'kembali' => 'hadiah',
                 'koreksi' => 'koreksi',

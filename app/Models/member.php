@@ -53,7 +53,26 @@ class member extends Authenticatable
             'privasi_disetujui_pada' => 'datetime',
             // Alias hasil withMax() di tab Anggota dashboard.
             'terakhir_checkin' => 'datetime',
+            // Kunci data diri (domisili, no_wa, pekerjaan) yang sudah pernah memberi poin; tiap data hanya sekali.
+            'profil_poin_dapat' => 'array',
         ];
+    }
+
+    /** Data diri tambahan ini sudah terisi lengkap? Kunci: domisili | no_wa | pekerjaan. */
+    public function dataDiriTerisi(string $kunci): bool
+    {
+        return match ($kunci) {
+            'domisili' => filled($this->domisili),
+            'no_wa' => filled($this->no_wa),
+            'pekerjaan' => filled($this->pekerjaan_jenis) && filled($this->pekerjaan_detail),
+            default => false,
+        };
+    }
+
+    /** Label kegiatan utama ("Kuliah", "Bekerja"...), kosong bila belum diisi atau pilihannya sudah dihapus dari config. */
+    protected function pekerjaanLabel(): Attribute
+    {
+        return Attribute::get(fn() => config('inner_circle.data_diri.kegiatan.' . $this->pekerjaan_jenis . '.label'));
     }
 
     /**

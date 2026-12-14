@@ -178,10 +178,11 @@ class BagikanAcaraTest extends TestCase
 
     // ---------- lencana acara yang sudah lewat ----------
 
-    public function test_daftar_acara_memberi_lencana_sudah_lewat_hanya_pada_acara_yang_lewat(): void
+    public function test_daftar_acara_memberi_lencana_sudah_lewat_hanya_pada_acara_lewat_yang_dipaksa_tampil(): void
     {
         Carbon::setTestNow('2026-12-15 12:00:00');
-        $this->acara(['tanggal' => '2026-12-10', 'venue' => 'Klub Kemarin']);
+        // Acara yang sudah lewat tersembunyi otomatis; lencana hanya muncul bila admin sengaja menampilkannya lagi.
+        $this->acara(['tanggal' => '2026-12-10', 'venue' => 'Klub Kemarin', 'tampil_anggota' => true]);
         $this->acara(['tanggal' => '2026-12-20', 'venue' => 'Klub Besok']);
 
         $html = $this->sebagai($this->anggota())->get(route('ic.checkin'))

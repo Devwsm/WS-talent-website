@@ -71,18 +71,56 @@ class TampilAnggotaTest extends TestCase
         return $this->actingAs($this->anggota(), 'member')->get(route('ic.checkin'))->assertOk()->getContent();
     }
 
-    public function test_acara_bulan_lalu_tersembunyi_otomatis_dan_bulan_ini_tetap_tampil(): void
+    public function test_acara_yang_sudah_lewat_tersembunyi_otomatis_walau_masih_bulan_ini(): void
     {
         $this->acara('2026-10-31', 'Klub Oktober');
-        $this->acara('2026-11-02', 'Klub Awal November'); // sudah lewat tapi masih bulan ini
+        $this->acara('2026-11-02', 'Klub Awal November'); // sudah lewat, tapi masih bulan ini
+        $this->acara('2026-11-23', 'Klub Kemarin');       // malam tadi, tapi sekarang sudah lewat tengah hari
+        $this->acara('2026-11-24', 'Klub Malam Ini');
         $this->acara('2026-12-20', 'Klub Desember');
 
         $html = $this->daftarAnggota();
 
         $this->assertStringNotContainsString('Klub Oktober', $html);
         $this->assertStringNotContainsString('Oktober 2026', $html, 'bulan yang seluruhnya tersembunyi tidak jadi pilihan filter');
-        $this->assertStringContainsString('Klub Awal November', $html);
+        $this->assertStringNotContainsString('Klub Awal November', $html);
+        $this->assertStringNotContainsString('Klub Kemarin', $html);
+        $this->assertStringContainsString('Klub Malam Ini', $html);
         $this->assertStringContainsString('Klub Desember', $html);
+    }
+
+    public function test_acara_kemarin_tetap_tampil_sampai_tengah_hari_karena_check_in_klub_bisa_lewat_tengah_malam(): void
+    {
+        Carbon::setTestNow('2026-11-24 09:00:00');
+        $e = $this->acara('2026-11-23', 'Klub Kemarin');
+
+        $this->assertFalse($e->sudah_berlalu);
+        $this->assertSame('tampil', $e->status_tampil);
+        $this->assertStringContainsString('Klub Kemarin', $this->daftarAnggota());
+
+        // Lewat tengah hari: acaranya berlalu dan hilang dari daftar tanpa ada yang menekan tombol apa pun.
+        Carbon::setTestNow('2026-11-24 12:00:00');
+        $this->assertTrue($e->fresh()->sudah_berlalu);
+        $this->assertSame('sembunyi_otomatis', $e->fresh()->status_tampil);
+        $this->assertStringNotContainsString('Klub Kemarin', $this->daftarAnggota());
+    }
+
+    public function test_acara_lewat_ikut_dihitung_sebagai_tersembunyi_di_cms_dan_bisa_dipaksa_tampil_admin(): void
+    {
+        $lewat = $this->acara('2026-11-02', 'Klub Awal November');
+        $depan = $this->acara('2026-12-20', 'Klub Desember');
+
+        $this->assertSame([$lewat->id_event], ic_event::query()->tersembunyi()->pluck('id_event')->all());
+        $this->assertSame([$depan->id_event], ic_event::query()->tampilDiAnggota()->pluck('id_event')->all());
+
+        // Admin menampilkan acara yang sudah lewat: dipaksa tampil, lalu kembali ke aturan otomatis (tersembunyi).
+        $this->admin()->patch(route('ic.admin.acara.tampil', $lewat->kode))->assertSessionHas('success');
+        $this->assertTrue($lewat->fresh()->tampil_anggota);
+        $this->assertStringContainsString('Klub Awal November', $this->daftarAnggota());
+
+        $this->admin()->patch(route('ic.admin.acara.tampil', $lewat->kode));
+        $this->assertNull($lewat->fresh()->tampil_anggota);
+        $this->assertStringNotContainsString('Klub Awal November', $this->daftarAnggota());
     }
 
     public function test_admin_menyembunyikan_lalu_menampilkan_lagi_acara_mendatang(): void

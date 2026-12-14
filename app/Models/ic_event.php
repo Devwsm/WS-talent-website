@@ -140,25 +140,35 @@ class ic_event extends Model
 
     /** Acara ini punya titik lokasi, jadi check-in hanya sah dari dalam radiusnya. */
     /**
+     * Tanggal paling awal (format Y-m-d) yang acaranya BELUM dianggap berlalu. Acara dengan tanggal lebih awal dari ini
+     * sudah berlalu: tidak bisa dibuka anggota dan tersembunyi otomatis dari daftar. Diberi kelonggaran 12 jam, karena
+     * check-in klub bisa lewat tengah malam (acara kemarin tetap tampil sampai tengah hari).
+     */
+    public static function batasBerlalu(): string
+    {
+        return now()->subHours(12)->toDateString();
+    }
+
+    /**
      * Acara yang tampil di daftar anggota: yang dipaksa tampil admin, ditambah yang belum diatur (otomatis) dan
-     * tanggalnya bulan ini atau sesudahnya. Acara bulan sebelumnya tersembunyi sendiri.
+     * belum berlalu (lihat batasBerlalu). Acara yang sudah lewat tersembunyi sendiri.
      */
     public function scopeTampilDiAnggota($query)
     {
         return $query->where(function ($w) {
             $w->where('tampil_anggota', true)
                 ->orWhere(fn($x) => $x->whereNull('tampil_anggota')
-                    ->whereDate('tanggal', '>=', now()->startOfMonth()->toDateString()));
+                    ->whereDate('tanggal', '>=', static::batasBerlalu()));
         });
     }
 
-    /** Kebalikan scopeTampilDiAnggota: acara yang disembunyikan admin, atau tersembunyi sendiri karena bulannya sudah lewat. */
+    /** Kebalikan scopeTampilDiAnggota: acara yang disembunyikan admin, atau tersembunyi sendiri karena sudah lewat. */
     public function scopeTersembunyi($query)
     {
         return $query->where(function ($w) {
             $w->where('tampil_anggota', false)
                 ->orWhere(fn($x) => $x->whereNull('tampil_anggota')
-                    ->whereDate('tanggal', '<', now()->startOfMonth()->toDateString()));
+                    ->whereDate('tanggal', '<', static::batasBerlalu()));
         });
     }
 
@@ -185,10 +195,10 @@ class ic_event extends Model
 
     protected function tampilDiAnggota(): Attribute
     {
-        return Attribute::get(fn() => $this->tampil_anggota ?? ! $this->tanggal->lt(now()->startOfMonth()));
+        return Attribute::get(fn() => $this->tampil_anggota ?? ! $this->sudah_berlalu);
     }
 
-    /** 'tampil', 'sembunyi_manual' (admin), atau 'sembunyi_otomatis' (bulan sudah lewat). */
+    /** 'tampil', 'sembunyi_manual' (admin), atau 'sembunyi_otomatis' (acaranya sudah lewat). */
     protected function statusTampil(): Attribute
     {
         return Attribute::get(function () {
@@ -203,7 +213,7 @@ class ic_event extends Model
     /** Balik tampil/sembunyi. Bila hasilnya sama dengan aturan otomatis, kembali ke otomatis (null). */
     public function balikTampilAnggota(): void
     {
-        $otomatis = ! $this->tanggal->lt(now()->startOfMonth());
+        $otomatis = ! $this->sudah_berlalu;
         $tujuan = ! $this->tampil_di_anggota;
 
         $this->forceFill(['tampil_anggota' => $tujuan === $otomatis ? null : $tujuan])->save();
@@ -273,7 +283,7 @@ class ic_event extends Model
      */
     protected function sudahBerlalu(): Attribute
     {
-        return Attribute::get(fn() => $this->tanggal->toDateString() < now()->subHours(12)->toDateString());
+        return Attribute::get(fn() => $this->tanggal->toDateString() < static::batasBerlalu());
     }
 
     /** lewat | hari_ini | akan_datang, menurut tanggal show (zona Asia/Jakarta). */

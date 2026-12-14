@@ -45,6 +45,22 @@ return [
     ],
 
     /*
+    | Data diri tambahan di Profil (domisili, nomor WhatsApp, pekerjaan atau kuliah), diisi sukarela.
+    | - poin_per_data: poin untuk tiap data yang terisi PERTAMA kali (sekali per data; mengosongkan lalu mengisi lagi
+    |   tidak memberi poin lagi). Poin hanya masuk untuk anggota yang emailnya sudah terverifikasi.
+    | - kegiatan: pilihan "kegiatan utama" beserta label dan contoh isian kolom detailnya (dipakai form dan JavaScript).
+    */
+    'data_diri' => [
+        'poin_per_data' => 50,
+        'kegiatan' => [
+            'bekerja' => ['label' => 'Bekerja', 'label_detail' => 'Pekerjaanmu', 'contoh' => 'Contoh: Desainer grafis'],
+            'kuliah' => ['label' => 'Kuliah', 'label_detail' => 'Kampus dan jurusanmu', 'contoh' => 'Contoh: Universitas Indonesia, Ilmu Komunikasi'],
+            'bekerja_kuliah' => ['label' => 'Bekerja sambil kuliah', 'label_detail' => 'Pekerjaan dan kampusmu', 'contoh' => 'Contoh: Admin toko online, kuliah di Universitas Padjadjaran'],
+            'lainnya' => ['label' => 'Kegiatan lain', 'label_detail' => 'Kegiatan utamamu', 'contoh' => 'Contoh: Freelancer, wirausaha, atau ibu rumah tangga'],
+        ],
+    ],
+
+    /*
     | Check-in dengan lokasi. Lokasi WAJIB: acara hanya bisa check-in bila punya titik lokasi (CMS > Acara > Atur acara)
     | dan HP anggota berada di dalam radius titik itu. Acara tanpa titik tidak membuka check-in.
     | - radius_bawaan_m: radius bila petugas tidak mengisi (meter), selalu dijepit antara radius_min_m dan radius_maks_m.

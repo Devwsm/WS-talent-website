@@ -95,6 +95,45 @@ function escapeHtml(value) {
 }
 
 /**
+ * Isi popup konfirmasi yang membawa daftar rincian (data-confirm-daftar = JSON):
+ * [{ judul: "Jum, 30 Okt 2026", baris: [["Dihapus", "Nama acara"], ...] }, ...].
+ * Semua teks di-escape; daftar panjang bisa digulir di dalam popup. Tanpa atribut itu, popup memakai teks biasa.
+ */
+function isiKonfirmasi(form) {
+    const pesan =
+        form.dataset.confirmMessage ||
+        "Data yang dihapus tidak dapat dikembalikan.";
+    let daftar = [];
+
+    try {
+        daftar = JSON.parse(form.dataset.confirmDaftar || "[]");
+    } catch {
+        daftar = [];
+    }
+
+    if (!Array.isArray(daftar) || daftar.length === 0) {
+        return { text: pesan };
+    }
+
+    const butir = daftar
+        .map((item) => {
+            const baris = (Array.isArray(item.baris) ? item.baris : [])
+                .map(
+                    ([label, nilai]) =>
+                        `<p style="margin:2px 0"><b>${escapeHtml(label)}:</b> ${escapeHtml(nilai)}</p>`,
+                )
+                .join("");
+
+            return `<li style="padding:10px 12px;border:1px solid color-mix(in srgb, currentColor 18%, transparent);border-radius:12px"><p style="margin:0 0 4px;font-weight:700">${escapeHtml(item.judul)}</p>${baris}</li>`;
+        })
+        .join("");
+
+    return {
+        html: `<p>${escapeHtml(pesan)}</p><ul style="list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-height:45vh;overflow-y:auto;text-align:left;font-size:0.875rem">${butir}</ul>`,
+    };
+}
+
+/**
  * Show delete confirmation dialog.
  */
 window.confirmDelete = async function (form) {
@@ -103,9 +142,8 @@ window.confirmDelete = async function (form) {
         // Judul dan tombol bisa diganti per form (data-confirm-title / -button / -loading) untuk aksi yang bukan hapus.
         title: form.dataset.confirmTitle || "Hapus data?",
 
-        text:
-            form.dataset.confirmMessage ||
-            "Data yang dihapus tidak dapat dikembalikan.",
+        // Teks biasa, atau daftar rincian bila form membawa data-confirm-daftar.
+        ...isiKonfirmasi(form),
 
         icon: form.dataset.confirmIcon || "warning",
 
@@ -221,7 +259,8 @@ function showFlashMessages() {
  *
  * Atribut (di <form>, atau di tombol kirimnya bila satu form punya beberapa aksi): data-swal-confirm,
  * data-confirm-title, data-confirm-message, data-confirm-button, data-confirm-loading, data-confirm-icon
- * (warning|question|info), data-confirm-tone (bahaya = tombol merah), data-confirm-batal.
+ * (warning|question|info), data-confirm-tone (bahaya = tombol merah), data-confirm-batal, data-confirm-daftar
+ * (JSON rincian yang ditampilkan di bawah pesan, lihat isiKonfirmasi).
  */
 function initDeleteConfirmation() {
     document.addEventListener("submit", async (event) => {

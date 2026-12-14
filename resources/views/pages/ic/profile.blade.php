@@ -45,6 +45,43 @@
         </div>
     </div>
 
+    {{-- Data diri tambahan (domisili, nomor WhatsApp, pekerjaan atau kuliah): sukarela, tiap data yang terisi pertama kali
+         memberi poin (config inner_circle.data_diri). Formnya ada di popup modal-data-diri di bawah halaman. --}}
+    @php
+        $poinPerData = (int) config('inner_circle.data_diri.poin_per_data');
+        $kegiatan = config('inner_circle.data_diri.kegiatan');
+        $punyaDataDiri = collect($dataDiri)->contains(fn($d) => $d['terisi']);
+    @endphp
+    <h2 class="ic-judul-bagian" id="data-diri">Data dirimu</h2>
+    <div class="ic-panel ic-data-diri">
+        <p class="ic-bantuan">Isi data di bawah, boleh satu per satu. Setiap data yang kamu isi memberi
+            <b>+{{ ic_angka($poinPerData) }} poin</b> (hanya sekali per data). Datamu hanya bisa dilihat tim WSM.
+        </p>
+        @unless ($member->email_verified_at)
+            <p class="ic-bantuan"><b>Verifikasi emailmu dulu</b> supaya poinnya bisa masuk.</p>
+        @endunless
+
+        <ul class="ic-data-diri__daftar">
+            @foreach ($dataDiri as $d)
+                <li class="ic-data-diri__baris">
+                    <div>
+                        <small>{{ $d['label'] }}</small>
+                        <b class="{{ $d['terisi'] ? '' : 'is-kosong' }}">{{ $d['nilai'] ?? 'Belum diisi' }}</b>
+                    </div>
+                    @if ($d['poin_didapat'])
+                        <span class="ic-pil ic-pil--hijau"><i class="bi bi-check2" aria-hidden="true"></i>
+                            +{{ ic_angka($poinPerData) }} poin didapat</span>
+                    @else
+                        <span class="ic-pil ic-pil--kuning">+{{ ic_angka($poinPerData) }} poin</span>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+
+        <button type="button" class="ic-tombol ic-tombol--kecil" data-ic-modal-buka="modal-data-diri">
+            {{ $punyaDataDiri ? 'Ubah data diri' : 'Isi data diri' }}</button>
+    </div>
+
     <h2 class="ic-judul-bagian" id="riwayat">{{ ic_teks('profil.riwayat.judul') }}</h2>
     <div class="ic-panel ic-daftar ic-daftar--rapat">
         @forelse ($riwayat as $a)
@@ -128,8 +165,8 @@
 
                 {{-- Form tanpa isi tampak: foto terkirim otomatis oleh JavaScript begitu dipilih. Tanpa JavaScript,
                      tombol cadangan di bawah muncul lewat <noscript>. --}}
-                <form method="POST" action="{{ route('ic.profil.foto') }}" enctype="multipart/form-data" id="ic-foto-form"
-                    data-ic-sekali>
+                <form method="POST" action="{{ route('ic.profil.foto') }}" enctype="multipart/form-data"
+                    id="ic-foto-form" data-ic-sekali>
                     @csrf
                     <input type="file" id="ic-foto-input" name="foto" accept="image/jpeg,image/png,image/webp"
                         data-ic-maks-mb="{{ $maksFotoMb }}" hidden>
@@ -166,6 +203,72 @@
             @error('nama')
                 <p class="ic-galat" role="alert">{{ $message }}</p>
             @enderror
+            <div class="ic-aksi-form">
+                <button type="button" class="ic-tombol ic-tombol--terang" data-ic-modal-tutup>Batal</button>
+                <button type="submit" class="ic-tombol">Simpan</button>
+            </div>
+        </form>
+    </x-ic.modal>
+
+    {{-- Data dirimu: semua kolom boleh kosong (kosong = data dihapus). Label dan contoh kolom detail mengikuti pilihan
+         kegiatan (JavaScript di inner-circle.js); tanpa JavaScript, label dari server untuk pilihan tersimpan tetap benar. --}}
+    @php
+        $jenisDipilih = old('pekerjaan_jenis', $member->pekerjaan_jenis);
+        $labelAwal = 'Detail kegiatan (pekerjaan, atau kampus dan jurusanmu)';
+        $contohAwal = 'Pilih kegiatan utamamu dulu';
+        $labelDetail = $kegiatan[$jenisDipilih]['label_detail'] ?? $labelAwal;
+        $contohDetail = $kegiatan[$jenisDipilih]['contoh'] ?? $contohAwal;
+    @endphp
+    <x-ic.modal id="modal-data-diri" judul="Data dirimu" :eyebrow="'+' . ic_angka($poinPerData) . ' poin per data'" lembar :terbuka="$errors->hasAny(['domisili', 'no_wa', 'pekerjaan_jenis', 'pekerjaan_detail'])">
+        <form method="POST" action="{{ route('ic.profil.data') }}" data-ic-sekali novalidate>
+            @csrf
+            @method('PATCH')
+            <p class="ic-bantuan">Semua kolom boleh dikosongkan. Setiap data yang terisi untuk pertama kali memberi
+                +{{ ic_angka($poinPerData) }} poin.</p>
+
+            <label class="ic-label" for="data-domisili">Domisili: kota atau kabupaten tempat tinggalmu sekarang</label>
+            <input class="ic-input" type="text" id="data-domisili" name="domisili"
+                value="{{ old('domisili', $member->domisili) }}" maxlength="80" autocomplete="address-level2"
+                placeholder="Contoh: Bandung" @error('domisili') aria-invalid="true" @enderror>
+            <p class="ic-bantuan">Cukup nama kota atau kabupaten, tidak perlu alamat lengkap.</p>
+            @error('domisili')
+                <p class="ic-galat" role="alert">{{ $message }}</p>
+            @enderror
+
+            <label class="ic-label" for="data-wa">Nomor WhatsApp aktif</label>
+            <input class="ic-input" type="tel" inputmode="tel" id="data-wa" name="no_wa"
+                value="{{ old('no_wa', \App\Services\InnerCircle\DataDiriService::lokal($member->no_wa)) }}"
+                maxlength="20" autocomplete="tel" placeholder="Contoh: 081234567890"
+                @error('no_wa') aria-invalid="true" @enderror>
+            <p class="ic-bantuan">Nomor HP yang terdaftar di WhatsApp dan bisa dihubungi. Boleh diawali 08 atau +62.</p>
+            @error('no_wa')
+                <p class="ic-galat" role="alert">{{ $message }}</p>
+            @enderror
+
+            <label class="ic-label" for="data-kegiatan">Kegiatan utamamu saat ini</label>
+            <select class="ic-input" id="data-kegiatan" name="pekerjaan_jenis" data-ic-kegiatan
+                data-ic-label-awal="{{ $labelAwal }}" data-ic-contoh-awal="{{ $contohAwal }}"
+                @error('pekerjaan_jenis') aria-invalid="true" @enderror>
+                <option value="">Pilih salah satu</option>
+                @foreach ($kegiatan as $kunci => $k)
+                    <option value="{{ $kunci }}" data-label="{{ $k['label_detail'] }}"
+                        data-contoh="{{ $k['contoh'] }}" @selected($jenisDipilih === $kunci)>{{ $k['label'] }}</option>
+                @endforeach
+            </select>
+            @error('pekerjaan_jenis')
+                <p class="ic-galat" role="alert">{{ $message }}</p>
+            @enderror
+
+            <label class="ic-label" for="data-kegiatan-detail" data-ic-kegiatan-label>{{ $labelDetail }}</label>
+            <input class="ic-input" type="text" id="data-kegiatan-detail" name="pekerjaan_detail"
+                value="{{ old('pekerjaan_detail', $member->pekerjaan_detail) }}" maxlength="120"
+                placeholder="{{ $contohDetail }}" data-ic-kegiatan-detail
+                @error('pekerjaan_detail') aria-invalid="true" @enderror>
+            <p class="ic-bantuan">Pilih kegiatan utamamu di atas dulu, lalu tulis detailnya di kolom ini.</p>
+            @error('pekerjaan_detail')
+                <p class="ic-galat" role="alert">{{ $message }}</p>
+            @enderror
+
             <div class="ic-aksi-form">
                 <button type="button" class="ic-tombol ic-tombol--terang" data-ic-modal-tutup>Batal</button>
                 <button type="submit" class="ic-tombol">Simpan</button>

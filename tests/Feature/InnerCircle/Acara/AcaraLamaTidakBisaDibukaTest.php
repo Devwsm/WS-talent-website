@@ -53,13 +53,11 @@ class AcaraLamaTidakBisaDibukaTest extends TestCase
         $this->assertFalse($this->acara('2026-12-20', 'Depan')->sudah_berlalu);
     }
 
-    public function test_halaman_acara_lama_dialihkan_ke_daftar_acara_dengan_pesan(): void
+    public function test_halaman_acara_lama_tidak_ada_karena_tersembunyi_otomatis(): void
     {
         $lama = $this->acara('2026-12-10', 'Klub Lama');
 
-        $this->actingAs($this->anggota(), 'member')->get(route('ic.acara.detail', $lama->kode))
-            ->assertRedirect(route('ic.checkin'))
-            ->assertSessionHas('ic_toast_galat');
+        $this->actingAs($this->anggota(), 'member')->get(route('ic.acara.detail', $lama->kode))->assertNotFound();
     }
 
     public function test_antre_gl_acara_lama_ditolak(): void
@@ -67,7 +65,7 @@ class AcaraLamaTidakBisaDibukaTest extends TestCase
         $lama = $this->acara('2026-12-10', 'Klub Lama');
         $m = $this->anggota();
 
-        $this->actingAs($m, 'member')->post(route('ic.acara.gl.antri', $lama->kode))->assertRedirect(route('ic.checkin'));
+        $this->actingAs($m, 'member')->post(route('ic.acara.gl.antri', $lama->kode))->assertNotFound();
         $this->assertSame(0, ic_gl_antrean::count());
     }
 
@@ -111,13 +109,20 @@ class AcaraLamaTidakBisaDibukaTest extends TestCase
         $this->actingAs($m, 'member')->get(route('ic.acara.detail', $depan->kode))->assertOk();
     }
 
-    public function test_kartu_acara_lama_di_daftar_acara_tidak_bisa_diklik(): void
+    public function test_acara_lama_tidak_tampil_di_daftar_acara_dan_yang_dipaksa_tampil_tidak_bisa_diklik(): void
     {
         $lama = $this->acara('2026-12-10', 'Klub Lama');
         $depan = $this->acara('2026-12-20', 'Klub Depan');
+        $dipaksa = $this->acara('2026-12-09', 'Klub Dipaksa');
+        $dipaksa->forceFill(['tampil_anggota' => true])->save();
 
         $respons = $this->actingAs($this->anggota(), 'member')->get(route('ic.checkin'))->assertOk();
         $respons->assertSee(route('ic.acara.detail', $depan->kode), false);
+        // Acara lewat tersembunyi otomatis dari daftar.
+        $respons->assertDontSee('Klub Lama');
         $respons->assertDontSee(route('ic.acara.detail', $lama->kode), false);
+        // Yang sengaja dipaksa tampil admin tetap tidak bisa dibuka.
+        $respons->assertSee('Klub Dipaksa');
+        $respons->assertDontSee(route('ic.acara.detail', $dipaksa->kode), false);
     }
 }

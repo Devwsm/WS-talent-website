@@ -20,6 +20,7 @@ use App\Http\Controllers\InnerCircle\kontenPilihanController;
 use App\Http\Controllers\InnerCircle\kontenPrivasiController;
 use App\Http\Controllers\InnerCircle\kontenTampilanController;
 use App\Http\Controllers\InnerCircle\authController;
+use App\Http\Controllers\InnerCircle\dataDiriController;
 use App\Http\Controllers\InnerCircle\fotoProfilController;
 use App\Http\Controllers\InnerCircle\gameController;
 use App\Http\Controllers\InnerCircle\googleController;
@@ -154,6 +155,7 @@ Route::prefix('/innercircle')->middleware('icAktif')->name('ic.')->group(functio
         Route::post('/profil/foto', [fotoProfilController::class, 'simpan'])->name('profil.foto')->middleware('throttle:ic-foto');
         Route::delete('/profil/foto', [fotoProfilController::class, 'hapus'])->name('profil.foto.hapus')->middleware('throttle:ic-foto');
         Route::patch('/profil/nama', [akunController::class, 'ubahNama'])->name('profil.nama')->middleware('throttle:ic-akun');
+        Route::patch('/profil/data', [dataDiriController::class, 'simpan'])->name('profil.data')->middleware('throttle:ic-akun');
         Route::delete('/profil/akun', [akunController::class, 'hapus'])->name('akun.hapus')->middleware('throttle:ic-akun');
     });
 });

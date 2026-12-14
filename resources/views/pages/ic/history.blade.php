@@ -15,6 +15,7 @@
         <span class="ic-aktivitas__jenis ic-aktivitas__jenis--checkin">Check-in</span>
         <span class="ic-aktivitas__jenis ic-aktivitas__jenis--checkin-gl">Check-in GL</span>
         <span class="ic-aktivitas__jenis ic-aktivitas__jenis--game">Game</span>
+        <span class="ic-aktivitas__jenis ic-aktivitas__jenis--profil">Data profil</span>
         <span class="ic-aktivitas__jenis ic-aktivitas__jenis--manual">Poin dari tim</span>
         <span class="ic-aktivitas__jenis ic-aktivitas__jenis--hadiah">Penukaran hadiah</span>
         <span class="ic-aktivitas__jenis ic-aktivitas__jenis--koreksi">Koreksi</span>

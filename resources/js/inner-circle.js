@@ -1056,3 +1056,24 @@ document.querySelectorAll("[data-ic-muat-ulang-detik]").forEach((el) => {
 if (document.querySelector("[data-ic-hitung]")) {
     import("./ic-dompet.js");
 }
+
+// Profil, Data dirimu: label dan contoh isian kolom detail mengikuti kegiatan yang dipilih (bekerja, kuliah, ...).
+// Tanpa JavaScript, label dan contoh dari server tetap benar untuk pilihan yang sedang tersimpan.
+document.querySelectorAll("select[data-ic-kegiatan]").forEach((pilih) => {
+    const form = pilih.closest("form");
+    const label = form?.querySelector("[data-ic-kegiatan-label]");
+    const detail = form?.querySelector("[data-ic-kegiatan-detail]");
+    if (!label || !detail) return;
+
+    const awalLabel = pilih.dataset.icLabelAwal || label.textContent;
+    const awalContoh = pilih.dataset.icContohAwal || detail.placeholder;
+
+    const sesuaikan = () => {
+        const opsi = pilih.selectedOptions[0];
+        label.textContent = opsi?.dataset.label || awalLabel;
+        detail.placeholder = opsi?.dataset.contoh || awalContoh;
+    };
+
+    pilih.addEventListener("change", sesuaikan);
+    sesuaikan();
+});

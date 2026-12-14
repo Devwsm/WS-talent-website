@@ -202,7 +202,7 @@ class acaraAnggotaController extends Controller
 
     /**
      * Acara privat, acara tanpa venue, dan acara yang disembunyikan dari anggota (manual, atau otomatis karena
-     * bulannya sudah lewat) tidak punya halaman detail: sama seperti daftar acara. Kartu GL pemenang tetap bisa
+     * acaranya sudah lewat) tidak punya halaman detail: sama seperti daftar acara. Kartu GL pemenang tetap bisa
      * dibuka lewat kartu().
      */
     private function acara(string $kode): ic_event

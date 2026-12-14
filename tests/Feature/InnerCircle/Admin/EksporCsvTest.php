@@ -62,7 +62,7 @@ class EksporCsvTest extends TestCase
         $this->assertStringStartsWith("\xEF\xBB\xBF", $isi);
 
         $baris = $this->baris($isi);
-        $this->assertSame(['Kode', 'Nama', 'Email', 'Email terverifikasi', 'Daftar via', 'Google terhubung', 'Bergabung', 'Total poin', 'Jumlah check-in', 'Check-in terakhir', 'Status akun'], $baris[0]);
+        $this->assertSame(['Kode', 'Nama', 'Email', 'Email terverifikasi', 'Daftar via', 'Google terhubung', 'Bergabung', 'Total poin', 'Jumlah check-in', 'Check-in terakhir', 'Status akun', 'Domisili', 'Nomor WhatsApp (62...)', 'Pekerjaan atau kuliah'], $baris[0]);
         $this->assertCount(3, $baris); // judul + 2 anggota, lama ke baru
         $this->assertSame(['IC-00001', 'Ani', 'a@contoh.test', 'Ya', 'Manual (sandi)', 'Tidak'], array_slice($baris[1], 0, 6));
         $this->assertSame(['3', '1', 'Aktif'], [$baris[1][7], $baris[1][8], $baris[1][10]]);

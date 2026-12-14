@@ -161,6 +161,47 @@ class AcaraService
         return $kelompok;
     }
 
+    /**
+     * Isi popup konfirmasi "Rapikan acara kembar": satu butir per kelompok kembar, berisi tanggal, acara yang
+     * dipertahankan, yang akan dihapus, dan yang dilewati karena sudah dipakai anggota. Admin bisa memeriksa nama
+     * acaranya dulu sebelum menekan "Ya, rapikan". Kelompok yang tidak ada yang bisa dihapus tidak ditampilkan.
+     *
+     * @return array<int, array{judul: string, baris: array<int, array{0: string, 1: string}>}>
+     */
+    public function daftarKonfirmasiKembar(): array
+    {
+        $daftar = [];
+
+        foreach ($this->kelompokKembar() as $k) {
+            if ($k['bisa_hapus'] === []) {
+                continue;
+            }
+
+            $nama = fn(array $acara) => implode(', ', array_map(fn(ic_event $e) => $this->labelAcara($e), $acara));
+            $baris = [
+                ['Dipertahankan', $this->labelAcara($k['pertahankan'])],
+                ['Dihapus', $nama($k['bisa_hapus'])],
+            ];
+
+            if ($k['terkunci'] !== []) {
+                $baris[] = ['Tidak dihapus (sudah dipakai anggota)', $nama($k['terkunci'])];
+            }
+
+            $daftar[] = [
+                'judul' => $k['pertahankan']->tanggal->locale('id')->translatedFormat('D, j M Y'),
+                'baris' => $baris,
+            ];
+        }
+
+        return $daftar;
+    }
+
+    /** "Nama venue · Kota · KODE": kode ikut supaya dua acara kembar yang namanya persis sama tetap bisa dibedakan. */
+    private function labelAcara(ic_event $e): string
+    {
+        return collect([$e->venue ?: 'Tanpa nama venue', $e->kota, $e->kode])->filter()->implode(' · ');
+    }
+
     /** Skor sederhana: makin banyak pengaturan acara yang sudah diisi admin, makin tinggi. */
     private function kelengkapan(ic_event $e): int
     {

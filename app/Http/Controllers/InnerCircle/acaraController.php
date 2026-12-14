@@ -118,15 +118,19 @@ class acaraController extends Controller
      * Isi tombol Rapikan acara kembar: jumlah acara kembar yang akan dihapus dan yang dipertahankan karena sudah
      * dipakai anggota (check-in atau pendaftaran GL).
      *
-     * @return array{bisa: int, terkunci: int}
+     * `daftar` = nama acara per kelompok untuk popup konfirmasi (supaya admin bisa memeriksanya dulu).
+     *
+     * @return array{bisa: int, terkunci: int, daftar: array<int, array{judul: string, baris: array<int, array{0: string, 1: string}>}>}
      */
     private function ringkasKembar(): array
     {
-        $kelompok = app(AcaraService::class)->kelompokKembar();
+        $layanan = app(AcaraService::class);
+        $kelompok = $layanan->kelompokKembar();
 
         return [
             'bisa' => collect($kelompok)->sum(fn($k) => count($k['bisa_hapus'])),
             'terkunci' => collect($kelompok)->sum(fn($k) => count($k['terkunci'])),
+            'daftar' => $layanan->daftarKonfirmasiKembar(),
         ];
     }
 

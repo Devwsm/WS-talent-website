@@ -9,6 +9,7 @@
             'checkin' => 'Check-in',
             'checkin_gl' => 'Check-in GL',
             'game' => 'Game',
+            'profil' => 'Data profil',
             'manual' => 'Poin dari tim',
             'hadiah' => 'Penukaran hadiah',
             'koreksi' => 'Koreksi',

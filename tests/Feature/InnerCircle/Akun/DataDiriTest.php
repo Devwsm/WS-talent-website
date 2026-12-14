@@ -1,0 +1,259 @@
+<?php
+
+namespace Tests\Feature\InnerCircle\Akun;
+
+use App\Models\ic_poin;
+use App\Models\member;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/**
+ * Data diri tambahan di Profil: domisili, nomor WhatsApp, pekerjaan atau kuliah. Sukarela; tiap data yang terisi
+ * pertama kali memberi poin (sekali per data, hanya untuk email terverifikasi).
+ */
+class DataDiriTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function anggota(bool $terverifikasi = true): member
+    {
+        $m = member::create(['nama' => 'Budi Santoso', 'email' => 'a@contoh.test', 'password' => 'rahasia123']);
+        $m->kode_member = sprintf('IC-%05d', $m->id_member);
+        $m->email_verified_at = $terverifikasi ? now() : null;
+        $m->save();
+
+        return $m;
+    }
+
+    private function lengkap(array $ganti = []): array
+    {
+        return $ganti + [
+            'domisili' => 'Bandung',
+            'no_wa' => '0812-3456-7890',
+            'pekerjaan_jenis' => 'kuliah',
+            'pekerjaan_detail' => 'Universitas Padjadjaran, Teknik Informatika',
+        ];
+    }
+
+    private function kirim(member $m, array $data)
+    {
+        return $this->actingAs($m, 'member')->patch(route('ic.profil.data'), $data);
+    }
+
+    public function test_profil_menampilkan_panel_dan_form_dengan_kata_yang_jelas(): void
+    {
+        $html = $this->actingAs($this->anggota(), 'member')->get(route('ic.profil'))->assertOk()
+            ->assertSee('Data dirimu')
+            ->assertSee('+50 poin')
+            ->assertSee('Isi data diri')
+            ->assertSee('id="modal-data-diri"', false)
+            ->assertSee(route('ic.profil.data'), false)
+            // Label menyebut isi yang diminta, bukan sekadar nama kolom.
+            ->assertSee('Domisili: kota atau kabupaten tempat tinggalmu sekarang')
+            ->assertSee('Nomor WhatsApp aktif')
+            ->assertSee('Kegiatan utamamu saat ini')
+            ->assertSee('Bekerja sambil kuliah')
+            ->assertSee('Contoh: Bandung', false)
+            ->assertSee('Contoh: 081234567890', false)
+            ->getContent();
+
+        $this->assertSame(3, substr_count($html, 'ic-data-diri__baris"'));
+        $this->assertStringContainsString('Belum diisi', $html);
+    }
+
+    public function test_semua_data_terisi_memberi_poin_per_data_dan_nomor_disimpan_dalam_format_62(): void
+    {
+        $m = $this->anggota();
+
+        $this->kirim($m, $this->lengkap())
+            ->assertRedirect(route('ic.profil') . '#data-diri')
+            ->assertSessionHas('ic_toast', fn($t) => str_contains($t, '+150 poin'));
+
+        $m = $m->fresh();
+        $this->assertSame('Bandung', $m->domisili);
+        $this->assertSame('6281234567890', $m->no_wa);
+        $this->assertSame('kuliah', $m->pekerjaan_jenis);
+        $this->assertSame('Universitas Padjadjaran, Teknik Informatika', $m->pekerjaan_detail);
+        $this->assertSame(150, $m->poin_total);
+        $this->assertEqualsCanonicalizing(['domisili', 'no_wa', 'pekerjaan'], $m->profil_poin_dapat);
+
+        $baris = ic_poin::query()->where('member_id', $m->id_member)->where('sumber', 'profil')->get();
+        $this->assertCount(3, $baris);
+        $this->assertSame([50], $baris->pluck('jumlah')->unique()->values()->all());
+        $this->assertEqualsCanonicalizing(
+            ['Melengkapi data: Domisili', 'Melengkapi data: Nomor WhatsApp', 'Melengkapi data: Pekerjaan atau kuliah'],
+            $baris->pluck('judul')->all(),
+        );
+
+        // Profil menampilkan isinya dan menandai poinnya sudah didapat; riwayat memberi lencana "Data profil".
+        $this->actingAs($m, 'member')->get(route('ic.profil'))->assertOk()
+            ->assertSee('Bandung')->assertSee('+6281234567890')->assertSee('Kuliah: Universitas Padjadjaran')
+            ->assertSee('poin didapat')->assertSee('Ubah data diri')->assertSee('Data profil')
+            ->assertSee('value="081234567890"', false);
+    }
+
+    public function test_isi_sebagian_hanya_memberi_poin_untuk_data_yang_terisi(): void
+    {
+        $m = $this->anggota();
+
+        $this->kirim($m, ['domisili' => '  Kota   Bandung  '])->assertSessionHasNoErrors();
+
+        $m = $m->fresh();
+        $this->assertSame('Kota Bandung', $m->domisili);
+        $this->assertNull($m->no_wa);
+        $this->assertSame(50, $m->poin_total);
+        $this->assertSame(['domisili'], $m->profil_poin_dapat);
+
+        // Menyusul mengisi data lain: hanya data baru yang memberi poin.
+        $this->kirim($m, ['domisili' => 'Kota Bandung', 'no_wa' => '081234567890'])->assertSessionHasNoErrors();
+        $this->assertSame(100, $m->fresh()->poin_total);
+    }
+
+    public function test_poin_hanya_sekali_per_data_walau_dikosongkan_lalu_diisi_lagi(): void
+    {
+        $m = $this->anggota();
+        $this->kirim($m, $this->lengkap());
+        $this->assertSame(150, $m->fresh()->poin_total);
+
+        // Mengubah isi tidak memberi poin lagi.
+        $this->kirim($m, $this->lengkap(['domisili' => 'Jakarta']));
+        $this->assertSame(150, $m->fresh()->poin_total);
+
+        // Mengosongkan semua: data terhapus, poin yang sudah didapat tetap.
+        $this->kirim($m, [])->assertSessionHasNoErrors();
+        $kosong = $m->fresh();
+        $this->assertNull($kosong->domisili);
+        $this->assertNull($kosong->no_wa);
+        $this->assertNull($kosong->pekerjaan_jenis);
+        $this->assertNull($kosong->pekerjaan_detail);
+        $this->assertSame(150, $kosong->poin_total);
+
+        // Mengisi lagi: tidak ada poin tambahan dan tidak ada baris buku besar baru.
+        $this->kirim($m, $this->lengkap());
+        $this->assertSame(150, $m->fresh()->poin_total);
+        $this->assertSame(3, ic_poin::query()->where('sumber', 'profil')->count());
+    }
+
+    /** Satu kasus per tes: rute ini dibatasi 5 permintaan per menit, jadi kasus tidak boleh ditumpuk di satu tes. */
+    public static function tulisanNomorWa(): array
+    {
+        return [
+            'lokal' => ['081234567890'],
+            'spasi' => ['0812 3456 7890'],
+            'plus 62' => ['+62 812-3456-7890'],
+            '62' => ['6281234567890'],
+            'tanpa nol' => ['81234567890'],
+            'kurung dan titik' => ['(0812) 3456.7890'],
+        ];
+    }
+
+    #[DataProvider('tulisanNomorWa')]
+    public function test_nomor_whatsapp_dirapikan_dari_berbagai_cara_menulis(string $tulisan): void
+    {
+        $m = $this->anggota();
+
+        $this->kirim($m, ['no_wa' => $tulisan])->assertSessionHasNoErrors();
+
+        $this->assertSame('6281234567890', $m->fresh()->no_wa);
+    }
+
+    public static function isianTidakValid(): array
+    {
+        return [
+            'nomor terlalu pendek' => [['no_wa' => '12345'], 'no_wa'],
+            'nomor bukan HP (awalan 07)' => [['no_wa' => '0712345678901'], 'no_wa'],
+            'nomor berisi huruf' => [['no_wa' => '08123abc7890'], 'no_wa'],
+            'nomor 0812345' => [['no_wa' => '0812345'], 'no_wa'],
+            'domisili berisi tag' => [['domisili' => '<script>alert(1)</script>'], 'domisili'],
+            'domisili 81 karakter' => [['domisili' => str_repeat('a', 81)], 'domisili'],
+            'kegiatan tidak dikenal' => [['pekerjaan_jenis' => 'astronot', 'pekerjaan_detail' => 'Bulan'], 'pekerjaan_jenis'],
+            'detail 121 karakter' => [['pekerjaan_jenis' => 'bekerja', 'pekerjaan_detail' => str_repeat('a', 121)], 'pekerjaan_detail'],
+        ];
+    }
+
+    #[DataProvider('isianTidakValid')]
+    public function test_data_yang_tidak_valid_ditolak_dan_tidak_disimpan(array $data, string $kolomGalat): void
+    {
+        $m = $this->anggota();
+
+        $this->kirim($m, $data)->assertSessionHasErrors($kolomGalat);
+
+        $m = $m->fresh();
+        $this->assertNull($m->no_wa);
+        $this->assertNull($m->domisili);
+        $this->assertNull($m->pekerjaan_jenis);
+        $this->assertSame(0, $m->poin_total);
+    }
+
+    public function test_kegiatan_dan_detailnya_harus_diisi_berpasangan(): void
+    {
+        $m = $this->anggota();
+
+        $this->kirim($m, ['pekerjaan_jenis' => 'bekerja'])
+            ->assertSessionHasErrors(['pekerjaan_detail' => 'Tulis detailnya: pekerjaan atau kampus dan jurusanmu.']);
+        $this->kirim($m, ['pekerjaan_detail' => 'Desainer grafis'])
+            ->assertSessionHasErrors(['pekerjaan_jenis' => 'Pilih dulu kegiatan utamamu: bekerja, kuliah, atau lainnya.']);
+
+        $this->assertSame(0, $m->fresh()->poin_total);
+
+        $this->kirim($m, ['pekerjaan_jenis' => 'bekerja', 'pekerjaan_detail' => 'Desainer grafis'])->assertSessionHasNoErrors();
+        $this->assertSame(50, $m->fresh()->poin_total);
+    }
+
+    public function test_galat_validasi_membuka_lagi_popup_dan_mempertahankan_isian(): void
+    {
+        $m = $this->anggota();
+
+        $this->actingAs($m, 'member')->from(route('ic.profil'))
+            ->patch(route('ic.profil.data'), ['domisili' => 'Bandung', 'no_wa' => '0812'])
+            ->assertRedirect(route('ic.profil'));
+
+        $this->actingAs($m, 'member')->get(route('ic.profil'))->assertOk()
+            ->assertSee('Nomor WhatsApp tidak valid. Tulis nomor HP Indonesia yang aktif di WhatsApp, contoh: 081234567890.')
+            ->assertSee('id="modal-data-diri"', false)
+            ->assertSee('data-ic-buka-awal', false)
+            ->assertSee('value="Bandung"', false)
+            ->assertSee('value="0812"', false);
+    }
+
+    public function test_email_belum_terverifikasi_boleh_menyimpan_tapi_poin_menunggu_verifikasi(): void
+    {
+        $m = $this->anggota(false);
+
+        $this->kirim($m, $this->lengkap())
+            ->assertSessionHas('ic_toast', fn($t) => str_contains($t, 'Verifikasi emailmu dulu'));
+
+        $m = $m->fresh();
+        $this->assertSame('Bandung', $m->domisili);
+        $this->assertSame(0, $m->poin_total);
+        $this->assertNull($m->profil_poin_dapat);
+
+        // Sesudah verifikasi, menyimpan lagi memberi poinnya.
+        $m->forceFill(['email_verified_at' => now()])->save();
+        $this->kirim($m, $this->lengkap())->assertSessionHas('ic_toast', fn($t) => str_contains($t, '+150 poin'));
+        $this->assertSame(150, $m->fresh()->poin_total);
+    }
+
+    public function test_butuh_login(): void
+    {
+        $this->patch(route('ic.profil.data'), $this->lengkap())->assertRedirect(route('ic.masuk'));
+    }
+
+    public function test_cms_menampilkan_data_diri_di_detail_anggota_dan_ekspor_csv(): void
+    {
+        $m = $this->anggota();
+        $this->kirim($m, $this->lengkap());
+
+        $admin = $this->withSession(['login' => true, 'user' => 'admin']);
+        $admin->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()
+            ->assertSee('Bandung')
+            ->assertSee('https://wa.me/6281234567890', false)
+            ->assertSee('+6281234567890')
+            ->assertSee('Kuliah: Universitas Padjadjaran, Teknik Informatika')
+            ->assertSee('Melengkapi data profil');
+
+        $csv = $this->withSession(['login' => true, 'user' => 'admin'])->get(route('ic.admin.anggota.ekspor'))->streamedContent();
+        $this->assertStringContainsString('Bandung;6281234567890;"Kuliah: Universitas Padjadjaran, Teknik Informatika"', str_replace("\r\n", "\n", $csv));
+    }
+}

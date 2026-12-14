@@ -9,6 +9,7 @@
             'checkin' => 'Check-in',
             'manual' => 'Poin manual',
             'koreksi' => 'Koreksi admin',
+            'profil' => 'Melengkapi data profil',
             'tukar' => 'Poin ditahan (tukar hadiah)',
             'kembali' => 'Poin dikembalikan',
         ];
@@ -128,6 +129,35 @@
                         <dt class="text-xs uppercase tracking-widest text-white/40">Check-in terakhir</dt>
                         <dd class="mt-1 font-semibold">
                             {{ $anggota->terakhir_checkin ? $anggota->terakhir_checkin->locale('id')->translatedFormat('j M Y') : '—' }}
+                        </dd>
+                    </div>
+                </dl>
+
+                {{-- Data diri tambahan yang diisi anggota sendiri di Profil (sukarela). Nomor WhatsApp membuka chat langsung. --}}
+                <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                    <div class="rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">
+                        <dt class="text-xs uppercase tracking-widest text-white/40">Domisili</dt>
+                        <dd class="mt-1 font-semibold wrap-anywhere">{{ $anggota->domisili ?: '—' }}</dd>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">
+                        <dt class="text-xs uppercase tracking-widest text-white/40">Nomor WhatsApp</dt>
+                        <dd class="mt-1 font-semibold wrap-anywhere">
+                            @if ($anggota->no_wa)
+                                <a href="https://wa.me/{{ $anggota->no_wa }}" target="_blank" rel="noopener noreferrer"
+                                    class="underline underline-offset-2 hover:text-white/80">+{{ $anggota->no_wa }}</a>
+                            @else
+                                —
+                            @endif
+                        </dd>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">
+                        <dt class="text-xs uppercase tracking-widest text-white/40">Pekerjaan atau kuliah</dt>
+                        <dd class="mt-1 font-semibold wrap-anywhere">
+                            @if ($anggota->dataDiriTerisi('pekerjaan'))
+                                {{ $anggota->pekerjaan_label ? $anggota->pekerjaan_label . ': ' : '' }}{{ $anggota->pekerjaan_detail }}
+                            @else
+                                —
+                            @endif
                         </dd>
                     </div>
                 </dl>
