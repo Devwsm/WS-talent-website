@@ -4290,6 +4290,99 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     color: #032f55;
 }
 
+/* Data diri di kartu member: tiap baris tautan ke bagian "Data dirimu". */
+.ic-kartu-data {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.ic-kartu-data li {
+    min-width: 0;
+}
+.ic-kartu-data__tautan {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    min-height: 56px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.62);
+    color: #032f55;
+    text-decoration: none;
+}
+.ic-kartu-data__tautan:hover {
+    background: rgba(255, 255, 255, 0.9);
+}
+.ic-kartu-data__tautan > span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+.ic-kartu-data__tautan small {
+    font-size: 11px;
+    font-weight: 700;
+    color: #1d4668;
+}
+/* Isian panjang (mis. nama kampus) dipotong satu baris; lengkapnya ada di bagian Data dirimu. */
+.ic-kartu-data__tautan b {
+    overflow: hidden;
+    font-size: 14px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.ic-kartu-data__tautan.is-kosong {
+    border: 1px dashed #05467c;
+}
+.ic-kartu-data__tautan.is-kosong b {
+    font-weight: 600;
+    color: #1d4668;
+}
+#data-diri {
+    scroll-margin-top: 16px;
+}
+/* Jarak baris data diri ke baris statistik disamakan dengan jarak antarkotak (10px), bukan jarak antarbagian kartu. */
+.ic-kartu-anggota__statistik + .ic-kartu-data {
+    margin-top: -12px;
+}
+/* Kolom selalu penuh: tiga atau satu, tidak pernah menyisakan satu kotak sendirian dengan ruang kosong di sebelahnya. */
+@media (max-width: 700px) {
+    .ic-kartu-data {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 480px) {
+    .ic-kartu-anggota--detail .ic-kartu-anggota__statistik {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* Status memakai satu baris penuh. */
+    .ic-kartu-anggota--detail .ic-kartu-anggota__statistik > div:last-child {
+        grid-column: 1 / -1;
+    }
+    /* Jarak antarbagian kartu di HP 18px, jadi selisihnya 8px. */
+    .ic-kartu-anggota__statistik + .ic-kartu-data {
+        margin-top: -8px;
+    }
+}
+@media (max-width: 360px) {
+    /* "KARTU KEANGGOTAAN DIGITAL" tetap satu baris di layar 320px. */
+    .ic-app .ic-kartu-anggota--detail .ic-sub {
+        letter-spacing: 0.06em;
+    }
+}
+/* Gulir halus saat data di kartu (atau saldo poin) diketuk; dimatikan bila pengguna mengurangi gerakan. */
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.ic-kartu-anggota--detail) {
+        scroll-behavior: smooth;
+    }
+}
+
 @media (max-width: 480px) {
     .ic-kartu-anggota--detail {
         gap: 18px;

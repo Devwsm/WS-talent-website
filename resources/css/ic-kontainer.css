@@ -348,20 +348,20 @@
 @container ic-panel (max-width: 780px) {
     .ic-replika--halaman .ic-hero {
         background:
-                radial-gradient(
-                    120% 70% at 0% 100%,
-                    rgba(255, 255, 255, 0.9) 0%,
-                    rgba(255, 255, 255, 0) 55%
-                ),
-                linear-gradient(150deg, #def6ff 0%, #c9eefc 62%, #7fb4d8 100%);
+            radial-gradient(
+                120% 70% at 0% 100%,
+                rgba(255, 255, 255, 0.9) 0%,
+                rgba(255, 255, 255, 0) 55%
+            ),
+            linear-gradient(150deg, #def6ff 0%, #c9eefc 62%, #7fb4d8 100%);
     }
     .ic-replika--halaman .ic-event {
         background: linear-gradient(
-                90deg,
-                #f1fbff 0%,
-                #d6f4ff calc(100% - 84px),
-                #17629a 100%
-            );
+            90deg,
+            #f1fbff 0%,
+            #d6f4ff calc(100% - 84px),
+            #17629a 100%
+        );
     }
     .ic-replika--halaman .ic-event__isi {
         padding-right: 10px;
@@ -392,6 +392,32 @@
         right: 0;
         bottom: -24px;
         font-size: 96px;
+    }
+}
+@container ic-panel (max-width: 700px) {
+    .ic-replika--halaman .ic-kartu-data {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@container ic-panel (max-width: 480px) {
+    .ic-replika--halaman
+        .ic-kartu-anggota--detail
+        .ic-kartu-anggota__statistik {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ic-replika--halaman
+        .ic-kartu-anggota--detail
+        .ic-kartu-anggota__statistik
+        > div:last-child {
+        grid-column: 1 / -1;
+    }
+    .ic-replika--halaman .ic-kartu-anggota__statistik + .ic-kartu-data {
+        margin-top: -8px;
+    }
+}
+@container ic-panel (max-width: 360px) {
+    .ic-replika--halaman .ic-kartu-anggota--detail .ic-sub {
+        letter-spacing: 0.06em;
     }
 }
 @container ic-panel (max-width: 480px) {

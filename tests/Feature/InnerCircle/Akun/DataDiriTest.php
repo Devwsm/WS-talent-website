@@ -343,4 +343,19 @@ class DataDiriTest extends TestCase
             ->getContent();
         $this->assertMatchesRegularExpression('/<option value="__lainnya"\s+selected>/', $html);
     }
+
+    public function test_kartu_member_menampilkan_data_diri_yang_menaut_ke_bagiannya(): void
+    {
+        $m = $this->anggota();
+
+        $html = $this->actingAs($m, 'member')->get(route('ic.profil'))->assertOk()->getContent();
+        $this->assertSame(3, substr_count($html, 'href="#data-diri"'));
+        $this->assertSame(3, substr_count($html, 'ic-kartu-data__tautan is-kosong'));
+
+        $this->kirim($m, ['domisili' => 'Kota Bekasi']);
+
+        $html = $this->actingAs($m->fresh(), 'member')->get(route('ic.profil'))->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, 'ic-kartu-data__tautan is-kosong'));
+        $this->assertMatchesRegularExpression('/<small>Domisili<\/small>\s*<b>Kota Bekasi<\/b>/', $html);
+    }
 }
