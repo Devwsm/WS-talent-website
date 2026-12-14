@@ -331,6 +331,7 @@ class memberController extends Controller
             'member' => $anggota,
             'maksFotoMb' => config('inner_circle.foto_profil_maks_kb') / 1024,
             'dataDiri' => app(DataDiriService::class)->ringkasan($anggota),
+            'statistikKartu' => $this->statistikKartu($anggota),
             'metrik' => (object) [
                 'total_poin' => $anggota->poin_total,
                 'tahap_terbuka' => $rewards->filter(fn($r) => $r->status_member === 'terbuka')->count(),
@@ -340,6 +341,28 @@ class memberController extends Controller
             'riwayat' => $this->riwayatAktivitas($anggota, 5),
             'klaim' => $pengajuan->all(),
         ]);
+    }
+
+    /**
+     * Angka keanggotaan di kartu member. GL hanya dihitung setelah hasilnya boleh dilihat anggota
+     * (GlService::statusTampil), supaya pemenang tidak bocor lewat angka sebelum pengumuman.
+     *
+     * @return array<string, int>
+     */
+    private function statistikKartu(member $anggota): array
+    {
+        $gl = app(GlService::class);
+
+        return [
+            'Acara dihadiri' => $anggota->poin()->where('sumber', 'checkin')->count(),
+            'GL didapat' => ic_gl_antrean::query()->with('event')
+                ->where('member_id', $anggota->getKey())
+                ->where('status', ic_gl_antrean::MENANG)
+                ->get()
+                ->filter(fn(ic_gl_antrean $baris) => $gl->statusTampil($baris) === ic_gl_antrean::MENANG)
+                ->count(),
+            'Kenangan dibagikan' => $anggota->kenangan()->tayang()->count(),
+        ];
     }
 
     /**

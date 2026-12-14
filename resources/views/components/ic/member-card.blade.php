@@ -1,6 +1,6 @@
-@props(['member', 'detail' => false, 'dataDiri' => []])
-{{-- Kartu member. Beranda memakai bentuk ringkas; Profil memakai `detail`: satu kartu berisi foto, nama, email, Member ID,
-     tanggal bergabung, status akun, dan data diri (ketuk = gulir ke bagian isinya), dengan satu tombol pensil yang membuka popup "Ubah profil" (foto dan nama). --}}
+@props(['member', 'detail' => false, 'dataDiri' => [], 'statistik' => []])
+{{-- Kartu member. Beranda memakai bentuk ringkas; Profil memakai `detail`: kartu eksklusif berisi identitas, angka
+     keanggotaan, dan data diri (ketuk = gulir ke bagian isinya), dengan pensil yang membuka popup "Ubah profil". --}}
 <div class="ic-kartu-anggota {{ $detail ? 'ic-kartu-anggota--detail' : '' }}">
     <div class="ic-kartu-anggota__kepala">
         <div>
@@ -23,40 +23,48 @@
             <div class="ic-kartu-anggota__data">
                 <p class="ic-kartu-anggota__nama">{{ $member->nama }}</p>
                 <small class="ic-kartu-anggota__email">{{ $member->email }}</small>
-            </div>
-        </div>
-        <dl class="ic-kartu-anggota__statistik">
-            <div>
-                <dt>ID anggota</dt>
-                <dd class="ic-kartu-anggota__id">{{ $member->kode_member }}</dd>
-            </div>
-            <div>
-                <dt>Bergabung</dt>
-                <dd>{{ $member->created_at?->locale('id')->translatedFormat('M Y') }}</dd>
-            </div>
-            <div>
-                <dt>Status</dt>
-                <dd>
+                <span class="ic-kartu-anggota__status">
                     @if ($member->email_verified_at)
                         <i class="bi bi-patch-check-fill" aria-hidden="true"></i> Terverifikasi
                     @else
                         Belum verifikasi
                     @endif
-                </dd>
+                </span>
+            </div>
+        </div>
+
+        <dl class="ic-kartu-nomor">
+            <div>
+                <dt>ID anggota</dt>
+                <dd>{{ $member->kode_member }}</dd>
+            </div>
+            <div>
+                <dt>Anggota sejak</dt>
+                <dd>{{ $member->created_at?->locale('id')->translatedFormat('M Y') }}</dd>
             </div>
         </dl>
+
+        @if ($statistik)
+            <dl class="ic-kartu-angka">
+                @foreach ($statistik as $label => $angka)
+                    <div>
+                        <dt>{{ $label }}</dt>
+                        <dd>{{ ic_angka($angka) }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        @endif
+
         @if ($dataDiri)
             <ul class="ic-kartu-data" aria-label="Data diri">
                 @foreach ($dataDiri as $d)
                     <li>
                         <a class="ic-kartu-data__tautan {{ $d['terisi'] ? '' : 'is-kosong' }}" href="#data-diri">
-                            <i class="bi {{ ['domisili' => 'bi-geo-alt-fill', 'no_wa' => 'bi-whatsapp', 'pekerjaan' => 'bi-briefcase-fill'][$d['kunci']] }}"
-                                aria-hidden="true"></i>
                             <span>
                                 <small>{{ ['domisili' => 'Domisili', 'no_wa' => 'WhatsApp', 'pekerjaan' => 'Kegiatan'][$d['kunci']] }}</small>
                                 <b>{{ $d['nilai'] ?? 'Belum diisi' }}</b>
                             </span>
-                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
                         </a>
                     </li>
                 @endforeach

@@ -358,4 +358,13 @@ class DataDiriTest extends TestCase
         $this->assertSame(2, substr_count($html, 'ic-kartu-data__tautan is-kosong'));
         $this->assertMatchesRegularExpression('/<small>Domisili<\/small>\s*<b>Kota Bekasi<\/b>/', $html);
     }
+
+    public function test_kartu_member_menampilkan_angka_keanggotaan(): void
+    {
+        $html = $this->actingAs($this->anggota(), 'member')->get(route('ic.profil'))->assertOk()->getContent();
+
+        foreach (['Acara dihadiri', 'GL didapat', 'Kenangan dibagikan'] as $label) {
+            $this->assertMatchesRegularExpression('/<dt>' . $label . '<\/dt>\s*<dd>0<\/dd>/', $html);
+        }
+    }
 }

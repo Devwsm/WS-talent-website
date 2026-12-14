@@ -7,7 +7,7 @@
     <h1 class="ic-judul">Profil Saya<span>.</span></h1>
 
     {{-- Satu kartu member: foto, nama, Member ID, email, saldo. Pensil di kartu membuka popup Ubah profil (di bawah). --}}
-    <x-ic.member-card :member="$member" :data-diri="$dataDiri" detail />
+    <x-ic.member-card :member="$member" :data-diri="$dataDiri" :statistik="$statistikKartu ?? []" detail />
 
     {{-- Dompet poin: saldo jadi kartu dompet (tekan = turun ke Riwayat aktivitas); dua kartu kecil di bawahnya
          membuka halaman Hadiah. --}}

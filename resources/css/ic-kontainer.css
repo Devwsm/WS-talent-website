@@ -394,43 +394,9 @@
         font-size: 96px;
     }
 }
-@container ic-panel (max-width: 700px) {
-    .ic-replika--halaman .ic-kartu-data {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
 @container ic-panel (max-width: 480px) {
-    .ic-replika--halaman
-        .ic-kartu-anggota--detail
-        .ic-kartu-anggota__statistik {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .ic-replika--halaman
-        .ic-kartu-anggota--detail
-        .ic-kartu-anggota__statistik
-        > div:last-child {
-        grid-column: 1 / -1;
-    }
-    .ic-replika--halaman .ic-kartu-anggota__statistik + .ic-kartu-data {
-        margin-top: -8px;
-    }
-}
-@container ic-panel (max-width: 360px) {
-    .ic-replika--halaman .ic-kartu-anggota--detail .ic-sub {
-        letter-spacing: 0.06em;
-    }
-}
-@container ic-panel (max-width: 480px) {
-    .ic-replika--halaman .ic-kartu-anggota--detail {
-        gap: 18px;
-        padding: 20px;
-        border-radius: 24px;
-    }
     .ic-replika--halaman .ic-kartu-anggota__profil {
         gap: 14px;
-    }
-    .ic-replika--halaman .ic-kartu-anggota--detail .ic-kartu-anggota__nama {
-        font-size: 25px;
     }
     .ic-replika--halaman .ic-avatar--kartu {
         width: 70px;
@@ -442,13 +408,39 @@
         height: 24px;
         border-width: 2px;
     }
-    .ic-replika--halaman .ic-kartu-anggota__statistik > div {
-        padding: 10px 12px;
-    }
     .ic-replika--halaman .ic-profil-ubah {
         flex-direction: column;
         align-items: flex-start;
         gap: 14px;
+    }
+}
+@container ic-panel (max-width: 700px) {
+    .ic-replika--halaman .ic-kartu-data {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .ic-replika--halaman .ic-kartu-data li + li {
+        border-top: 1px solid var(--kartu-garis);
+    }
+}
+@container ic-panel (max-width: 480px) {
+    .ic-replika--halaman .ic-kartu-anggota--detail {
+        gap: 18px;
+        padding: 24px 22px;
+        border-radius: 24px;
+    }
+    .ic-replika--halaman .ic-kartu-anggota--detail::before {
+        border-radius: 17px;
+    }
+    .ic-replika--halaman .ic-kartu-anggota--detail .ic-kartu-anggota__nama {
+        font-size: 24px;
+    }
+    .ic-replika--halaman .ic-kartu-angka dd {
+        font-size: 24px;
+    }
+}
+@container ic-panel (max-width: 360px) {
+    .ic-replika--halaman .ic-kartu-anggota--detail .ic-sub {
+        letter-spacing: 0.06em;
     }
 }
 .ic-replika--halaman .ic-gk__isi {
