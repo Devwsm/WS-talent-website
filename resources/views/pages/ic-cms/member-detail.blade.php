@@ -133,6 +133,21 @@
                     </div>
                 </dl>
 
+                {{-- Waktu online (30 hari terakhir). Hanya tampil di halaman ini dan Analisis anggota. --}}
+                <dl class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                    @foreach ([
+            'Terakhir online' => $online['terakhir']?->locale('id')->translatedFormat('j M Y, H.i') ?? '—',
+            'Hari aktif (30 hari)' => $online['hariAktif'],
+            'Menit aktif (30 hari)' => ic_angka($online['menit']),
+            'Jam tersering' => $online['jam'] ? implode(', ', array_map(fn($j) => sprintf('%02d.00', $j), $online['jam'])) : '—',
+        ] as $label => $nilai)
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">
+                            <dt class="text-xs uppercase tracking-widest text-white/40">{{ $label }}</dt>
+                            <dd class="mt-1 font-semibold">{{ $nilai }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+
                 {{-- Data diri tambahan yang diisi anggota sendiri di Profil (sukarela). Nomor WhatsApp membuka chat langsung. --}}
                 <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                     <div class="rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">

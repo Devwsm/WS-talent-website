@@ -266,16 +266,7 @@
                     <i class="bi bi-chevron-down text-white/50 transition-transform group-open:rotate-180"
                         aria-hidden="true"></i>
                 </summary>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch px-4 pb-4 md:px-6 md:pb-6">
-                    @component('components.cms.card', [
-                        'title' => 'Pendaftaran per minggu',
-                        'icon' => 'bi-person-plus-fill',
-                        'href' => route('ic.admin.anggota'),
-                    ])
-                        <x-ic-cms.bar-chart :data="$tren->pendaftaran" satuan="pendaftar" kosong="Belum ada pendaftaran." />
-                        <p class="text-xs text-white/30 mt-3">12 minggu terakhir, Senin sampai Minggu.</p>
-                    @endcomponent
-
+                <div class="px-4 pb-4 md:px-6 md:pb-6">
                     @component('components.cms.card', [
                         'title' => 'Check-in per acara',
                         'icon' => 'bi-geo-alt-fill',

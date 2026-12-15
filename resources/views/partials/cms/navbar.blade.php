@@ -89,6 +89,26 @@
             ];
         }
 
+        if (isset($navLinks['anggota'])) {
+            $aktifAnalisis = request()->routeIs('ic.admin.anggota.analisis');
+            $navLinks['anggota']['anak'] = [
+                [
+                    'label' => 'Daftar anggota',
+                    'icon' => 'bi-person-lines-fill',
+                    'href' => route('ic.admin.anggota'),
+                    'aktif' => request()->routeIs('ic.admin.anggota*') && !$aktifAnalisis,
+                    'lencana' => $navLinks['anggota']['lencana'] ?? 0,
+                ],
+                [
+                    'label' => 'Analisis anggota',
+                    'icon' => 'bi-bar-chart-line-fill',
+                    'href' => route('ic.admin.anggota.analisis'),
+                    'aktif' => $aktifAnalisis,
+                    'lencana' => 0,
+                ],
+            ];
+        }
+
         // Sub-halaman Konten: semua bagian teks dan pengaturan, dikelompokkan seperti bar chip di halaman Konten.
         // Game punya menu sendiri, jadi tidak diulang di sini.
         if (isset($navLinks['konten'])) {

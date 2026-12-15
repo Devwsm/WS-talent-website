@@ -90,9 +90,8 @@ class adminController extends Controller
                 'pengumuman_tayang' => ic_broadcast::query()->tayang()->count(),
                 'kenangan_tayang' => ic_memory::query()->tayang()->count(),
             ],
-            // Grafik tren: pendaftaran per minggu (12 minggu) dan check-in per acara (8 acara terakhir).
+            // Grafik tren: check-in per acara (8 acara terakhir). Pendaftaran per minggu ada di Analisis anggota.
             'tren' => (object) [
-                'pendaftaran' => $tren->pendaftaranMingguan(12, $sekarang),
                 'checkin' => $tren->checkinPerAcara(8, $sekarang),
             ],
             'anggotaBaru' => member::query()->orderByDesc('id_member')->limit(3)->get(),
@@ -238,6 +237,7 @@ class adminController extends Controller
 
         return $this->tampil('member-detail', [
             'anggota' => $anggota,
+            'online' => app(\App\Services\InnerCircle\AnalisisAnggota::class)->onlineAnggota($anggota),
             'riwayat' => $this->susunRiwayat($request, $poin, $gl, $checkinPerAcara, $jenis),
             'jenisRiwayat' => $jenis,
             'jumlahPoin' => $poin->count(),

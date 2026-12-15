@@ -57,3 +57,10 @@ Schedule::call(fn() => app(PenjadwalService::class)->bersihkanAcaraLama())
     ->dailyAt('03:30')
     ->withoutOverlapping(30)
     ->when(fn() => config('inner_circle.aktif'));
+
+// Data jam online anggota hanya disimpan 90 hari (ic_aktivitas_online::SIMPAN_HARI).
+Schedule::call(fn() => \App\Models\ic_aktivitas_online::bersihkanLama())
+    ->name('ic:bersih-online')
+    ->dailyAt('03:45')
+    ->withoutOverlapping(30)
+    ->when(fn() => config('inner_circle.aktif'));

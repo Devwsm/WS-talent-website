@@ -11,6 +11,7 @@ use App\Http\Controllers\InnerCircle\acaraPemeriksaanController;
 use App\Http\Controllers\InnerCircle\pemeriksaanController;
 use App\Http\Controllers\InnerCircle\adminController;
 use App\Http\Controllers\InnerCircle\akunController;
+use App\Http\Controllers\InnerCircle\analisisAnggotaController;
 use App\Http\Controllers\InnerCircle\emailAdminController;
 use App\Http\Controllers\InnerCircle\kontenController;
 use App\Http\Controllers\InnerCircle\kontenAturanController;
@@ -106,7 +107,7 @@ Route::prefix('/innercircle')->middleware('icAktif')->name('ic.')->group(functio
     Route::get('/google/masuk', [googleController::class, 'mulai'])->name('google.masuk')->middleware('throttle:ic-google');
     Route::get('/google/callback', [googleController::class, 'callback'])->name('google.callback')->middleware('throttle:ic-google');
 
-    Route::middleware(['auth:member', 'icSesi'])->group(function () {
+    Route::middleware(['auth:member', 'icSesi', 'icOnline'])->group(function () {
         Route::post('/keluar', [authController::class, 'keluar'])->name('keluar');
 
         // Verifikasi email (akun yang daftar dengan kata sandi): tautan bertanda tangan dari email, wajib dibuka saat
@@ -182,6 +183,7 @@ Route::prefix('/dashboard')->middleware(['cekLogin', 'catatAktivitas'])->group(f
             Route::delete('/error', [logController::class, 'bersihkanSelesai'])->name('error.bersihkan')->middleware('throttle:admin-aksi-kecil');
         });
         Route::get('/anggota', [adminController::class, 'anggota'])->name('anggota');
+        Route::get('/anggota/analisis', [analisisAnggotaController::class, 'index'])->name('anggota.analisis');
         Route::get('/anggota/ekspor', [adminController::class, 'eksporAnggota'])->name('anggota.ekspor')->middleware('throttle:admin-aksi-kecil');
         Route::get('/anggota/{id}', [adminController::class, 'detailAnggota'])->whereNumber('id')->name('anggota.detail');
         Route::post('/anggota/{id}/poin', [adminController::class, 'tambahPoin'])->whereNumber('id')->name('anggota.poin')->middleware('throttle:admin-tulis');

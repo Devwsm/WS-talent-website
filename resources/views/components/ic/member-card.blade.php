@@ -8,8 +8,29 @@
             <p class="ic-sub">{{ ic_teks('beranda.kartu.label') }}</p>
         </div>
         @if ($detail)
-            <button type="button" class="ic-kartu-anggota__pensil" data-ic-modal-buka="modal-profil"
-                aria-label="Ubah foto dan nama"><i class="bi bi-pencil-fill" aria-hidden="true"></i></button>
+            @php
+                // Isi kartu yang dibagikan (kartu-bagikan.js). Tanpa email dan nomor WhatsApp.
+                $isiBagikan = [
+                    'nama' => $member->nama,
+                    'kode' => $member->kode_member,
+                    'sejak' => $member->created_at?->locale('id')->translatedFormat('M Y'),
+                    'kota' => $member->domisili ?? '',
+                    'statistik' => collect($statistik)->map(fn($angka, $label) => [$label, ic_angka($angka)])->values(),
+                    'avatar' => !empty($member->avatar)
+                        ? \Illuminate\Support\Facades\Storage::url($member->avatar)
+                        : '',
+                    'emoji' => $member->avatar_emoji ?? '😎',
+                    'logo' => asset('aset/inner-circle/logo/wsic-wordmark.webp'),
+                    'tautan' => route('ic.tentang'),
+                ];
+            @endphp
+            <div class="ic-kartu-anggota__aksi">
+                <button type="button" class="ic-kartu-anggota__pensil" data-ic-modal-buka="modal-bagikan-kartu"
+                    data-kb-bagikan="{{ json_encode($isiBagikan) }}" aria-label="Bagikan kartu member"
+                    title="Bagikan kartu member"><i class="bi bi-share-fill" aria-hidden="true"></i></button>
+                <button type="button" class="ic-kartu-anggota__pensil" data-ic-modal-buka="modal-profil"
+                    aria-label="Ubah foto dan nama"><i class="bi bi-pencil-fill" aria-hidden="true"></i></button>
+            </div>
         @endif
     </div>
 

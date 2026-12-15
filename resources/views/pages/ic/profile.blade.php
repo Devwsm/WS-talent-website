@@ -144,6 +144,21 @@
     {{-- Ubah profil: foto dan nama dalam satu popup, dibuka dari pensil di kartu member. Foto langsung tersimpan begitu
          dipilih (tanpa tombol Simpan foto); di popup ini hanya ada dua tombol: Batal dan Simpan. Id di bagian foto
          (ic-foto-*) dipakai JavaScript, jadi jangan diganti. --}}
+    <x-ic.modal id="modal-bagikan-kartu" judul="Bagikan kartu member" eyebrow="Kartu member">
+        <p class="ic-bantuan">Simpan atau kirim ke temanmu. Email dan nomor WhatsApp tidak ikut ditampilkan.</p>
+        <div class="ic-bagikan__bingkai">
+            <canvas class="ic-bagikan__kanvas ic-bagikan__kanvas--lebar" width="1920" height="1080" data-kb-kanvas
+                role="img" aria-label="Pratinjau kartu member"></canvas>
+        </div>
+        <p class="ic-bantuan" role="status" aria-live="polite" data-kb-status></p>
+        <div class="ic-bagikan__aksi">
+            <button type="button" class="ic-tombol ic-tombol--terang" data-kb-aksi-unduh disabled>
+                <i class="bi bi-download" aria-hidden="true"></i> Simpan gambar</button>
+            <button type="button" class="ic-tombol" data-kb-aksi-bagikan disabled>
+                <i class="bi bi-share-fill" aria-hidden="true"></i> Bagikan</button>
+        </div>
+    </x-ic.modal>
+
     <x-ic.modal id="modal-profil" judul="Ubah profil" eyebrow="Kartu member" lembar :terbuka="$errors->hasAny(['nama', 'foto'])">
         <section class="ic-profil-ubah" aria-labelledby="judul-foto">
             <button type="button" class="ic-profil-ubah__foto" id="ic-foto-pilih" aria-label="Ganti foto profil">

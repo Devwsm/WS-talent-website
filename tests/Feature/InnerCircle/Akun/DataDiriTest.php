@@ -367,4 +367,20 @@ class DataDiriTest extends TestCase
             $this->assertMatchesRegularExpression('/<dt>' . $label . '<\/dt>\s*<dd>0<\/dd>/', $html);
         }
     }
+
+    public function test_kartu_yang_dibagikan_tidak_memuat_email_dan_nomor_whatsapp(): void
+    {
+        $m = $this->anggota();
+        $this->kirim($m, ['no_wa' => '081234567890', 'domisili' => 'Kota Bekasi']);
+        $m = $m->fresh();
+
+        $html = $this->actingAs($m, 'member')->get(route('ic.profil'))->assertOk()->getContent();
+        preg_match('/data-kb-bagikan="([^"]+)"/', $html, $cocok);
+        $isi = json_decode(html_entity_decode($cocok[1], ENT_QUOTES), true);
+
+        $this->assertSame($m->kode_member, $isi['kode']);
+        $this->assertSame('Kota Bekasi', $isi['kota']);
+        $this->assertStringNotContainsString($m->email, json_encode($isi));
+        $this->assertStringNotContainsString($m->no_wa, json_encode($isi));
+    }
 }

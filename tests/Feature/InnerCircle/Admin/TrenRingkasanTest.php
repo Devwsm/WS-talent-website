@@ -87,7 +87,7 @@ class TrenRingkasanTest extends TestCase
         $this->assertSame([], app(TrenRingkasan::class)->checkinPerAcara());
 
         $this->withSession(['login' => true, 'user' => 'admin-uji'])->get(route('ic.admin.ringkasan'))
-            ->assertOk()->assertSee('Pendaftaran per minggu')->assertSee('Check-in per acara')
+            ->assertOk()->assertDontSee('Pendaftaran per minggu')->assertSee('Check-in per acara')
             ->assertSee('Belum ada acara yang sudah berlangsung.');
     }
 
@@ -95,7 +95,7 @@ class TrenRingkasanTest extends TestCase
     {
         $this->anggotaDibuat('2026-11-17 08:00', 'a@t.test');
 
-        $halaman = $this->withSession(['login' => true, 'user' => 'admin-uji'])->get(route('ic.admin.ringkasan'))->assertOk();
+        $halaman = $this->withSession(['login' => true, 'user' => 'admin-uji'])->get(route('ic.admin.anggota.analisis'))->assertOk();
 
         $this->assertStringContainsString('Total 1 pendaftar pada rentang ini.', $this->teks($halaman));
         $this->assertStringContainsString('Minggu 16 Nov – 22 Nov 2026: 1 pendaftar', $this->teks($halaman));

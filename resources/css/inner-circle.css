@@ -4904,6 +4904,17 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     box-shadow: 0 14px 34px rgba(4, 38, 84, 0.28);
 }
 
+.ic-bagikan__kanvas--lebar {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #b5ddf5;
+}
+.ic-kartu-anggota__aksi {
+    display: flex;
+    gap: 8px;
+}
+
 /* Papan skor: 10 rekor tertinggi, atau ajakan "jadi yang pertama" bila belum ada yang main. */
 .ic-gk__papan {
     position: relative;
