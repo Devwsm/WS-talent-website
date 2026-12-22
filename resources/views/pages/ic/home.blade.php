@@ -6,7 +6,7 @@
     <x-ic.verification-panel />
 
     <div class="ic-beranda">
-        <section class="ic-hero" aria-labelledby="judul-beranda">
+        <section class="ic-hero ic-hero--beranda" aria-labelledby="judul-beranda">
             <p class="ic-eyebrow">{{ ic_teks('beranda.eyebrow') }}</p>
             <h1 class="ic-judul" id="judul-beranda">Beranda<span>.</span></h1>
             <h2 class="ic-hero__salam">
@@ -29,32 +29,45 @@
         </div>
     </div>
 
-    @if (app(\App\Services\InnerCircle\IcGame::class)->aktif())
-        {{-- Ajakan main game: kartu ringkas satu baris, tanpa kueri (batas poin dari pengaturan CMS). --}}
-        <section class="ic-ajakan-game" aria-labelledby="judul-game-beranda">
-            <a class="ic-ajakan-game__tautan" href="{{ route('ic.komunitas', ['tab' => 'game']) }}">
-                <span class="ic-ajakan-game__ikon" aria-hidden="true">
-                    <img src="{{ asset('aset/game-mambo/pineapple.webp') }}" width="21" height="26" alt=""
-                        loading="lazy" decoding="async">
-                </span>
-                <span class="ic-ajakan-game__isi">
-                    <span class="ic-ajakan-game__label">{{ ic_teks('beranda.game.stiker') }}</span>
-                    <b id="judul-game-beranda" class="ic-ajakan-game__judul">{{ ic_teks('beranda.game.judul') }}</b>
-                    <span
-                        class="ic-ajakan-game__teks">{{ ic_teks('beranda.game.deskripsi', app(\App\Services\InnerCircle\IcGame::class)->untukTeks()) }}</span>
-                </span>
-                <span class="ic-ajakan-game__tombol">{{ ic_teks('beranda.game.tombol') }} <i class="bi bi-arrow-right"
-                        aria-hidden="true"></i></span>
-            </a>
-        </section>
-    @endif
+    @php $gameAktif = app(\App\Services\InnerCircle\IcGame::class)->aktif(); @endphp
+    {{-- Pintasan: game (kalau aktif) lebih lebar, lalu Hadiah dan Galeri kenangan. --}}
+    <div class="ic-pintasan {{ $gameAktif ? '' : 'ic-pintasan--tanpa-game' }}">
+        @if (app(\App\Services\InnerCircle\IcGame::class)->aktif())
+            {{-- Ajakan main game: kartu ringkas satu baris, tanpa kueri (batas poin dari pengaturan CMS). --}}
+            <section class="ic-ajakan-game" aria-labelledby="judul-game-beranda">
+                <a class="ic-ajakan-game__tautan" href="{{ route('ic.komunitas', ['tab' => 'game']) }}">
+                    <span class="ic-ajakan-game__ikon" aria-hidden="true">
+                        <img src="{{ asset('aset/game-mambo/pineapple.webp') }}" width="21" height="26"
+                            alt="" loading="lazy" decoding="async">
+                    </span>
+                    <span class="ic-ajakan-game__isi">
+                        <span class="ic-ajakan-game__label">{{ ic_teks('beranda.game.stiker') }}</span>
+                        <b id="judul-game-beranda" class="ic-ajakan-game__judul">{{ ic_teks('beranda.game.judul') }}</b>
+                        <span
+                            class="ic-ajakan-game__teks">{{ ic_teks('beranda.game.deskripsi', app(\App\Services\InnerCircle\IcGame::class)->untukTeks()) }}</span>
+                    </span>
+                    <span class="ic-ajakan-game__tombol">{{ ic_teks('beranda.game.tombol') }} <i class="bi bi-arrow-right"
+                            aria-hidden="true"></i></span>
+                </a>
+            </section>
+        @endif
+
+        <a class="ic-pintas ic-pintas--hadiah" href="{{ route('ic.hadiah') }}">
+            <i class="bi bi-gift-fill" aria-hidden="true"></i>
+            <span><b>Tukar poinmu</b><small>Cek hadiah yang bisa dibawa pulang</small></span>
+        </a>
+        <a class="ic-pintas ic-pintas--galeri" href="{{ route('ic.komunitas', ['tab' => 'galeri']) }}">
+            <i class="bi bi-camera-fill" aria-hidden="true"></i>
+            <span><b>Spill momenmu</b><small>Bagikan kenangan di galeri</small></span>
+        </a>
+    </div>
 
     @if ($glSaya->isNotEmpty())
         <div class="ic-bagian-kepala">
             <h2 class="ic-judul-bagian">GL gratis saya</h2>
             <a class="ic-tautan" href="{{ route('ic.checkin') }}">Semua acara →</a>
         </div>
-        <div class="ic-panel ic-daftar ic-daftar--rapat">
+        <div class="ic-gl-deret">
             @foreach ($glSaya as $gl)
                 {{-- Pemenang langsung ke Kartu GL; yang masih antre ke halaman acara (tanpa tautan bila acaranya disembunyikan). --}}
                 @php
@@ -68,7 +81,11 @@
                 @if ($tautanGl)
                 <a class="ic-gl-saya" href="{{ $tautanGl }}">@else<div class="ic-gl-saya">
                 @endif
-                <span>
+                <span class="ic-gl-saya__tanggal" aria-hidden="true">
+                    <b>{{ $gl->event->tanggal->format('d') }}</b>
+                    <small>{{ $gl->event->tanggal->locale('id')->translatedFormat('M') }}</small>
+                </span>
+                <span class="ic-gl-saya__isi">
                     <b>{{ $gl->event->venue }}</b>
                     <span
                         class="ic-bantuan">{{ $gl->event->tanggal->locale('id')->translatedFormat('D, j M Y') }}{{ $gl->event->kota ? ' · ' . $gl->event->kota : '' }}</span>
@@ -88,7 +105,7 @@
         <h2 class="ic-judul-bagian">{{ ic_teks('beranda.aktivitas.judul') }}</h2>
         <a class="ic-tautan" href="{{ route('ic.profil') }}#riwayat">Lihat semua →</a>
     </div>
-    <div class="ic-panel ic-daftar ic-daftar--rapat">
+    <div class="ic-panel ic-daftar ic-daftar--rapat ic-linimasa">
         @forelse ($aktivitas as $a)
             <x-ic.activity-row :aktivitas="$a" />
         @empty

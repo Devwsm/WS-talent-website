@@ -133,12 +133,14 @@
                 'qr' => app(\App\Services\InnerCircle\QrService::class)->matriksTeks(route('ic.tentang')),
             ];
         @endphp
+        <p class="ic-kartu-tantang">Temenmu berani nyusul?</p>
         <button type="button" class="ic-kartu-pamer" data-ic-modal-buka="modal-bagikan-kartu"
             data-kb-bagikan="{{ json_encode($isiBagikan) }}">
-            <i class="bi bi-share-fill" aria-hidden="true"></i> Pamerin kartuku
+            <i class="bi bi-share-fill" aria-hidden="true"></i> Tantang temenmu
         </button>
     @else
-        <a class="ic-kartu-pamer" href="{{ route('ic.profil') }}">Cek kartuku
+        <p class="ic-kartu-tantang">Berani pamer kartu ini?</p>
+        <a class="ic-kartu-pamer" href="{{ route('ic.profil') }}">Gas, pamerin
             <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     @endif
 </div>

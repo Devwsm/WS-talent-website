@@ -308,7 +308,7 @@ export async function gambarKartu(kanvas, data, format = "story") {
         taruhLogo(L / 2, 96, 360);
         tulis(
             c,
-            "Aku udah masuk circle!",
+            "Gue udah di dalem circle!",
             L / 2,
             325,
             { tebal: "800", ukuran: 86 },
@@ -320,16 +320,16 @@ export async function gambarKartu(kanvas, data, format = "story") {
         c.textAlign = "left";
         tulis(
             c,
-            "Kamu kapan nyusul?",
+            "BERANI NYUSUL GUE?",
             410,
             1620,
-            { tebal: "800", ukuran: 80 },
+            { tebal: "italic 800", ukuran: 66 },
             emas(0, 700, 560),
             590,
         );
         tulis(
             c,
-            "Scan aja, ambil nomormu ✌️",
+            "Scan, daftar, buktiin! 🔥",
             410,
             1690,
             { tebal: "700", ukuran: 36 },
@@ -351,7 +351,7 @@ export async function gambarKartu(kanvas, data, format = "story") {
         taruhLogo(x, 90, 380);
         tulis(
             c,
-            "Aku udah masuk circle!",
+            "Gue udah di dalem circle!",
             x,
             390,
             { tebal: "800", ukuran: 68 },
@@ -360,17 +360,17 @@ export async function gambarKartu(kanvas, data, format = "story") {
         );
         tulis(
             c,
-            "Kamu kapan nyusul?",
+            "BERANI NYUSUL GUE?",
             x,
             500,
-            { tebal: "800", ukuran: 96 },
+            { tebal: "italic 800", ukuran: 66 },
             emas(500, x, 520),
             620,
         );
         qr(c, data.qr, x - 170, 570, 340);
         tulis(
             c,
-            "Scan aja, ambil nomormu ✌️",
+            "Scan, daftar, buktiin! 🔥",
             x,
             970,
             { tebal: "700", ukuran: 34 },
@@ -482,7 +482,7 @@ function pasang() {
         }
         const berkas = new File([blob], namaBerkas(), { type: "image/png" });
         const isi = {
-            text: `Aku udah resmi masuk WS Inner Circle (${data.kode}) 🎉 Yuk nyusul, biar kita se-circle! Daftar di sini:`,
+            text: `Gue udah di WS Inner Circle (${data.kode}) 🔥 Berani nyusul? Daftar di sini:`,
             url: data.tautan,
         };
         try {

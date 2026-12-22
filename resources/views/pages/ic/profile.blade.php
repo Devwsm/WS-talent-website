@@ -144,7 +144,7 @@
     {{-- Ubah profil: foto dan nama dalam satu popup, dibuka dari pensil di kartu member. Foto langsung tersimpan begitu
          dipilih (tanpa tombol Simpan foto); di popup ini hanya ada dua tombol: Batal dan Simpan. Id di bagian foto
          (ic-foto-*) dipakai JavaScript, jadi jangan diganti. --}}
-    <x-ic.modal id="modal-bagikan-kartu" judul="Pamerin kartumu, yuk" eyebrow="Kartu member">
+    <x-ic.modal id="modal-bagikan-kartu" judul="Tantang temenmu, yuk" eyebrow="Kartu member">
         <p class="ic-bantuan">Simpan atau kirim ke bestie-mu. Tenang, email dan nomor WhatsApp nggak ikut tampil.</p>
         <div class="ic-kb-format" role="group" aria-label="Bentuk gambar">
             <button type="button" data-kb-format="story" aria-pressed="true">

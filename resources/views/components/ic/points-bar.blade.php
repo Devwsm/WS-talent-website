@@ -1,5 +1,8 @@
 @props(['member', 'berikutnya'])
 <div class="ic-bar-poin">
+    <p class="ic-bar-poin__misi"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Misi berikutnya
+        <span>{{ (int) $berikutnya->persen }}%</span>
+    </p>
     <p class="ic-bar-poin__angka"><strong>{{ ic_angka($member->poin_total) }}</strong> /
         {{ ic_angka($berikutnya->harga_poin) }}
         poin</p>

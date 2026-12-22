@@ -576,3 +576,27 @@
         gap: 10px;
     }
 }
+.ic-replika--halaman .ic-hero--beranda .ic-hero__salam {
+    font-size: clamp(40px, 5.4cqw, 62px);
+}
+@container ic-panel (max-width: 780px) {
+    .ic-replika--halaman .ic-pintasan {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .ic-replika--halaman .ic-pintasan .ic-ajakan-game {
+        grid-column: 1 / -1;
+    }
+    .ic-replika--halaman .ic-hero.ic-hero--beranda {
+        min-height: 340px;
+    }
+}
+@container ic-panel (max-width: 360px) {
+    .ic-replika--halaman .ic-pintas {
+        padding: 14px;
+    }
+    .ic-replika--halaman .ic-hero--beranda .ic-hero__cakram {
+        width: 140px;
+        height: 140px;
+    }
+}
