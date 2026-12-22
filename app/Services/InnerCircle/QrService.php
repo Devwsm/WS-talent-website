@@ -38,7 +38,17 @@ class QrService
      */
     public function matriks(ic_event $event): array
     {
-        $matriks = Encoder::encode($this->tautan($event), ErrorCorrectionLevel::M(), 'UTF-8')->getMatrix();
+        return $this->matriksTeks($this->tautan($event));
+    }
+
+    /**
+     * Matriks QR untuk teks apa pun (dipakai kartu member yang dibagikan).
+     *
+     * @return list<string>
+     */
+    public function matriksTeks(string $isi): array
+    {
+        $matriks = Encoder::encode($isi, ErrorCorrectionLevel::M(), 'UTF-8')->getMatrix();
         $baris = [];
         for ($y = 0; $y < $matriks->getHeight(); $y++) {
             $teks = '';

@@ -1320,3 +1320,20 @@ document.querySelectorAll(".ic-modal").forEach((modal) => {
         });
     });
 });
+
+// Kartu member: kilau mengikuti jari atau kursor. Dilewati bila pengguna mengurangi gerakan.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll("[data-ic-kilau]").forEach((kartu) => {
+        kartu.addEventListener("pointermove", (e) => {
+            const k = kartu.getBoundingClientRect();
+            kartu.style.setProperty(
+                "--kx",
+                `${((e.clientX - k.left) / k.width) * 100}%`,
+            );
+            kartu.style.setProperty(
+                "--ky",
+                `${((e.clientY - k.top) / k.height) * 100}%`,
+            );
+        });
+    });
+}

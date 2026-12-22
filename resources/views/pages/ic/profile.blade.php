@@ -144,11 +144,17 @@
     {{-- Ubah profil: foto dan nama dalam satu popup, dibuka dari pensil di kartu member. Foto langsung tersimpan begitu
          dipilih (tanpa tombol Simpan foto); di popup ini hanya ada dua tombol: Batal dan Simpan. Id di bagian foto
          (ic-foto-*) dipakai JavaScript, jadi jangan diganti. --}}
-    <x-ic.modal id="modal-bagikan-kartu" judul="Bagikan kartu member" eyebrow="Kartu member">
-        <p class="ic-bantuan">Simpan atau kirim ke temanmu. Email dan nomor WhatsApp tidak ikut ditampilkan.</p>
+    <x-ic.modal id="modal-bagikan-kartu" judul="Pamerin kartumu, yuk" eyebrow="Kartu member">
+        <p class="ic-bantuan">Simpan atau kirim ke bestie-mu. Tenang, email dan nomor WhatsApp nggak ikut tampil.</p>
+        <div class="ic-kb-format" role="group" aria-label="Bentuk gambar">
+            <button type="button" data-kb-format="story" aria-pressed="true">
+                <i class="bi bi-phone" aria-hidden="true"></i> Story</button>
+            <button type="button" data-kb-format="lebar" aria-pressed="false">
+                <i class="bi bi-aspect-ratio" aria-hidden="true"></i> Lanskap</button>
+        </div>
         <div class="ic-bagikan__bingkai">
-            <canvas class="ic-bagikan__kanvas ic-bagikan__kanvas--lebar" width="1920" height="1080" data-kb-kanvas
-                role="img" aria-label="Pratinjau kartu member"></canvas>
+            <canvas class="ic-bagikan__kanvas" width="1080" height="1920" data-kb-kanvas role="img"
+                aria-label="Pratinjau kartu member"></canvas>
         </div>
         <p class="ic-bantuan" role="status" aria-live="polite" data-kb-status></p>
         <div class="ic-bagikan__aksi">

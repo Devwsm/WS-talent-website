@@ -437,37 +437,6 @@
 }
 
 /* ---------- Kartu anggota & bar poin ---------- */
-.ic-kartu-anggota {
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 30px;
-    min-height: 235px;
-    padding: 26px;
-    border: 1px solid #c3dcee;
-    border-radius: 24px;
-    background: linear-gradient(180deg, #fff 0%, #eef8fe 100%);
-}
-
-.ic-kartu-anggota::after {
-    content: "✦";
-    position: absolute;
-    right: 10px;
-    bottom: -54px;
-    font-size: 140px;
-    color: #d6ebf9;
-    pointer-events: none;
-}
-
-.ic-kartu-anggota__nama {
-    font-family: var(--ic-font-judul);
-    font-weight: 700;
-    font-size: 31px;
-    letter-spacing: -0.03em;
-}
-
 .ic-bar-poin {
     padding: 23px;
     background: #fff;
@@ -4076,22 +4045,82 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     color: #fff;
 }
 
-/* ---------- Kartu member (Profil): satu kartu, satu pensil ---------- */
-.ic-kartu-anggota__kepala {
+/* ---------- Kartu member: biru tema (ikut aksen dari CMS), cahaya emas, piringan hitam, gelombang suara ---------- */
+.ic-kartu-anggota {
+    --kx: 75%;
+    --ky: 10%;
     position: relative;
-    z-index: 1;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    padding: 26px;
+    border-radius: 28px;
+    color: #fff;
+    background:
+        radial-gradient(
+            70% 55% at 100% 0%,
+            rgba(255, 191, 87, 0.5),
+            transparent 68%
+        ),
+        radial-gradient(
+            75% 60% at 0% 100%,
+            rgba(126, 211, 255, 0.42),
+            transparent 70%
+        ),
+        linear-gradient(
+            140deg,
+            color-mix(in srgb, var(--ic-aksen) 40%, #02182e) 0%,
+            color-mix(in srgb, var(--ic-aksen) 70%, #032f55) 52%,
+            var(--ic-aksen) 100%
+        );
+    box-shadow: 0 24px 40px -24px rgba(3, 47, 85, 0.75);
+}
+/* Kilau yang mengikuti jari atau kursor. */
+.ic-kartu-anggota::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+        circle at var(--kx) var(--ky),
+        rgba(255, 255, 255, 0.28),
+        transparent 42%
+    );
+    pointer-events: none;
+}
+/* Alur piringan hitam di pojok kanan atas. */
+.ic-kartu-anggota::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -210px;
+    right: -170px;
+    width: 470px;
+    height: 470px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+        circle,
+        transparent 0 14px,
+        rgba(255, 255, 255, 0.22) 14px 15px
+    );
+    pointer-events: none;
+}
+.ic-kartu-anggota .ic-logo[src*="wsic-wordmark"] {
+    filter: brightness(0) invert(1);
+}
+.ic-app .ic-kartu-anggota .ic-sub {
+    margin: 6px 0 0;
+    color: #d3ecff;
+    font-weight: 700;
+}
+.ic-kartu-anggota__kepala {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-}
-.ic-kartu-anggota__bawah {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    min-width: 0;
 }
 .ic-kartu-anggota__data {
     display: flex;
@@ -4100,29 +4129,62 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     min-width: 0;
     overflow-wrap: anywhere;
 }
-
+.ic-kartu-anggota__nama {
+    margin: 0;
+    font-family: var(--ic-font-judul);
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #fff;
+}
+.ic-kartu-anggota--ringkas .ic-kartu-anggota__nama {
+    font-size: 27px;
+}
+.ic-kartu-anggota__email {
+    font-size: 13px;
+    color: #dcefff;
+}
+.ic-kartu-anggota__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+.ic-kartu-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+}
+.ic-kartu-chip--emas {
+    border-color: transparent;
+    background: linear-gradient(100deg, #ffe0a3, var(--ic-emas));
+    color: #3b2200;
+}
 .ic-kartu-anggota__pensil {
     display: grid;
     place-items: center;
     flex-shrink: 0;
     width: 44px;
     height: 44px;
-    border: 1px solid #c3dcee;
+    border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 50%;
-    background: #fff;
-    color: var(--ic-navy);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
     font-size: 16px;
-    transition:
-        transform 0.2s,
-        background 0.2s;
+    cursor: pointer;
 }
 .ic-kartu-anggota__pensil:hover {
-    background: #eaf5fc;
-    transform: scale(1.06);
+    background: rgba(255, 255, 255, 0.3);
 }
 .ic-kartu-anggota__profil {
-    position: relative;
-    z-index: 1;
     display: flex;
     align-items: center;
     gap: 20px;
@@ -4131,19 +4193,30 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
 .ic-kartu-anggota__foto {
     position: relative;
     flex-shrink: 0;
-    padding: 0;
+    padding: 4px;
     border: 0;
     border-radius: 50%;
-    background: none;
+    background: conic-gradient(
+        from 210deg,
+        var(--ic-emas),
+        #fff,
+        #7ed3ff,
+        var(--ic-emas)
+    );
+    cursor: pointer;
 }
-.ic-avatar--kartu {
-    width: 92px;
-    height: 92px;
-    font-size: 46px;
-    box-shadow:
-        0 0 0 4px #fff,
-        0 0 0 6px #7db3d6,
-        0 12px 26px rgba(4, 38, 84, 0.18);
+.ic-kartu-anggota .ic-avatar--kartu {
+    width: 100px;
+    height: 100px;
+    font-size: 48px;
+    border: 3px solid var(--ic-judul);
+}
+.ic-kartu-anggota--ringkas .ic-avatar--kartu {
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    font-size: 28px;
+    border: 2px solid var(--ic-emas);
 }
 .ic-kartu-anggota__lencana {
     position: absolute;
@@ -4151,222 +4224,127 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     bottom: 0;
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border: 3px solid #fff;
     border-radius: 50%;
     background: var(--ic-navy);
     color: #fff;
     font-size: 11px;
 }
-/* Gulir halus saat data di kartu (atau saldo poin) diketuk; dimatikan bila pengguna mengurangi gerakan. */
-@media (prefers-reduced-motion: no-preference) {
-    html:has(.ic-kartu-anggota--detail) {
-        scroll-behavior: smooth;
-    }
-}
-
-@media (max-width: 480px) {
-    .ic-kartu-anggota__profil {
-        gap: 14px;
-    }
-    .ic-avatar--kartu {
-        width: 70px;
-        height: 70px;
-        font-size: 34px;
-    }
-    .ic-kartu-anggota__lencana {
-        width: 24px;
-        height: 24px;
-        border-width: 2px;
-    }
-    .ic-profil-ubah {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 14px;
-    }
-}
-
-/* ---------- Kartu member eksklusif (Profil): biru muda bersinar, alur piringan hitam ---------- */
-.ic-kartu-anggota--detail {
-    --kartu-aksen: #05467c;
-    --kartu-garis: rgba(3, 47, 85, 0.16);
-    --kartu-redup: #1d4668;
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    min-height: 0;
-    gap: 22px;
-    margin: 18px 0 15px;
-    padding: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: 28px;
-    color: #032f55;
-    background:
-        radial-gradient(
-            90% 80% at 0% 100%,
-            rgba(255, 255, 255, 0.75),
-            transparent 60%
-        ),
-        radial-gradient(
-            80% 70% at 100% 0%,
-            rgba(255, 191, 87, 0.3),
-            transparent 55%
-        ),
-        linear-gradient(135deg, #e3f4ff 0%, #b5ddf5 48%, #85c3ec 100%);
-    box-shadow:
-        0 20px 36px -22px rgba(3, 47, 85, 0.6),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    animation: ic-dompet-masuk 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-/* Bingkai dalam tipis, seperti kartu cetak. */
-.ic-kartu-anggota--detail::before {
-    content: "";
-    position: absolute;
-    inset: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    border-radius: 21px;
-    pointer-events: none;
-}
-/* Alur piringan hitam di pojok kanan atas. */
-.ic-kartu-anggota--detail::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: -230px;
-    right: -190px;
-    width: 520px;
-    height: 520px;
-    border-radius: 50%;
-    background: repeating-radial-gradient(
-        circle,
-        transparent 0 13px,
-        rgba(255, 255, 255, 0.75) 13px 15px
-    );
-    -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%);
-    mask-image: radial-gradient(circle, #000 30%, transparent 70%);
-    pointer-events: none;
-}
-.ic-kartu-anggota--detail > * {
-    position: relative;
-    z-index: 1;
-}
-.ic-app .ic-kartu-anggota--detail .ic-sub {
-    color: #0b3a63;
-    font-weight: 800;
-}
-.ic-kartu-anggota--detail .ic-kartu-anggota__pensil {
-    border-color: rgba(255, 255, 255, 0.9);
-    background: rgba(255, 255, 255, 0.85);
-    color: var(--kartu-aksen);
-    box-shadow: 0 8px 16px -10px rgba(3, 47, 85, 0.6);
-}
-.ic-kartu-anggota--detail .ic-avatar--kartu {
-    box-shadow:
-        0 0 0 3px #fff,
-        0 0 0 6px var(--ic-emas),
-        0 14px 26px -6px rgba(3, 47, 85, 0.4);
-}
-.ic-kartu-anggota--detail .ic-kartu-anggota__data {
-    min-width: 0;
-}
-.ic-kartu-anggota--detail .ic-kartu-anggota__nama {
-    color: #032f55;
-    font-size: 34px;
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-}
-.ic-kartu-anggota__email {
-    display: block;
-    font-size: 13px;
-    color: var(--kartu-redup);
-    overflow-wrap: anywhere;
-}
-.ic-kartu-anggota__status {
-    display: inline-flex;
-    justify-self: start;
-    width: fit-content;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    padding: 4px 10px;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.65);
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--kartu-aksen);
-}
 .ic-kartu-nomor {
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 12px;
-    margin: 0;
+    gap: 8px 16px;
+}
+.ic-kartu-nomor > div {
+    display: grid;
 }
 .ic-kartu-nomor > div:last-child {
     text-align: right;
 }
-.ic-kartu-nomor > div:last-child dd {
-    letter-spacing: 0;
-}
-.ic-kartu-nomor dt,
-.ic-kartu-angka dt,
-.ic-kartu-data__tautan small {
+.ic-kartu-nomor small {
     font-size: 11px;
     font-weight: 600;
-    color: var(--kartu-redup);
+    color: #d3ecff;
 }
-.ic-kartu-nomor dd {
-    margin: 2px 0 0;
-    font-size: 19px;
+.ic-kartu-nomor strong {
+    font-size: 46px;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    line-height: 1.1;
+    letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
-    color: var(--kartu-aksen);
+    background: linear-gradient(
+        100deg,
+        #fff 0%,
+        #ffe0a3 40%,
+        var(--ic-emas) 65%,
+        #bfe8ff 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.ic-kartu-nomor b {
+    font-size: 18px;
+}
+.ic-kartu-gelombang {
+    display: block;
+    flex-shrink: 0;
+    width: 100%;
+    height: 34px;
+    margin-top: -8px;
+    fill: rgba(255, 255, 255, 0.5);
 }
 .ic-kartu-angka {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
     margin: 0;
-    border-block: 1px solid var(--kartu-garis);
 }
 .ic-kartu-angka > div {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "angka ikon" "label label";
+    align-content: start;
     align-items: center;
-    padding: 14px 6px;
-    text-align: center;
+    gap: 2px 4px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 18px;
+    background: rgba(2, 24, 46, 0.34);
 }
-.ic-kartu-angka > div + div {
-    border-left: 1px solid var(--kartu-garis);
+.ic-kartu-angka dt {
+    grid-area: label;
+    font-size: 11px;
+    font-weight: 600;
+    color: #dcefff;
 }
 .ic-kartu-angka dd {
+    grid-area: angka;
     margin: 0;
     font-size: 30px;
     font-weight: 800;
-    line-height: 1.1;
     font-variant-numeric: tabular-nums;
+}
+.ic-kartu-angka dd.ic-kartu-angka__ikon {
+    grid-area: ikon;
+    font-size: 18px;
+}
+.ic-kartu-angka > div:nth-child(1) i {
+    color: #8fdcff;
+}
+.ic-kartu-angka > div:nth-child(2) i {
+    color: var(--ic-emas);
+}
+.ic-kartu-angka > div:nth-child(3) i {
+    color: #fff;
 }
 .ic-kartu-data {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 22px;
+    gap: 10px;
     margin: -8px 0 0;
     padding: 0;
     list-style: none;
 }
 .ic-kartu-data li {
+    display: grid;
     min-width: 0;
-    align-self: start;
 }
 .ic-kartu-data__tautan {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 52px;
-    color: #032f55;
+    min-height: 54px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
     text-decoration: none;
 }
 .ic-kartu-data__tautan > span {
@@ -4374,56 +4352,147 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     flex: 1;
     min-width: 0;
 }
+.ic-kartu-data__tautan small {
+    font-size: 11px;
+    color: #d3ecff;
+}
 .ic-kartu-data__tautan b {
     font-size: 14px;
     overflow-wrap: anywhere;
 }
-.ic-kartu-data__tautan > i {
-    color: var(--kartu-aksen);
+.ic-kartu-data__tautan.is-kosong {
+    border-style: dashed;
 }
 .ic-kartu-data__tautan.is-kosong b {
     font-weight: 500;
-    font-style: italic;
-    color: var(--kartu-redup);
+    color: #ffd58a;
 }
-.ic-kartu-data__tautan:hover b {
-    color: var(--kartu-aksen);
+.ic-kartu-data__tautan:hover {
+    background: rgba(255, 255, 255, 0.18);
 }
-.ic-kartu-anggota--detail :is(a, button):focus-visible {
-    outline: 2px solid var(--kartu-aksen);
+.ic-kartu-pamer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ic-judul);
+    font: inherit;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+.ic-kartu-pamer:hover {
+    background: #ffeac2;
+}
+.ic-kartu-anggota :is(a, button):focus-visible {
+    outline: 3px solid var(--ic-emas);
     outline-offset: 3px;
+}
+.ic-kartu-anggota--detail {
+    margin: 18px 0 15px;
+    padding: 30px;
+}
+.ic-kb-format {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+.ic-kb-format button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #c3dcee;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ic-navy);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.ic-kb-format button[aria-pressed="true"] {
+    border-color: var(--ic-aksen);
+    background: var(--ic-aksen);
+    color: #fff;
+}
+/* Gulir halus saat data di kartu (atau saldo poin) diketuk; dimatikan bila pengguna mengurangi gerakan. */
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.ic-kartu-anggota--detail) {
+        scroll-behavior: smooth;
+    }
 }
 #data-diri {
     scroll-margin-top: 16px;
 }
-
 @media (max-width: 700px) {
     .ic-kartu-data {
         grid-template-columns: minmax(0, 1fr);
-    }
-    .ic-kartu-data li + li {
-        border-top: 1px solid var(--kartu-garis);
+        gap: 8px;
     }
 }
 @media (max-width: 480px) {
+    .ic-kartu-anggota,
     .ic-kartu-anggota--detail {
-        gap: 18px;
-        padding: 24px 22px;
+        gap: 16px;
+        padding: 20px;
         border-radius: 24px;
     }
-    .ic-kartu-anggota--detail::before {
-        border-radius: 17px;
+    .ic-kartu-anggota__profil {
+        gap: 14px;
     }
-    .ic-kartu-anggota--detail .ic-kartu-anggota__nama {
+    .ic-kartu-anggota .ic-logo--lg {
+        height: 46px;
+    }
+    .ic-kartu-anggota .ic-avatar--kartu {
+        width: 72px;
+        height: 72px;
+        font-size: 34px;
+    }
+    .ic-kartu-anggota__lencana {
+        width: 26px;
+        height: 26px;
+        border-width: 2px;
+    }
+    .ic-kartu-anggota__nama,
+    .ic-kartu-anggota--ringkas .ic-kartu-anggota__nama {
         font-size: 24px;
+    }
+    .ic-kartu-nomor strong {
+        font-size: 33px;
+    }
+    .ic-kartu-angka {
+        gap: 6px;
+    }
+    .ic-kartu-angka > div {
+        padding: 10px;
     }
     .ic-kartu-angka dd {
         font-size: 24px;
     }
+    .ic-profil-ubah {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
 }
 @media (max-width: 360px) {
-    .ic-app .ic-kartu-anggota--detail .ic-sub {
-        letter-spacing: 0.06em;
+    .ic-app .ic-kartu-anggota .ic-sub {
+        letter-spacing: 0.04em;
+    }
+    .ic-kartu-anggota,
+    .ic-kartu-anggota--detail {
+        padding: 16px;
+    }
+    .ic-kartu-nomor strong {
+        font-size: 28px;
+    }
+    .ic-kartu-angka dd.ic-kartu-angka__ikon {
+        display: none;
     }
 }
 
@@ -4909,10 +4978,6 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     height: auto;
     aspect-ratio: 16 / 9;
     background: #b5ddf5;
-}
-.ic-kartu-anggota__aksi {
-    display: flex;
-    gap: 8px;
 }
 
 /* Papan skor: 10 rekor tertinggi, atau ajakan "jadi yang pertama" bila belum ada yang main. */
