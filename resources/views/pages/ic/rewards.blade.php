@@ -10,8 +10,26 @@
 @endphp
 
 @section('content')
-    <h1 class="ic-judul">Rewards<span>.</span></h1>
-    <p class="ic-deskripsi">{{ ic_html('hadiah.deskripsi') }}</p>
+    <header class="ic-kop ic-kop--hadiah">
+        <h1 class="ic-judul">Rewards<span>.</span></h1>
+        <p class="ic-deskripsi">{{ ic_html('hadiah.deskripsi') }}</p>
+
+        {{-- Dompet poin: saldo yang bisa dipakai, poin yang sedang ditahan penukaran, dan poin yang sudah dipakai. --}}
+        <div class="ic-metrik-grid ic-jarak-atas" id="dompet" aria-label="Dompet poin">
+            <div class="ic-metrik">
+                <strong>{{ ic_angka($dompet->saldo) }}</strong>
+                <small>Saldo poin</small>
+            </div>
+            <div class="ic-metrik">
+                <strong>{{ ic_angka($dompet->tertahan) }}</strong>
+                <small>Poin ditahan</small>
+            </div>
+            <div class="ic-metrik">
+                <strong>{{ ic_angka($dompet->dipakai) }}</strong>
+                <small>Poin terpakai</small>
+            </div>
+        </div>
+    </header>
 
     @unless ($terverifikasi)
         <section class="ic-panel ic-jarak-atas" aria-labelledby="verifikasi-judul">
@@ -27,23 +45,7 @@
         </section>
     @endunless
 
-    {{-- Dompet poin: saldo yang bisa dipakai, poin yang sedang ditahan penukaran, dan poin yang sudah dipakai. --}}
-    <div class="ic-metrik-grid ic-jarak-atas" id="dompet" aria-label="Dompet poin">
-        <div class="ic-metrik">
-            <strong>{{ ic_angka($dompet->saldo) }}</strong>
-            <small>Saldo poin</small>
-        </div>
-        <div class="ic-metrik">
-            <strong>{{ ic_angka($dompet->tertahan) }}</strong>
-            <small>Poin ditahan</small>
-        </div>
-        <div class="ic-metrik">
-            <strong>{{ ic_angka($dompet->dipakai) }}</strong>
-            <small>Poin terpakai</small>
-        </div>
-    </div>
-
-    <div class="ic-grid ic-grid--2 ic-jarak-atas">
+    <div class="ic-grid ic-grid--2 ic-jarak-atas ic-grid--hadiah">
         @foreach ($rewards as $reward)
             <x-ic.reward-tile :reward="$reward" :lebar="$loop->last && $loop->count % 2 === 1" href="#katalog" />
         @endforeach
@@ -53,7 +55,7 @@
         <h2 class="ic-judul-bagian">{{ ic_teks('hadiah.klaim.judul') }}</h2>
         <span class="ic-pil">{{ ic_angka($member->poin_total) }} poin terkumpul</span>
     </div>
-    <div class="ic-panel ic-klaim-daftar">
+    <div class="ic-panel ic-klaim-daftar ic-klaim-daftar--katalog">
         @foreach ($rewards as $reward)
             <div class="ic-klaim">
                 <span class="ic-klaim__bulat ic-warna-{{ $reward->warna }}">
@@ -170,7 +172,7 @@
         @endforelse
     </div>
 
-    <section class="ic-panel ic-jarak-atas" aria-labelledby="cara-kerja">
+    <section class="ic-panel ic-jarak-atas ic-cara" aria-labelledby="cara-kerja">
         <h2 class="ic-panel__judul" id="cara-kerja">{{ ic_teks('hadiah.cara.judul') }}</h2>
         <p class="ic-bantuan">{{ ic_html('hadiah.cara.deskripsi') }}</p>
     </section>

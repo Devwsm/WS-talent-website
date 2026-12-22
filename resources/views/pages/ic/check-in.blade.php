@@ -10,9 +10,11 @@
 @endphp
 
 @section('content')
-    <p class="ic-eyebrow">{{ ic_teks('checkin.eyebrow') }}</p>
-    <h1 class="ic-judul">Acara<span>.</span></h1>
-    <p class="ic-deskripsi">{{ ic_teks('checkin.deskripsi') }}</p>
+    <header class="ic-kop ic-kop--acara">
+        <p class="ic-eyebrow">{{ ic_teks('checkin.eyebrow') }}</p>
+        <h1 class="ic-judul">Acara<span>.</span></h1>
+        <p class="ic-deskripsi">{{ ic_teks('checkin.deskripsi') }}</p>
+    </header>
 
     <x-ic.verification-panel />
 
@@ -50,15 +52,18 @@
         </form>
     </section>
 
-    <section class="ic-kotak" aria-labelledby="judul-kode">
+    <section class="ic-kotak ic-kotak--panduan" aria-labelledby="judul-kode">
         <h2 class="ic-kotak__judul" id="judul-kode">✦ {{ ic_teks('checkin.lokasi.judul') }}</h2>
         <p class="ic-bantuan">{{ ic_teks('checkin.lokasi.deskripsi') }}</p>
-        <ol class="ic-langkah">
-            <li>Pilih acara, lalu tekan Check-in dan izinkan akses lokasi (hanya untuk memastikan kamu ada di venue). Tanpa
+        <ol class="ic-langkah ic-langkah--panduan">
+            <li><b>📍 Check-in di venue</b>Pilih acara, lalu tekan Check-in dan izinkan akses lokasi (hanya untuk memastikan
+                kamu ada di venue). Tanpa
                 QR.</li>
-            <li>Pemenang GL gratis: tunjukkan Kartu GL ke staf untuk masuk, lalu pindai QR acara dari staf untuk dapat poin.
+            <li><b>🎟️ Punya GL gratis?</b>Pemenang GL gratis: tunjukkan Kartu GL ke staf untuk masuk, lalu pindai QR acara
+                dari staf untuk dapat poin.
             </li>
-            <li>Check-in hanya bisa dilakukan saat acara berlangsung. Satu acara memberi poin satu kali.</li>
+            <li><b>⏰ Inget waktunya</b>Check-in hanya bisa dilakukan saat acara berlangsung. Satu acara memberi poin satu
+                kali.</li>
         </ol>
         <p class="ic-bantuan">Acara privat tidak tersedia untuk check-in. Check-in yang mencurigakan bisa dibatalkan dan
             poinnya ditarik.</p>

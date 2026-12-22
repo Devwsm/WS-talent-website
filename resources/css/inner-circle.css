@@ -6177,6 +6177,9 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
 .ic-gl-saya__tanggal b {
     font-size: 22px;
 }
+.ic-app .ic-gl-saya__tanggal small {
+    color: #fff;
+}
 .ic-gl-saya__isi {
     display: grid;
     flex: 1;
@@ -6206,5 +6209,258 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     .ic-hero--beranda .ic-hero__cakram {
         width: 140px;
         height: 140px;
+    }
+}
+
+/* ---------- Kop halaman Hadiah dan Acara ---------- */
+.ic-kop {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(20px, 4vw, 34px);
+    border-radius: 30px;
+    color: #fff;
+}
+.ic-kop::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -170px;
+    right: -130px;
+    width: 390px;
+    height: 390px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+        circle,
+        transparent 0 13px,
+        rgba(255, 255, 255, 0.2) 13px 14px
+    );
+}
+.ic-kop--hadiah {
+    background:
+        radial-gradient(
+            60% 70% at 100% 0%,
+            rgba(255, 191, 87, 0.7),
+            transparent 70%
+        ),
+        radial-gradient(
+            50% 60% at 0% 100%,
+            rgba(255, 138, 107, 0.45),
+            transparent 70%
+        ),
+        linear-gradient(
+            140deg,
+            color-mix(in srgb, var(--ic-aksen) 45%, #02182e),
+            var(--ic-aksen)
+        );
+}
+.ic-kop--acara {
+    background:
+        radial-gradient(
+            55% 80% at 100% 100%,
+            rgba(255, 138, 107, 0.6),
+            transparent 70%
+        ),
+        radial-gradient(
+            45% 60% at 100% 0%,
+            rgba(255, 220, 122, 0.45),
+            transparent 70%
+        ),
+        linear-gradient(135deg, #0b3f56, #11708a 60%, #1b93a8);
+}
+.ic-app .ic-kop .ic-judul {
+    margin: 6px 0 10px;
+    font-size: clamp(46px, 8vw, 80px);
+    color: #fff;
+}
+.ic-app .ic-kop .ic-judul > span {
+    color: var(--ic-emas);
+}
+.ic-app .ic-kop :is(.ic-deskripsi, .ic-eyebrow) {
+    margin-bottom: 0;
+    color: #e6f6ff;
+}
+.ic-kop .ic-metrik-grid {
+    margin-top: 20px;
+    gap: 10px;
+}
+.ic-kop .ic-metrik {
+    padding: 16px;
+    border-color: rgba(255, 255, 255, 0.25);
+    border-radius: 18px;
+    background: rgba(2, 24, 46, 0.36);
+}
+.ic-kop .ic-metrik:first-child {
+    border-color: transparent;
+    background: linear-gradient(135deg, #ffe4ab, var(--ic-emas));
+    color: #3b2200;
+}
+.ic-app .ic-kop .ic-metrik small {
+    color: #e6f6ff;
+}
+.ic-app .ic-kop .ic-metrik:first-child small {
+    color: #3b2200;
+}
+
+/* ---------- Hadiah: ubin, katalog, cara kerja ---------- */
+.ic-app .ic-grid--hadiah .ic-ubin {
+    border: 0;
+    background: linear-gradient(150deg, #ffe7ae, #ffc765);
+}
+.ic-app .ic-grid--hadiah .ic-ubin:nth-child(4n + 2) {
+    background: linear-gradient(150deg, #ffd9ce, #ff9f86);
+}
+.ic-app .ic-grid--hadiah .ic-ubin:nth-child(4n + 3) {
+    background: linear-gradient(150deg, #d9f6e8, #86dcb8);
+}
+.ic-app .ic-grid--hadiah .ic-ubin:nth-child(4n) {
+    background: linear-gradient(150deg, #dcefff, #9bcdf0);
+}
+.ic-grid--hadiah .ic-ubin:hover {
+    transform: translateY(-4px) rotate(-0.6deg);
+}
+.ic-grid--hadiah .ic-ubin__angka {
+    font-size: clamp(38px, 10vw, 58px);
+}
+.ic-app .ic-klaim-daftar--katalog {
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.ic-klaim-daftar--katalog .ic-klaim {
+    padding: 16px;
+    border: 1px solid #f3dfb8;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #fffaf0, #fff 60%);
+}
+.ic-klaim-daftar--katalog .ic-progres {
+    height: 12px;
+    margin: 8px 0;
+    background: #fdecc8;
+}
+.ic-klaim-daftar--katalog .ic-progres span {
+    min-width: 12px;
+    background: repeating-linear-gradient(
+        -45deg,
+        #ff8a6b 0 8px,
+        #ffbf57 8px 16px
+    );
+}
+.ic-app .ic-cara {
+    border: 2px dashed #e9b95c;
+    background: #fff8e8;
+}
+
+/* ---------- Acara: filter ---------- */
+.ic-kop--acara + * {
+    margin-top: 16px;
+}
+.ic-app .ic-filter {
+    margin-top: 16px;
+    border: 0;
+    background: linear-gradient(120deg, #fff1cf, #ffe0d6 55%, #dcf3fb);
+}
+.ic-app .ic-filter .ic-bantuan {
+    color: #4a3b2a;
+}
+.ic-app .ic-filter .ic-input {
+    min-width: 0;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-color: #fff;
+}
+.ic-app .ic-filter .ic-input:focus {
+    border-color: var(--ic-aksen);
+}
+.ic-app .ic-filter .ic-tombol {
+    background: var(--ic-judul);
+    box-shadow: 0 4px 0 #02182e;
+}
+
+/* ---------- Acara: panduan di lokasi ---------- */
+.ic-app .ic-kotak--panduan {
+    border: 0;
+    color: #fff;
+    background:
+        radial-gradient(
+            60% 50% at 100% 0%,
+            rgba(255, 191, 87, 0.35),
+            transparent 70%
+        ),
+        linear-gradient(
+            150deg,
+            color-mix(in srgb, var(--ic-aksen) 40%, #02182e),
+            color-mix(in srgb, var(--ic-aksen) 75%, #032f55)
+        );
+}
+.ic-app .ic-kotak--panduan .ic-kotak__judul {
+    color: #ffd58a;
+    font-size: 22px;
+}
+.ic-app .ic-kotak--panduan .ic-bantuan {
+    color: #dcefff;
+}
+.ic-app .ic-langkah.ic-langkah--panduan {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+}
+.ic-app .ic-langkah--panduan li {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 18px;
+    border: 0;
+    border-radius: 20px;
+    background: #ffe4ab;
+    color: #3b2200;
+    font-size: 13px;
+    line-height: 1.55;
+}
+.ic-app .ic-langkah--panduan li:nth-child(2) {
+    background: #ffd2c6;
+    color: #4d1609;
+}
+.ic-app .ic-langkah--panduan li:nth-child(3) {
+    background: #c9f1df;
+    color: #0b3b28;
+}
+.ic-app .ic-langkah--panduan li::before,
+.ic-app .ic-langkah--panduan li::after {
+    content: none;
+}
+.ic-langkah--panduan li b {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 15px;
+}
+.ic-app .ic-kotak--panduan .ic-tombol:not(.ic-tombol--terang) {
+    background: var(--ic-emas);
+    color: #3b2200;
+}
+
+/* ---------- Acara: poster ---------- */
+.ic-jumlah + .ic-poster-grid .ic-poster-kartu {
+    transition: transform 0.2s;
+}
+.ic-jumlah + .ic-poster-grid a.ic-poster-kartu:hover {
+    transform: translateY(-5px) rotate(-0.8deg);
+}
+
+@media (max-width: 700px) {
+    .ic-app .ic-langkah.ic-langkah--panduan {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 480px) {
+    .ic-kop .ic-metrik-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ic-kop .ic-metrik:first-child {
+        grid-column: 1 / -1;
     }
 }
