@@ -20,6 +20,8 @@ class analisisAnggotaController extends Controller
             'wilayah' => $analisis->wilayah($sekarang),
             'keterlibatan' => $analisis->keterlibatan($sekarang),
             'online' => $analisis->polaOnline($sekarang),
+            'kegiatan' => $analisis->kegiatanUtama(),
+            'sorotan' => $analisis->sorotan(),
             'pendaftaran' => $tren->pendaftaranMingguan(12, $sekarang),
         ]);
     }

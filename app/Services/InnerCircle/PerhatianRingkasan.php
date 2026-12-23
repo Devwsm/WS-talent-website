@@ -124,7 +124,7 @@ class PerhatianRingkasan
                 'judul' => 'Ada keluhan dari anggota',
                 'ket' => 'Pengaduan yang belum selesai ditangani.',
                 'angka' => $pengaduan,
-                'href' => route('ic.admin.anggota', ['pengaduan' => 'terbuka']),
+                'href' => route('ic.admin.pengaduan'),
                 'cta' => 'Lihat keluhan',
             ];
         }

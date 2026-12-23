@@ -26,7 +26,8 @@
             @if (request()->query('pengaduan') === 'terbuka')
                 <p class="rounded-2xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
                     <i class="bi bi-chat-left-text-fill" aria-hidden="true"></i>
-                    Menampilkan anggota yang punya pengaduan belum selesai. Buka profil anggota untuk menindaklanjuti.
+                    Menampilkan anggota yang punya pengaduan belum selesai.
+                    <a class="underline" href="{{ route('ic.admin.pengaduan') }}">Tanggapi di halaman Pengaduan</a> ·
                     <a class="underline" href="{{ route('ic.admin.anggota') }}">Tampilkan semua anggota</a>
                 </p>
             @endif
@@ -138,7 +139,7 @@
                                         {{-- Status email dan cara daftar pertama kali. Teks selalu ada (warna hanya pelengkap). --}}
                                         <p class="flex flex-wrap items-center gap-1.5 mt-1.5">
                                             @if (($m->pengaduan_terbuka ?? 0) > 0)
-                                                <a href="{{ route('ic.admin.anggota.detail', $m->id_member) }}#pengaduan"
+                                                <a href="{{ route('ic.admin.pengaduan', ['anggota' => $m->id_member, 'status' => 'terbuka']) }}"
                                                     class="inline-flex items-center gap-1 rounded-full border border-amber-300/50 bg-amber-300/20 px-2 py-0.5 text-xs font-bold text-amber-200 hover:bg-amber-300/30 transition-colors">
                                                     <i class="bi bi-chat-left-text-fill" aria-hidden="true"></i>
                                                     {{ $m->pengaduan_terbuka }} pengaduan belum selesai

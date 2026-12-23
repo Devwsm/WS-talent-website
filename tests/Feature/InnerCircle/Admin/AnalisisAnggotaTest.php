@@ -132,4 +132,21 @@ class AnalisisAnggotaTest extends TestCase
 
         $this->assertSame(0, ic_aktivitas_online::query()->count());
     }
+
+    public function test_kegiatan_utama_digabung_per_jenis_dan_tampil_di_halaman(): void
+    {
+        foreach ([['a@t.test', 'Desainer'], ['b@t.test', ' desainer '], ['c@t.test', 'Barista']] as [$email, $isi]) {
+            $m = $this->anggota($email);
+            $m->pekerjaan_jenis = 'bekerja';
+            $m->pekerjaan_detail = $isi;
+            $m->save();
+        }
+
+        $k = app(AnalisisAnggota::class)->kegiatanUtama();
+
+        $this->assertSame(3, $k['terisi']);
+        $this->assertSame(['teks' => 'Desainer', 'jumlah' => 2], $k['jenis'][0]['rincian'][0]);
+        $this->withSession($this->admin)->get(route('ic.admin.anggota.analisis'))->assertOk()
+            ->assertSee('Kegiatan utama')->assertSee('Barista');
+    }
 }

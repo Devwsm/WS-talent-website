@@ -231,7 +231,6 @@ class adminController extends Controller
             ->get();
 
         $checkinPerAcara = $poin->where('sumber', 'checkin')->whereNotNull('event_id')->groupBy('event_id')->map->first();
-        $glPerAcara = $gl->whereNotNull('event_id')->keyBy('event_id');
 
         $jenis = in_array($request->query('jenis'), ['poin', 'gl'], true) ? $request->query('jenis') : 'semua';
 
@@ -242,8 +241,6 @@ class adminController extends Controller
             'jenisRiwayat' => $jenis,
             'jumlahPoin' => $poin->count(),
             'jumlahGl' => $gl->count(),
-            'glPerAcara' => $glPerAcara,
-            'checkinPerAcara' => $checkinPerAcara,
             'klaimAnggota' => ic_claim::query()->with('reward')->where('member_id', $anggota->getKey())->orderByDesc('id_claim')->get(),
             'dompet' => app(ClaimService::class)->dompet($anggota),
             'pengaduanAnggota' => ic_pengaduan::query()->with('event')->where('member_id', $anggota->getKey())->orderByDesc('id_pengaduan')->get(),

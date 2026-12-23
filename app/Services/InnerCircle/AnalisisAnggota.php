@@ -4,6 +4,7 @@ namespace App\Services\InnerCircle;
 
 use App\Models\ic_aktivitas_online;
 use App\Models\ic_event;
+use App\Models\ic_pengaduan;
 use App\Models\ic_poin;
 use App\Models\member;
 use Carbon\Carbon;
@@ -182,6 +183,65 @@ class AnalisisAnggota
             'aktif7' => $online(7),
             'aktif30' => $online(30),
             'kegiatan' => $kegiatan,
+        ];
+    }
+
+    /**
+     * Apa kegiatan anggota: jumlah per jenis beserta isian pekerjaan atau kampusnya. Isian yang sama (beda huruf besar
+     * atau spasi) digabung.
+     *
+     * @return array{terisi: int, total: int, jenis: array<int, array<string, mixed>>}
+     */
+    public function kegiatanUtama(): array
+    {
+        $aktif = member::query()->whereNull('diblokir_pada');
+        $total = (clone $aktif)->count();
+        $isian = $aktif->whereNotNull('pekerjaan_jenis')->toBase()->get(['pekerjaan_jenis', 'pekerjaan_detail']);
+        $terisi = $isian->count();
+
+        $jenis = $isian->groupBy('pekerjaan_jenis')->map(function (Collection $baris, string $kunci) use ($terisi) {
+            $rincian = $baris->map(fn($b) => trim(preg_replace('/\s+/u', ' ', (string) $b->pekerjaan_detail)))
+                ->filter()
+                ->groupBy(fn(string $t) => mb_strtolower($t))
+                ->map(fn(Collection $sama) => ['teks' => $sama->first(), 'jumlah' => $sama->count()])
+                ->sortBy([['jumlah', 'desc'], ['teks', 'asc']])
+                ->values();
+
+            return [
+                'label' => config("inner_circle.data_diri.kegiatan.{$kunci}.label", $kunci),
+                'jumlah' => $baris->count(),
+                'persen' => (int) round($baris->count() / $terisi * 100),
+                'rincian' => $rincian,
+            ];
+        })->sortByDesc('jumlah')->values()->all();
+
+        return ['terisi' => $terisi, 'total' => $total, 'jenis' => $jenis];
+    }
+
+    /** Cara daftar, acara paling ramai, anggota paling rajin, dan jenis keluhan yang paling sering. */
+    public function sorotan(): array
+    {
+        $aktif = fn() => member::query()->whereNull('diblokir_pada');
+        $checkin = fn() => ic_poin::query()->where('sumber', 'checkin')->whereIn('member_id', $aktif()->select('id_member'));
+
+        $perAcara = $checkin()->whereNotNull('event_id')->selectRaw('event_id, count(*) as total')
+            ->groupBy('event_id')->orderByDesc('total')->limit(5)->pluck('total', 'event_id');
+        $acara = ic_event::query()->whereKey($perAcara->keys()->all())->get()->keyBy('id_event');
+
+        $perAnggota = $checkin()->selectRaw('member_id, count(*) as total')
+            ->groupBy('member_id')->orderByDesc('total')->orderBy('member_id')->limit(5)->pluck('total', 'member_id');
+        $orang = member::query()->whereKey($perAnggota->keys()->all())->get()->keyBy('id_member');
+
+        $google = $aktif()->where('daftar_via', member::VIA_GOOGLE)->count();
+
+        return [
+            'caraDaftar' => ['Google' => $google, 'Manual (sandi)' => $aktif()->count() - $google],
+            'acara' => $perAcara->map(fn($n, $id) => ['acara' => $acara->get($id), 'jumlah' => $n])
+                ->filter(fn($r) => $r['acara'])->values(),
+            'rajin' => $perAnggota->map(fn($n, $id) => ['anggota' => $orang->get($id), 'jumlah' => $n])
+                ->filter(fn($r) => $r['anggota'])->values(),
+            'keluhan' => ic_pengaduan::query()->selectRaw('kategori, count(*) as total')->groupBy('kategori')
+                ->orderByDesc('total')->pluck('total', 'kategori'),
         ];
     }
 

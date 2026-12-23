@@ -90,6 +90,8 @@
         }
 
         if (isset($navLinks['anggota'])) {
+            // Pengaduan termasuk kelompok Anggota walau alamatnya sendiri.
+            $navLinks['anggota']['pola'] = [$navLinks['anggota']['pola'], 'ic.admin.pengaduan*'];
             $aktifAnalisis = request()->routeIs('ic.admin.anggota.analisis');
             $navLinks['anggota']['anak'] = [
                 [
@@ -97,6 +99,13 @@
                     'icon' => 'bi-person-lines-fill',
                     'href' => route('ic.admin.anggota'),
                     'aktif' => request()->routeIs('ic.admin.anggota*') && !$aktifAnalisis,
+                    'lencana' => 0,
+                ],
+                [
+                    'label' => 'Pengaduan',
+                    'icon' => 'bi-chat-left-text-fill',
+                    'href' => route('ic.admin.pengaduan'),
+                    'aktif' => request()->routeIs('ic.admin.pengaduan*'),
                     'lencana' => $navLinks['anggota']['lencana'] ?? 0,
                 ],
                 [

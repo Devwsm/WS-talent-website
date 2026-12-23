@@ -173,14 +173,14 @@ class PengaduanTest extends TestCase
 
     // ---------- admin ----------
 
-    public function test_admin_melihat_dan_menindaklanjuti_pengaduan_di_detail_anggota(): void
+    public function test_admin_melihat_dan_menindaklanjuti_pengaduan_di_halaman_pengaduan(): void
     {
         Mail::fake();
         $m = $this->anggota();
         $this->kirim($m);
         $p = ic_pengaduan::first();
 
-        $this->admin()->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()
+        $this->admin()->get(route('ic.admin.pengaduan', ['anggota' => $m->id_member]))->assertOk()
             ->assertSee('Pengaduan')->assertSee('Poin check-in saya belum masuk')
             ->assertSee(route('ic.admin.pengaduan.proses', $p->id_pengaduan), false);
 
@@ -259,7 +259,7 @@ class PengaduanTest extends TestCase
         ic_pengaduan::where('member_id', $c->id_member)->update(['status' => 'selesai']);
 
         $this->admin()->get(route('ic.admin.ringkasan'))->assertOk()
-            ->assertSee('Ada keluhan dari anggota')->assertSee(route('ic.admin.anggota', ['pengaduan' => 'terbuka']), false);
+            ->assertSee('Ada keluhan dari anggota')->assertSee(route('ic.admin.pengaduan'), false);
 
         $this->admin()->get(route('ic.admin.anggota', ['pengaduan' => 'terbuka']))->assertOk()
             ->assertSee('Anggota Mengadu')->assertDontSee('Anggota Tenang')->assertDontSee('Anggota Selesai')
@@ -311,7 +311,7 @@ class PengaduanTest extends TestCase
         $this->kirim($m, ['kategori' => 'gl']);
         $this->kirim($m, ['kategori' => 'akun']);
 
-        $html = $this->admin()->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()->getContent();
+        $html = $this->admin()->get(route('ic.admin.pengaduan', ['anggota' => $m->id_member]))->assertOk()->getContent();
 
         // Check-in = poin mandiri, GL = poin GL, kategori lain = angka bawaan kompensasi (tetap ada isinya).
         preg_match_all('/name="kompensasi"[^>]*value="(\d+)"/', $html, $cocok);
@@ -412,7 +412,7 @@ class PengaduanTest extends TestCase
         $m = $this->anggota();
         $this->kirim($m);
 
-        $this->admin()->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()
+        $this->admin()->get(route('ic.admin.pengaduan', ['anggota' => $m->id_member]))->assertOk()
             ->assertDontSee('Balasan cepat')
             ->assertSee('Beri poin kompensasi')->assertSee('Tandai diproses')->assertSee('Selesaikan');
     }
@@ -441,7 +441,7 @@ class PengaduanTest extends TestCase
         Mail::assertSent(StatusPengaduanMail::class, 1);
 
         // Halaman admin hanya menampilkan hasilnya, tanpa form.
-        $this->admin()->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()
+        $this->admin()->get(route('ic.admin.pengaduan', ['anggota' => $m->id_member]))->assertOk()
             ->assertSee('Sudah beres')->assertSee('Tanpa kompensasi poin')->assertSee('Terkunci, tidak bisa diubah lagi')
             ->assertDontSee($url, false);
     }
@@ -457,6 +457,6 @@ class PengaduanTest extends TestCase
 
         $this->admin()->get(route('ic.admin.anggota'))->assertOk()
             ->assertSee('2 pengaduan belum selesai')->assertDontSee('1 pengaduan belum selesai')
-            ->assertSee(route('ic.admin.anggota.detail', $a->id_member) . '#pengaduan', false);
+            ->assertSee(e(route('ic.admin.pengaduan', ['anggota' => $a->id_member, 'status' => 'terbuka'])), false);
     }
 }

@@ -10,7 +10,7 @@ use App\Services\InnerCircle\PoinService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Detail anggota di CMS Inner Circle: riwayat poin dan GL dalam satu daftar, plus bukti sistem di kartu pengaduan. */
+/** Detail anggota di CMS Inner Circle (riwayat poin dan GL dalam satu daftar) dan bukti sistem di halaman Pengaduan. */
 class AnggotaRiwayatGlTest extends TestCase
 {
     use RefreshDatabase;
@@ -68,10 +68,33 @@ class AnggotaRiwayatGlTest extends TestCase
         [$m, $e] = $this->siapkan();
         ic_pengaduan::create(['member_id' => $m->id_member, 'kategori' => 'gl', 'event_id' => $e->id_event, 'isi' => 'Petugas menolak kartu GL saya', 'status' => ic_pengaduan::BARU]);
 
-        $teks = $this->teks($this->admin()->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk());
+        $teks = $this->teks($this->admin()->get(route('ic.admin.pengaduan'))->assertOk());
 
         $this->assertStringContainsString('Catatan sistem untuk acara ini', $teks);
-        $this->assertStringContainsString('GL gratis: Dapat GL (Rebutan)', $teks);
-        $this->assertStringContainsString('Check-in: belum ada check-in', $teks);
+        $this->assertStringContainsString('GL gratis Dapat GL (Rebutan)', $teks);
+        $this->assertStringContainsString('Check-in Belum ada check-in', $teks);
+    }
+
+    public function test_halaman_pengaduan_menyaring_dan_detail_anggota_hanya_ringkasan(): void
+    {
+        [$m, $e] = $this->siapkan();
+        $p = ic_pengaduan::create(['member_id' => $m->id_member, 'kategori' => 'gl', 'event_id' => $e->id_event, 'isi' => 'Keluhan masih terbuka', 'status' => ic_pengaduan::BARU]);
+        ic_pengaduan::create(['member_id' => $m->id_member, 'kategori' => 'akun', 'isi' => 'Keluhan sudah beres', 'status' => ic_pengaduan::SELESAI]);
+
+        $this->admin()->get(route('ic.admin.pengaduan'))->assertOk()
+            ->assertSee('Keluhan masih terbuka')->assertDontSee('Keluhan sudah beres')
+            ->assertSee(route('ic.admin.pengaduan.proses', $p->id_pengaduan), false);
+        $this->admin()->get(route('ic.admin.pengaduan', ['status' => 'selesai']))->assertSee('Keluhan sudah beres')->assertDontSee('Keluhan masih terbuka');
+        $this->admin()->get(route('ic.admin.pengaduan', ['anggota' => $m->id_member]))->assertSee('Keluhan sudah beres')->assertSee('Keluhan masih terbuka');
+        $this->admin()->get(route('ic.admin.pengaduan', ['q' => 'tidak-ada-orangnya']))->assertDontSee('Keluhan masih terbuka');
+
+        $this->admin()->get(route('ic.admin.anggota.detail', $m->id_member))->assertOk()
+            ->assertSee(route('ic.admin.pengaduan', ['id' => $p->id_pengaduan]), false)
+            ->assertDontSee(route('ic.admin.pengaduan.proses', $p->id_pengaduan), false);
+    }
+
+    public function test_halaman_pengaduan_butuh_login_admin(): void
+    {
+        $this->get(route('ic.admin.pengaduan'))->assertRedirect(route('login'));
     }
 }

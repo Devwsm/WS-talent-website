@@ -37,6 +37,119 @@
                 @endforeach
             </dl>
 
+            <section class="{{ $panel }}" aria-labelledby="judul-kegiatan">
+                <h2 class="{{ $judul }}" id="judul-kegiatan">Kegiatan utama</h2>
+                <p class="{{ $ket }}">Apa kesibukan anggota. {{ ic_angka($kegiatan['terisi']) }} dari
+                    {{ ic_angka($kegiatan['total']) }} anggota sudah mengisi
+                    ({{ $persen($kegiatan['terisi']) }}%).</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                    @forelse ($kegiatan['jenis'] as $k)
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 min-w-0">
+                            <div class="flex justify-between gap-3 text-sm font-semibold">
+                                <h3>{{ $k['label'] }}</h3>
+                                <span class="tabular-nums whitespace-nowrap">{{ ic_angka($k['jumlah']) }} ·
+                                    {{ $k['persen'] }}%</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-white/10 mt-1 mb-3" aria-hidden="true">
+                                <div class="h-full rounded-full bg-white/60" style="width: {{ $k['persen'] }}%"></div>
+                            </div>
+                            <ul class="flex flex-col gap-1 text-sm text-white/70">
+                                @foreach ($k['rincian']->take(5) as $r)
+                                    <li class="flex justify-between gap-3">
+                                        <span class="wrap-anywhere">{{ $r['teks'] }}</span>
+                                        <span class="tabular-nums text-white/50">{{ $r['jumlah'] }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                            @if ($k['rincian']->count() > 5)
+                                <details class="mt-2 text-sm text-white/70">
+                                    <summary class="cursor-pointer text-xs font-semibold text-white/50 hover:text-white">
+                                        Lihat
+                                        {{ $k['rincian']->count() - 5 }} isian lainnya</summary>
+                                    <ul class="flex flex-col gap-1 mt-2 max-h-64 overflow-y-auto pr-2">
+                                        @foreach ($k['rincian']->slice(5) as $r)
+                                            <li class="flex justify-between gap-3">
+                                                <span class="wrap-anywhere">{{ $r['teks'] }}</span>
+                                                <span class="tabular-nums text-white/50">{{ $r['jumlah'] }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </details>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="text-sm text-white/50">Belum ada yang mengisi.</p>
+                    @endforelse
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <section class="{{ $panel }}">
+                    <h2 class="{{ $judul }}">Acara paling ramai</h2>
+                    <p class="{{ $ket }}">Berdasarkan jumlah check-in.</p>
+                    <ol class="flex flex-col gap-2 text-sm">
+                        @forelse ($sorotan['acara'] as $r)
+                            <li class="flex justify-between gap-3">
+                                <span class="wrap-anywhere">{{ $loop->iteration }}. {{ $r['acara']->venue }},
+                                    {{ $r['acara']->kota }}
+                                    <span class="text-white/40">· {{ $tanggal($r['acara']->tanggal) }}</span></span>
+                                <span class="font-semibold tabular-nums">{{ $r['jumlah'] }}</span>
+                            </li>
+                        @empty
+                            <li class="text-white/50">Belum ada check-in.</li>
+                        @endforelse
+                    </ol>
+                </section>
+                <section class="{{ $panel }}">
+                    <h2 class="{{ $judul }}">Anggota paling rajin</h2>
+                    <p class="{{ $ket }}">Paling sering check-in.</p>
+                    <ol class="flex flex-col gap-2 text-sm">
+                        @forelse ($sorotan['rajin'] as $r)
+                            <li class="flex justify-between gap-3">
+                                <a href="{{ route('ic.admin.anggota.detail', $r['anggota']->id_member) }}"
+                                    class="wrap-anywhere hover:underline">{{ $loop->iteration }}.
+                                    {{ $r['anggota']->nama }}</a>
+                                <span class="font-semibold tabular-nums whitespace-nowrap">{{ $r['jumlah'] }}x</span>
+                            </li>
+                        @empty
+                            <li class="text-white/50">Belum ada check-in.</li>
+                        @endforelse
+                    </ol>
+                </section>
+                <section class="{{ $panel }}">
+                    <h2 class="{{ $judul }}">Cara daftar</h2>
+                    <p class="{{ $ket }}">Pilihan anggota saat pertama mendaftar.</p>
+                    <ul class="flex flex-col gap-2.5 text-sm">
+                        @foreach ($sorotan['caraDaftar'] as $label => $n)
+                            <li>
+                                <div class="flex justify-between gap-3">
+                                    <span>{{ $label }}</span>
+                                    <span class="tabular-nums">{{ ic_angka($n) }} · {{ $persen($n) }}%</span>
+                                </div>
+                                <div class="h-1.5 rounded-full bg-white/10 mt-1" aria-hidden="true">
+                                    <div class="h-full rounded-full bg-white/60" style="width: {{ $persen($n) }}%"></div>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+                <section class="{{ $panel }}">
+                    <h2 class="{{ $judul }}">Keluhan yang sering masuk</h2>
+                    <p class="{{ $ket }}">Semua pengaduan per kategori.</p>
+                    <ul class="flex flex-col gap-2 text-sm">
+                        @forelse ($sorotan['keluhan'] as $kat => $n)
+                            <li class="flex justify-between gap-3">
+                                <a href="{{ route('ic.admin.pengaduan', ['kategori' => $kat, 'status' => 'semua']) }}"
+                                    class="hover:underline">{{ config('inner_circle.pengaduan.kategori.' . $kat, $kat) }}</a>
+                                <span class="font-semibold tabular-nums">{{ $n }}</span>
+                            </li>
+                        @empty
+                            <li class="text-white/50">Belum ada pengaduan.</li>
+                        @endforelse
+                    </ul>
+                </section>
+            </div>
+
             <section class="{{ $panel }}" aria-labelledby="judul-peta">
                 <h2 class="{{ $judul }}" id="judul-peta">Peta sebaran anggota</h2>
                 <p class="{{ $ket }}">Makin besar titiknya, makin banyak anggota. Arahkan kursor ke titik untuk
@@ -157,7 +270,8 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-sm">
                         <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
                             <p class="text-xs uppercase tracking-widest text-white/40">Jam ramai · untuk campaign</p>
-                            <p class="font-semibold mt-1">{{ collect($online['ramai'])->keys()->map($jam)->implode(', ') }}
+                            <p class="font-semibold mt-1">
+                                {{ collect($online['ramai'])->keys()->map($jam)->implode(', ') }}
                             </p>
                         </div>
                         <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
@@ -173,7 +287,8 @@
                                 <tr>
                                     <th scope="col" class="w-14"><span class="sr-only">Hari</span></th>
                                     @for ($j = 0; $j < 24; $j++)
-                                        <th scope="col" class="font-medium text-white/40">{{ sprintf('%02d', $j) }}</th>
+                                        <th scope="col" class="font-medium text-white/40">{{ sprintf('%02d', $j) }}
+                                        </th>
                                     @endfor
                                 </tr>
                             </thead>
@@ -197,10 +312,11 @@
                 @endif
             </section>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="grid grid-cols-1 gap-6">
                 <section class="{{ $panel }}" aria-labelledby="judul-tahap">
                     <h2 class="{{ $judul }}" id="judul-tahap">Keterlibatan anggota</h2>
-                    <p class="{{ $ket }}">Dari daftar sampai rutin datang. Selisih terbesar adalah tempat campaign
+                    <p class="{{ $ket }}">Dari daftar sampai rutin datang. Selisih terbesar adalah tempat
+                        campaign
                         paling dibutuhkan.</p>
                     <ul class="flex flex-col gap-2.5">
                         @foreach ($keterlibatan['tahap'] as $label => $n)
@@ -217,14 +333,6 @@
                             </li>
                         @endforeach
                     </ul>
-                    <h3 class="font-bold uppercase tracking-wide text-xs mt-6 mb-2">Kegiatan utama</h3>
-                    <p class="text-sm text-white/70">
-                        @forelse ($keterlibatan['kegiatan'] as $label => $n)
-                            {{ $label }} {{ ic_angka($n) }}{{ $loop->last ? '' : ' · ' }}
-                        @empty
-                            Belum ada yang mengisi.
-                        @endforelse
-                    </p>
                 </section>
 
                 <section class="{{ $panel }}" aria-labelledby="judul-daftar">

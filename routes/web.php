@@ -242,7 +242,8 @@ Route::prefix('/dashboard')->middleware(['cekLogin', 'catatAktivitas'])->group(f
         Route::post('/hadiah', [adminController::class, 'simpanHadiah'])->name('hadiah.simpan')->middleware('throttle:admin-tulis');
         Route::put('/hadiah/{id}', [adminController::class, 'ubahHadiah'])->whereNumber('id')->name('hadiah.ubah')->middleware('throttle:admin-tulis');
         Route::patch('/hadiah/{id}/aktif', [adminController::class, 'aktifkanHadiah'])->whereNumber('id')->name('hadiah.aktif')->middleware('throttle:admin-aksi-kecil');
-        // Fase 9: tindak lanjut pengaduan (daftarnya tampil di detail anggota).
+        // Fase 9: halaman Pengaduan (antrean + data pembanding) dan tindak lanjutnya.
+        Route::get('/pengaduan', [pengaduanAdminController::class, 'index'])->name('pengaduan');
         Route::patch('/pengaduan/{id}', [pengaduanAdminController::class, 'proses'])->whereNumber('id')->name('pengaduan.proses')->middleware('throttle:admin-tulis');
         Route::get('/pengumuman', [adminController::class, 'pengumuman'])->name('pengumuman');
         Route::post('/pengumuman', [adminController::class, 'simpanPengumuman'])->name('pengumuman.simpan')->middleware('throttle:admin-tulis');
