@@ -179,7 +179,7 @@ jobs:
         run: |
           set -euo pipefail
           ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
-            "cd '$APP_PATH' && $PHP_BIN artisan down --retry=30"
+            "cd '$APP_PATH' && $PHP_BIN artisan down --retry=30 --render='errors::503'"
 
       # Server memakai dua folder publik: laravel/public (dibaca Vite manifest) dan public_html (yang diakses browser).
       # index.php dan .htaccess di public_html milik server, jadi tidak disentuh.
@@ -224,6 +224,8 @@ jobs:
           cp -a "$APP_PATH/public/aset/." "$PUBLIC_PATH/aset/"
           rm -rf "$PUBLIC_PATH/build"
           cp -a "$APP_PATH/public/build" "$PUBLIC_PATH/build"
+          # Halaman galat tingkat server (dipakai Apache/cPanel saat Laravel tidak sempat jalan).
+          cp -a "$APP_PATH/public/"*.shtml "$PUBLIC_PATH/"
 
           rm -rf "$STAGE" "$HOME/.deploy.tgz"
           REMOTE
