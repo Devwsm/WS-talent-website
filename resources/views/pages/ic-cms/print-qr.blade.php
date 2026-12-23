@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <x-favicon merek="ws-inner-circle" :manifest="false" />
     <title>QR check-in {{ $event->venue }} — WS Inner Circle</title>
     {{-- Halaman cetak berdiri sendiri (tanpa Vite): hanya CSS di bawah ini, supaya hasil cetaknya bersih. --}}
     <style>

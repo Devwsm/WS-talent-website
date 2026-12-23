@@ -8,6 +8,12 @@
     $ic = request()->is('innercircle', 'innercircle/*');
     $beranda = $ic ? '/innercircle' : '/';
     $tombol ??= 'beranda';
+    // Alamat ikon ditulis dari akar situs (bukan asset()) supaya sama persis di salinan statis .shtml.
+    $ikon =
+        '/aset/favicon/' .
+        (request()->is('innercircle', 'innercircle/*', 'dashboard/inner-circle', 'dashboard/inner-circle/*')
+            ? 'ws-inner-circle'
+            : 'ws-artis');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -19,6 +25,10 @@
     @isset($segarkan)
         <meta http-equiv="refresh" content="{{ $segarkan }}">
     @endisset
+    <link rel="icon" href="{{ $ikon }}/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ $ikon }}/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ $ikon }}/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ $ikon }}/apple-touch-icon.png">
     <title>{{ $judul }} · {{ $ic ? 'WS Inner Circle' : 'Whisnu Santika' }}</title>
     <style>
         :root {

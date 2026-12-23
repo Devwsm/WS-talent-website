@@ -226,6 +226,8 @@ jobs:
           cp -a "$APP_PATH/public/build" "$PUBLIC_PATH/build"
           # Halaman galat tingkat server (dipakai Apache/cPanel saat Laravel tidak sempat jalan).
           cp -a "$APP_PATH/public/"*.shtml "$PUBLIC_PATH/"
+          # Ikon bawaan untuk alamat tanpa halaman HTML (gambar, sitemap, dll); browser memintanya di /favicon.ico.
+          cp -a "$APP_PATH/public/favicon.ico" "$PUBLIC_PATH/favicon.ico"
 
           rm -rf "$STAGE" "$HOME/.deploy.tgz"
           REMOTE

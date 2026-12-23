@@ -28,6 +28,13 @@ class HalamanGalatTest extends TestCase
         $this->get('/_galat-acak')->assertStatus(500)->assertSee('Ada kendala di sisi kami')->assertDontSee('SQLSTATE');
     }
 
+    public function test_halaman_galat_punya_favicon_sesuai_merek(): void
+    {
+        foreach (['/tidak-ada' => 'ws-artis', '/innercircle/tidak-ada' => 'ws-inner-circle'] as $alamat => $merek) {
+            $this->get($alamat)->assertNotFound()->assertSee("/aset/favicon/$merek/favicon-32x32.png", false);
+        }
+    }
+
     public function test_halaman_statis_server_sama_dengan_tampilan_laravel(): void
     {
         // Yang dibandingkan isinya, bukan tata letaknya: editor boleh merapikan spasi dan baris (format on save).

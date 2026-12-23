@@ -5,7 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-        <title>Permintaannya belum pas · Whisnu Santika</title>
+        <link rel="icon" href="/aset/favicon/ws-artis/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/aset/favicon/ws-artis/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/aset/favicon/ws-artis/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/aset/favicon/ws-artis/apple-touch-icon.png">
+    <title>Permintaannya belum pas · Whisnu Santika</title>
     <style>
         :root { --latar: #0a0a0a; --teks: #fff; --redup: #b8b8b8; --garis: rgba(255,255,255,.18); --cahaya: rgba(255,255,255,.14); --tombol: #fff; --tombol-teks: #0a0a0a; --label: #f0f0f0; --label-teks: #0a0a0a; --piringan: #151515; --alur: #2a2a2a; }
         .ic { --latar: #d6f4ff; --teks: #0b2a47; --redup: #4a6178; --garis: #b3d4ea; --cahaya: rgba(255,255,255,.9); --tombol: #17629a; --tombol-teks: #fff; --label: #ffbf57; --label-teks: #0b2a47; --piringan: #0b2a47; --alur: #1e4d75; }
