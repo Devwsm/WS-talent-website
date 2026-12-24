@@ -14,6 +14,7 @@ use App\Services\InnerCircle\PemeriksaanService;
 use App\Services\InnerCircle\PoinService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -33,6 +34,8 @@ class acaraPemeriksaanController extends Controller
 
     public function index(Request $request, CheckinService $checkin)
     {
+        app(PemeriksaanService::class)->bersihkanFoto();
+
         $tab = $this->teks($request, 'tab') === 'penanda' ? 'penanda' : 'pengajuan';
 
         $kodeAcara = $this->teks($request, 'acara');
@@ -96,6 +99,18 @@ class acaraPemeriksaanController extends Controller
             'penanda' => $penanda,
             'jumlahPengajuanMenunggu' => (clone $dasarPengajuan)->where('status', ic_pemeriksaan::MENUNGGU)->count(),
             'jumlahPenandaBaru' => (clone $dasarPenanda)->where('status', ic_penanda::BARU)->count(),
+        ]);
+    }
+
+    /** Foto kamera kehadiran. Disimpan privat, jadi hanya bisa dilihat admin lewat route ini. */
+    public function foto(int $id)
+    {
+        $path = ic_pemeriksaan::query()->findOrFail($id)->foto;
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, 'foto-kehadiran-' . $id . '.webp', [
+            'Content-Type' => 'image/webp',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 

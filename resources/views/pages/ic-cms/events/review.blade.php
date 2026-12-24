@@ -41,7 +41,7 @@
                 'aktif' => 'acara',
                 'judul' => 'Pemeriksaan kehadiran',
                 'deskripsi' =>
-                    'Tinjau anggota yang GPS-nya gagal dan check-in yang tampak janggal. Check-in tidak pernah ditahan otomatis; keputusan ada di tim WSM.',
+                    'Tinjau foto kehadiran, anggota yang GPS-nya gagal, dan check-in yang tampak janggal. Check-in tidak pernah ditahan otomatis; keputusan ada di tim WSM.',
             ])
 
             @include('partials.ic-cms.event-tabs', ['aktifTab' => 'pemeriksaan'])
@@ -85,7 +85,8 @@
                     <li><strong class="text-white">Pengajuan.</strong> Anggota yang berada di venue tetapi GPS-nya
                         gagal (izin ditolak, sinyal lemah, terbaca di luar radius) mengajukan pemeriksaan selama check-in
                         dibuka. Menyetujui memberi poin check-in yang sama seperti check-in biasa; menolak wajib disertai
-                        alasan yang tampil ke anggota.</li>
+                        alasan yang tampil ke anggota. Pengajuan berlabel Foto di acara dikirim lewat tombol kamera: cek
+                        fotonya sebelum menyetujui.</li>
                     <li><strong class="text-white">Penanda.</strong> Sistem menandai check-in yang tercatat tetapi janggal:
                         perangkat sama dipakai beberapa akun, lokasi terlalu sempurna, perjalanan antar acara yang tidak
                         masuk akal, atau banyak percobaan lokasi gagal. Penanda hanya isyarat, bukan bukti. Bila terbukti
@@ -171,7 +172,8 @@
                                                 <span class="block text-xs font-normal text-white/50">Radius acara
                                                     {{ $p->event->radius_efektif }} m</span>
                                             @else
-                                                <span class="font-normal text-white/50">Tidak ada (GPS tidak terbaca)</span>
+                                                <span
+                                                    class="font-normal text-white/50">{{ $p->alasan === 'foto' ? 'Tidak dicek (lewat foto)' : 'Tidak ada (GPS tidak terbaca)' }}</span>
                                             @endif
                                         </dd>
                                     </div>
@@ -181,6 +183,17 @@
                                             {{ $p->created_at?->locale('id')->translatedFormat('D, j M Y H.i') }}</dd>
                                     </div>
                                 </dl>
+
+                                @if ($p->foto)
+                                    <a href="{{ route('ic.admin.acara.pemeriksaan.foto', $p->id_pemeriksaan) }}"
+                                        target="_blank" rel="noopener" class="self-start flex flex-col gap-2">
+                                        <img src="{{ route('ic.admin.acara.pemeriksaan.foto', $p->id_pemeriksaan) }}"
+                                            alt="Foto kehadiran {{ $p->anggota->nama ?? 'anggota' }}" loading="lazy"
+                                            class="w-48 h-64 object-cover rounded-2xl border border-white/10">
+                                        <span class="text-xs underline underline-offset-4 text-white/60">Buka foto
+                                            penuh</span>
+                                    </a>
+                                @endif
 
                                 @if (filled($p->catatan_anggota))
                                     <p class="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm">
@@ -225,7 +238,8 @@
                                                 class="{{ $kelasIsian }}">
                                             <div>
                                                 <button type="submit" class="{{ $kelasTombolUtama }}"><i
-                                                        class="bi bi-check2-circle" aria-hidden="true"></i> Setujui dan beri
+                                                        class="bi bi-check2-circle" aria-hidden="true"></i> Setujui dan
+                                                    beri
                                                     poin</button>
                                             </div>
                                         </form>

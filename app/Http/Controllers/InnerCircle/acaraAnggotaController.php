@@ -40,7 +40,15 @@ class acaraAnggotaController extends Controller
         $statusGl = $gl->statusAnggota($anggota, $event);
         $pemenang = $statusGl === 'menang';
 
+        // Pemeriksaan kehadiran: status pengajuan yang sudah ada, dan apakah tombol kamera boleh dipakai.
+        $ajukan = app(PemeriksaanService::class)->tawaran($anggota, $event);
+        $pengajuan = $ajukan['pengajuan'];
+        $bisaKamera = $anggota->email_verified_at !== null
+            && $event->statusCheckin() === 'siap'
+            && ($pengajuan === null || ($pengajuan->menunggu() && $pengajuan->foto === null));
+
         return view('pages.ic.event-detail', [
+            'bisaKamera' => $bisaKamera,
             'member' => $anggota,
             'event' => $event,
             'statusGl' => $statusGl,
@@ -61,7 +69,7 @@ class acaraAnggotaController extends Controller
             'poinMandiri' => $checkin->poinUntuk($event, false),
             'poinGl' => $checkin->poinUntuk($event, true),
             // Pemeriksaan kehadiran (Fase 5B): formulir ajukan bila GPS barusan gagal, dan status pengajuan yang sudah ada.
-            'ajukan' => app(PemeriksaanService::class)->tawaran($anggota, $event),
+            'ajukan' => $ajukan,
         ]);
     }
 

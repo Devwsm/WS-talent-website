@@ -265,10 +265,38 @@
                     @endif
                 </div>
             </section>
+
+            @if ($event->bisa_checkin && $statusCheckin !== 'sudah')
+                <section class="ic-panel" aria-labelledby="judul-info-kamera">
+                    <h2 class="ic-panel__judul" id="judul-info-kamera"><i class="bi bi-camera-fill" aria-hidden="true"></i>
+                        Kamera kehadiran</h2>
+                    <div class="ic-bantuan">
+                        <p class="ic-info__utama">
+                            {{ $pemenangGl ? 'QR tidak bisa dipindai?' : 'Check-in bermasalah?' }} Tenang, kirim foto
+                            langsung dari acara lewat tombol kamera di bawah.</p>
+                        <ul class="ic-jadwal" aria-label="Aturan kamera kehadiran">
+                            <li>
+                                <span class="ic-jadwal__label">Kapan</span>
+                                <span class="ic-jadwal__isi">Selama check-in dibuka</span>
+                            </li>
+                            <li>
+                                <span class="ic-jadwal__label">Poin</span>
+                                <span class="ic-jadwal__isi">+{{ ic_angka($pemenangGl ? $poinGl : $poinMandiri) }} poin
+                                    setelah disetujui tim WSM</span>
+                            </li>
+                            <li>
+                                <span class="ic-jadwal__label">Biar cepat</span>
+                                <span class="ic-jadwal__isi">Selfie dengan panggung atau suasana acara terlihat</span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            @endif
         </div>
 
         {{-- Dua tombol di dasar layar (referensi 6.8): kiri Antri GL, kanan Check-in. Tombol yang belum bisa dipakai tampil abu-abu. --}}
-        <div class="ic-acara__aksi {{ $event->punya_gl ? '' : 'ic-acara__aksi--satu' }}">
+        <div
+            class="ic-acara__aksi {{ $event->punya_gl ? '' : 'ic-acara__aksi--satu' }} {{ $event->bisa_checkin ? 'ic-acara__aksi--kamera' : '' }}">
             {{-- Acara tanpa GL: hanya tombol Check-in (lebar penuh), tanpa tombol GL. --}}
             @if (!$event->punya_gl)
                 {{-- tidak ada tombol GL --}}
@@ -281,7 +309,8 @@
             @elseif ($statusGl === 'antri')
                 {{-- Batalkan antrean minta konfirmasi dulu (popup, data-ic-konfirmasi) supaya tidak terpencet; tanpa JS form tetap terkirim. --}}
                 <form method="POST" action="{{ route('ic.acara.gl.keluar', $event->kode) }}" data-ic-konfirmasi
-                    data-ic-sekali data-ic-konfirmasi-judul="Batalkan antrean GL?" data-ic-konfirmasi-tombol="Ya, batalkan"
+                    data-ic-sekali data-ic-konfirmasi-judul="Batalkan antrean GL?"
+                    data-ic-konfirmasi-tombol="Ya, batalkan"
                     data-judul="{{ $modeRebutan ? 'Slot GL-mu dilepas dan bisa diambil anggota lain. Kamu bisa antri lagi selama kuota masih ada dan antrean belum ditutup.' : 'Kamu keluar dari undian GL. Kamu bisa antri lagi selama antrean belum ditutup.' }}">
                     @csrf
                     @method('DELETE')
@@ -316,6 +345,13 @@
                 </button>
             @else
                 <button type="button" class="ic-acara__tombol" disabled>{{ $labelCheckin }}</button>
+            @endif
+
+            {{-- Kamera kehadiran: pengganti check-in, fotonya diperiksa tim WSM. --}}
+            @if ($event->bisa_checkin)
+                <button type="button" class="ic-acara__tombol ic-acara__tombol--garis ic-acara__tombol--kamera"
+                    data-ic-modal-buka="modal-kamera" aria-label="Kamera kehadiran" title="Kamera kehadiran"
+                    @disabled(!$bisaKamera)><i class="bi bi-camera-fill" aria-hidden="true"></i></button>
             @endif
         </div>
     </article>
@@ -384,4 +420,8 @@
 
     <x-ic.checkin-sheet :event-dipilih="$event" :galat-halaman="$galatCheckin" :boleh-mandiri="$bolehMandiri" :buka-awal="(bool) $galatCheckin || (request()->boolean('pindai') && $statusCheckin === 'siap' && $terverifikasi)" :ajukan="$ajukan"
         kembali-ke-detail />
+
+    @if ($bisaKamera)
+        <x-ic.kamera-hadir :event="$event" />
+    @endif
 @endpush

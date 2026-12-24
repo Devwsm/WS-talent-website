@@ -106,6 +106,7 @@ class PenjelasLog
         'ic.checkin' => 'Check-in Inner Circle',
         'ic.checkin.proses' => 'Check-in Inner Circle',
         'ic.checkin.mandiri' => 'Check-in mandiri Inner Circle',
+        'ic.pemeriksaan.foto' => 'Kamera kehadiran Inner Circle',
         'ic.komunitas' => 'Komunitas Inner Circle',
         'ic.profil' => 'Profil anggota Inner Circle',
     ];

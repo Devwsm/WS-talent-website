@@ -57,6 +57,36 @@ class pemeriksaanController extends Controller
             ->with('ic_toast', 'Pengajuan terkirim. Statusnya tampil di halaman acara ini.');
     }
 
+    /** Kamera kehadiran: foto langsung di acara, masuk ke antrean Pemeriksaan di CMS. */
+    public function foto(Request $request, PemeriksaanService $layanan): RedirectResponse
+    {
+        $data = $request->validate([
+            'acara' => ['required', 'string', 'max:20'],
+            'catatan' => ['nullable', 'string', 'max:' . (int) config('inner_circle.pemeriksaan.catatan_maks', 300)],
+        ]);
+
+        $event = ic_event::query()->where('kode', $data['acara'])->first();
+        if (! $event) {
+            return redirect()->route('ic.checkin')->with('ic_toast_galat', 'Acara tidak ditemukan.');
+        }
+
+        $kembali = redirect()->route('ic.acara.detail', $event->kode);
+        $berkas = $request->file('foto');
+
+        // Diperiksa di sini (bukan lewat validate) supaya galatnya tampil sebagai toast di halaman acara.
+        if (! $berkas || ! $berkas->isValid() || $berkas->getSize() > 4 * 1024 * 1024) {
+            return $kembali->with('ic_toast_galat', 'Foto belum terkirim. Ambil ulang fotonya lalu kirim lagi.');
+        }
+
+        try {
+            $layanan->ajukanFoto($this->anggota(), $event, $berkas, $data['catatan'] ?? null, SidikPerangkat::untuk($request));
+        } catch (PemeriksaanGagal $e) {
+            return $kembali->with('ic_toast_galat', $e->getMessage());
+        }
+
+        return $kembali->with('ic_toast', 'Foto terkirim! Tim WSM akan mengeceknya, statusnya tampil di halaman ini.');
+    }
+
     private function anggota(): member
     {
         return Auth::guard('member')->user();

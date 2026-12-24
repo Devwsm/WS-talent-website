@@ -387,6 +387,23 @@
         font-size: 13px;
     }
 }
+@container ic-panel (max-width: 420px) {
+    .ic-replika--halaman .ic-acara__aksi--kamera {
+        gap: 8px;
+    }
+    .ic-replika--halaman .ic-acara__aksi--kamera .ic-acara__tombol:not(.ic-acara__tombol--kamera) {
+        padding-inline: 4px;
+    }
+    .ic-replika--halaman .ic-acara__aksi--kamera .ic-acara__tombol-ket {
+        font-size: 11px;
+    }
+    .ic-replika--halaman .ic-acara__aksi--kamera .ic-acara__tombol-waktu {
+        font-size: 12px;
+    }
+    .ic-replika--halaman .ic-acara__tombol--kamera {
+        width: 48px;
+    }
+}
 @container ic-panel (max-width: 639px) {
     .ic-replika--halaman .ic-kartu-gl__utama::after {
         right: 0;

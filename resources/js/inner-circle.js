@@ -13,6 +13,7 @@
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
 import { pastikanIzin } from "./izin-perangkat.js";
+import { pasangKameraHadir } from "./ic-kamera.js";
 
 // SweetAlert2 bertema lavender (wrapper di resources/js/sweetalert.js bertema gelap, jadi tidak dipakai di sini).
 const ic = Swal.mixin({
@@ -1337,3 +1338,6 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         });
     });
 }
+
+// ---------- Kamera kehadiran (halaman detail acara) ----------
+pasangKameraHadir((opsi) => ic.fire(opsi));

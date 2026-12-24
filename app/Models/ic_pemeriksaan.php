@@ -15,6 +15,9 @@ class ic_pemeriksaan extends Model
     public const DISETUJUI = 'disetujui';
     public const DITOLAK = 'ditolak';
 
+    /** Pengajuan lewat kamera (foto langsung di acara), bukan karena GPS gagal. */
+    public const FOTO = 'foto';
+
     /** Alasan yang boleh diajukan: kode => teks untuk anggota dan admin. */
     public const ALASAN = [
         'izin_ditolak' => 'Izin lokasi ditolak',
@@ -22,6 +25,7 @@ class ic_pemeriksaan extends Model
         'sinyal_lemah' => 'Sinyal GPS terlalu lemah, lokasi tidak terbaca',
         'akurasi_kasar' => 'Akurasi GPS terlalu kasar',
         'di_luar_radius' => 'Terbaca di luar radius venue',
+        self::FOTO => 'Foto di acara',
     ];
 
     protected $table = 'ic_pemeriksaan';
@@ -34,6 +38,7 @@ class ic_pemeriksaan extends Model
         'jarak_m',
         'akurasi_m',
         'catatan_anggota',
+        'foto',
         'status',
         'catatan_admin',
         'ditinjau_oleh',

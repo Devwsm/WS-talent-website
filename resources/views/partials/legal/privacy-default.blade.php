@@ -83,6 +83,8 @@
     <li>Informasi pencatatan pemindaian QR Code resmi acara;</li>
     <li>Jarak ke lokasi acara dan tingkat akurasi lokasi pada saat check-in (posisi koordinat perangkat hanya dibaca
         untuk memeriksa kehadiran dan tidak disimpan);</li>
+    <li>Foto kehadiran yang Anggota ambil dan kirim sendiri lewat fitur kamera kehadiran (hanya dilihat tim WSM untuk
+        pemeriksaan);</li>
     <li>Penanda perangkat berupa kode acak (hanya nilai hash yang disimpan) untuk membantu mendeteksi kecurangan;</li>
     <li>Riwayat kehadiran Anggota; dan</li>
     <li>Riwayat perolehan Poin berdasarkan kehadiran tersebut.</li>

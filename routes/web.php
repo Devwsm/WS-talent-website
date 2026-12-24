@@ -132,6 +132,7 @@ Route::prefix('/innercircle')->middleware('icAktif')->name('ic.')->group(functio
         Route::post('/check-in/mandiri', [memberController::class, 'prosesCheckinMandiri'])->name('checkin.mandiri')->middleware(['icVerif', 'throttle:ic-checkin']);
         // Pemeriksaan kehadiran (Fase 5B): anggota yang GPS-nya gagal mengajukan pemeriksaan ke tim WSM.
         Route::post('/pemeriksaan', [pemeriksaanController::class, 'ajukan'])->name('pemeriksaan.ajukan')->middleware(['icVerif', 'throttle:ic-pemeriksaan']);
+        Route::post('/pemeriksaan/foto', [pemeriksaanController::class, 'foto'])->name('pemeriksaan.foto')->middleware(['icVerif', 'throttle:ic-pemeriksaan']);
         // Detail acara untuk anggota (Fase 7): poster, info, kartu GL, tombol Antri GL dan Check-in.
         Route::get('/acara/{kode}', [acaraAnggotaController::class, 'detail'])->where('kode', '[A-Za-z0-9_-]+')->name('acara.detail');
         Route::post('/acara/{kode}/gl', [acaraAnggotaController::class, 'antri'])->where('kode', '[A-Za-z0-9_-]+')->name('acara.gl.antri')->middleware(['icVerif', 'throttle:ic-gl']);
@@ -196,6 +197,7 @@ Route::prefix('/dashboard')->middleware(['cekLogin', 'catatAktivitas'])->group(f
         Route::get('/acara/hari-h', [acaraHariHController::class, 'index'])->name('acara.harih');
         // Pemeriksaan (Fase 5B): pengajuan anggota yang GPS-nya gagal dan penanda check-in yang mencurigakan.
         Route::get('/acara/pemeriksaan', [acaraPemeriksaanController::class, 'index'])->name('acara.pemeriksaan');
+        Route::get('/acara/pemeriksaan/{id}/foto', [acaraPemeriksaanController::class, 'foto'])->whereNumber('id')->name('acara.pemeriksaan.foto');
         Route::post('/acara/pemeriksaan/{id}/setujui', [acaraPemeriksaanController::class, 'setujui'])->whereNumber('id')->name('acara.pemeriksaan.setujui')->middleware('throttle:admin-tulis');
         Route::post('/acara/pemeriksaan/{id}/tolak', [acaraPemeriksaanController::class, 'tolak'])->whereNumber('id')->name('acara.pemeriksaan.tolak')->middleware('throttle:admin-tulis');
         Route::patch('/acara/penanda/{id}', [acaraPemeriksaanController::class, 'ubahPenanda'])->whereNumber('id')->name('acara.penanda.ubah')->middleware('throttle:admin-tulis');

@@ -3646,6 +3646,31 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
 .ic-acara__aksi--satu {
     grid-template-columns: 1fr;
 }
+.ic-acara__aksi--kamera {
+    grid-template-columns: 1fr 1fr auto;
+}
+.ic-acara__aksi--kamera.ic-acara__aksi--satu {
+    grid-template-columns: 1fr auto;
+}
+.ic-kamera__layar {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    max-height: 52dvh;
+    object-fit: cover;
+    border-radius: 20px;
+    background: #0b1726;
+}
+.ic-kamera__layar--cermin {
+    transform: scaleX(-1);
+}
+.ic-kamera [hidden] {
+    display: none;
+}
+.ic-kamera__langkah {
+    display: grid;
+    gap: 12px;
+}
 .ic-acara__aksi form {
     display: contents;
 }
@@ -3688,6 +3713,28 @@ a.ic-poster-kartu:hover .ic-poster-kartu__gambar {
     }
     .ic-acara__tombol-waktu {
         font-size: 13px;
+    }
+}
+.ic-acara__tombol--kamera {
+    width: 52px;
+    padding: 0;
+    font-size: 22px;
+}
+@media (max-width: 420px) {
+    .ic-acara__aksi--kamera {
+        gap: 8px;
+    }
+    .ic-acara__aksi--kamera .ic-acara__tombol:not(.ic-acara__tombol--kamera) {
+        padding-inline: 4px;
+    }
+    .ic-acara__aksi--kamera .ic-acara__tombol-ket {
+        font-size: 11px;
+    }
+    .ic-acara__aksi--kamera .ic-acara__tombol-waktu {
+        font-size: 12px;
+    }
+    .ic-acara__tombol--kamera {
+        width: 48px;
     }
 }
 .ic-acara__tombol--garis:not(:disabled) {

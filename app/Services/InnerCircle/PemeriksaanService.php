@@ -6,8 +6,13 @@ use App\Models\ic_event;
 use App\Models\ic_pemeriksaan;
 use App\Models\ic_poin;
 use App\Models\member;
+use App\Support\GambarGagal;
+use App\Support\ImageProcessor;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Pemeriksaan kehadiran (Fase 5B): jalan keluar bagi anggota yang berada di venue tetapi GPS-nya gagal.
@@ -22,6 +27,9 @@ class PemeriksaanService
     /** Umur catatan kegagalan lokasi di sesi (menit). */
     private const MENIT_SESI = 30;
 
+    /** Folder foto kehadiran di disk `local` (privat: tidak bisa dibuka lewat URL, hanya lewat CMS). */
+    public const FOLDER_FOTO = 'ic-kehadiran';
+
     public function __construct(private CheckinService $checkin, private PoinService $poin) {}
 
     /**
@@ -33,7 +41,7 @@ class PemeriksaanService
      */
     public function ajukan(member $anggota, ic_event $event, string $alasan, ?string $catatan, ?array $ukuran = null, ?string $sidik = null): ic_pemeriksaan
     {
-        if (! array_key_exists($alasan, ic_pemeriksaan::ALASAN)) {
+        if ($alasan === ic_pemeriksaan::FOTO || ! array_key_exists($alasan, ic_pemeriksaan::ALASAN)) {
             throw new PemeriksaanGagal('Pilih alasan pengajuan yang sesuai.');
         }
 
@@ -78,6 +86,92 @@ class PemeriksaanService
             });
         } catch (UniqueConstraintViolationException) {
             throw new PemeriksaanGagal('Kamu sudah mengajukan pemeriksaan untuk acara ini. Satu acara hanya bisa diajukan satu kali.');
+        }
+    }
+
+    /**
+     * Kamera kehadiran: foto langsung di acara sebagai pengganti Check-in (dan pindai QR bagi pemenang GL).
+     * Tidak butuh lokasi. Bila anggota sudah punya pengajuan GPS yang masih menunggu, fotonya ditempelkan ke sana.
+     *
+     * @throws PemeriksaanGagal
+     */
+    public function ajukanFoto(member $anggota, ic_event $event, UploadedFile $berkas, ?string $catatan = null, ?string $sidik = null): ic_pemeriksaan
+    {
+        if (! $event->bisa_checkin) {
+            throw new PemeriksaanGagal('Acara ini tidak memakai check-in.');
+        }
+
+        $sekarang = now();
+        if ($sekarang->lessThan($event->jendela_buka) || $sekarang->greaterThan($event->jendela_tutup)) {
+            throw new PemeriksaanGagal('Kamera kehadiran hanya bisa dipakai selama check-in acara ini dibuka.');
+        }
+
+        try {
+            $isi = app(ImageProcessor::class)->keWebp((string) $berkas->getRealPath(), 1280, 80);
+        } catch (GambarGagal $e) {
+            throw new PemeriksaanGagal($e->getMessage());
+        }
+
+        $path = self::FOLDER_FOTO . '/' . Str::uuid()->toString() . '.webp';
+        if (! Storage::disk('local')->put($path, $isi)) {
+            throw new PemeriksaanGagal('Foto gagal disimpan. Coba kirim lagi.');
+        }
+
+        $catatan = $this->bersihkan($catatan, (int) config('inner_circle.pemeriksaan.catatan_maks', 300));
+
+        try {
+            return DB::transaction(function () use ($anggota, $event, $path, $catatan, $sidik) {
+                $terkunci = member::query()->whereKey($anggota->getKey())->lockForUpdate()->firstOrFail();
+
+                if (ic_poin::query()->where('member_id', $terkunci->getKey())->where('event_id', $event->getKey())->exists()) {
+                    throw new PemeriksaanGagal('Kamu sudah check-in di acara ini, jadi tidak perlu kirim foto.');
+                }
+
+                $lama = $this->milik($terkunci, $event);
+                if ($lama) {
+                    if (! $lama->menunggu() || $lama->foto !== null) {
+                        throw new PemeriksaanGagal('Kamu sudah mengirim pengajuan untuk acara ini. Satu acara hanya bisa diajukan satu kali.');
+                    }
+                    $lama->update(['foto' => $path, 'catatan_anggota' => $catatan ?? $lama->catatan_anggota]);
+
+                    return $lama;
+                }
+
+                return ic_pemeriksaan::query()->create([
+                    'member_id' => $terkunci->getKey(),
+                    'event_id' => $event->getKey(),
+                    'alasan' => ic_pemeriksaan::FOTO,
+                    'catatan_anggota' => $catatan,
+                    'foto' => $path,
+                    'status' => ic_pemeriksaan::MENUNGGU,
+                    'sidik_perangkat' => $sidik,
+                ]);
+            });
+        } catch (PemeriksaanGagal $e) {
+            Storage::disk('local')->delete($path);
+
+            throw $e;
+        } catch (UniqueConstraintViolationException) {
+            Storage::disk('local')->delete($path);
+
+            throw new PemeriksaanGagal('Kamu sudah mengirim pengajuan untuk acara ini. Satu acara hanya bisa diajukan satu kali.');
+        }
+    }
+
+    /**
+     * Hapus foto yang barisnya sudah hilang (acara atau akun dihapus: database menghapus barisnya, berkasnya tidak).
+     * Berkas yang umurnya di bawah satu jam dibiarkan supaya unggahan yang sedang berjalan tidak terhapus.
+     */
+    public function bersihkanFoto(): void
+    {
+        $disk = Storage::disk('local');
+        $dipakai = ic_pemeriksaan::query()->whereNotNull('foto')->pluck('foto')->flip();
+        $batas = now()->subHour()->timestamp;
+
+        foreach ($disk->files(self::FOLDER_FOTO) as $path) {
+            if (! $dipakai->has($path) && $disk->lastModified($path) < $batas) {
+                $disk->delete($path);
+            }
         }
     }
 
