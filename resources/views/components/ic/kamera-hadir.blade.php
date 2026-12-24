@@ -1,4 +1,4 @@
-@props(['event'])
+@props(['event', 'pemenang', 'statusGl', 'poinGl', 'poinMandiri'])
 {{-- Kamera kehadiran: info dulu, lalu izin kamera, ambil foto, kirim. Perilakunya di resources/js/ic-kamera.js.
      Sengaja tanpa tombol pilih berkas: foto harus diambil langsung. --}}
 <x-ic.modal id="modal-kamera" judul="Kamera kehadiran" :eyebrow="$event->venue" lembar>
@@ -6,6 +6,8 @@
         <div class="ic-kamera__langkah" data-kamera-langkah="info">
             <p class="ic-bantuan"><b>Ini cara cadangan untuk check-in.</b> Pakai kalau lokasi HP atau pindai QR
                 bermasalah. Ambil foto langsung di acara, lalu tim WSM yang mengecek.</p>
+            <x-ic.attendance-points :event="$event" :pemenang="$pemenang" :status-gl="$statusGl" :poin-gl="$poinGl"
+                :poin-mandiri="$poinMandiri" />
             <p class="ic-bantuan">Biar cepat dikonfirmasi, selfie dengan panggung atau suasana acara terlihat, ya.</p>
             <p class="ic-bantuan">Cuma bisa dikirim satu kali per acara. Fotomu hanya dilihat tim WSM.</p>
             <button type="button" class="ic-tombol ic-tombol--penuh" data-kamera-buka>

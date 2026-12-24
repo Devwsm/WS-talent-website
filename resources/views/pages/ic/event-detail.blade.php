@@ -219,7 +219,9 @@
                     <p class="ic-bantuan">
                         @if ($pengajuan->status === 'menunggu')
                             <b>Menunggu tim WSM.</b> Pengajuanmu ({{ $pengajuan->labelAlasan() }}) sedang diperiksa.
-                            Kalau disetujui, poin masuk otomatis.
+                            Kalau disetujui,
+                            <b>+{{ ic_angka($pemenangGl ? $poinGl : $poinMandiri) }} poin</b>
+                            ({{ $pemenangGl ? 'pemenang GL' : 'check-in mandiri' }}) masuk otomatis.
                         @elseif ($pengajuan->status === 'disetujui')
                             <b>Disetujui.</b> Poin check-in sudah masuk ke akunmu.
                         @else
@@ -280,15 +282,12 @@
                                 <span class="ic-jadwal__isi">Selama check-in dibuka</span>
                             </li>
                             <li>
-                                <span class="ic-jadwal__label">Poin</span>
-                                <span class="ic-jadwal__isi">+{{ ic_angka($pemenangGl ? $poinGl : $poinMandiri) }} poin
-                                    setelah disetujui tim WSM</span>
-                            </li>
-                            <li>
                                 <span class="ic-jadwal__label">Biar cepat</span>
                                 <span class="ic-jadwal__isi">Selfie dengan panggung atau suasana acara terlihat</span>
                             </li>
                         </ul>
+                        <x-ic.attendance-points :event="$event" :pemenang="$pemenangGl" :status-gl="$statusGl" :poin-gl="$poinGl"
+                            :poin-mandiri="$poinMandiri" />
                     </div>
                 </section>
             @endif
@@ -422,6 +421,6 @@
         kembali-ke-detail />
 
     @if ($bisaKamera)
-        <x-ic.kamera-hadir :event="$event" />
+        <x-ic.kamera-hadir :event="$event" :pemenang="$pemenangGl" :status-gl="$statusGl" :poin-gl="$poinGl" :poin-mandiri="$poinMandiri" />
     @endif
 @endpush

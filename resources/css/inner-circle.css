@@ -1382,6 +1382,69 @@ a.ic-komentar-pintas {
     }
 }
 
+.ic-poin-hadir {
+    margin-top: 12px;
+    display: grid;
+    gap: 8px;
+}
+.ic-poin-hadir ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+.ic-poin-hadir__judul {
+    margin: 0;
+    color: var(--ic-navy);
+    font-weight: 700;
+}
+.ic-poin-hadir__baris {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 2px solid transparent;
+    border-radius: 16px;
+}
+.ic-poin-hadir__baris--gl {
+    --ic-poin-warna: #6d28d9;
+    background: #f1ebfe;
+}
+.ic-poin-hadir__baris--mandiri {
+    --ic-poin-warna: #17629a;
+    background: #e3f2fc;
+}
+.ic-poin-hadir__baris--kamu {
+    border-color: var(--ic-poin-warna);
+}
+.ic-poin-hadir__baris > i {
+    color: var(--ic-poin-warna);
+    font-size: 1.25rem;
+}
+.ic-poin-hadir__nama {
+    color: var(--ic-navy);
+    font-weight: 700;
+    line-height: 1.3;
+}
+.ic-poin-hadir__nama small {
+    display: block;
+    color: var(--ic-redup);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+.ic-poin-hadir__baris > strong {
+    color: var(--ic-poin-warna);
+    font-size: 1.25rem;
+    white-space: nowrap;
+}
+.ic-poin-hadir__catatan {
+    margin: 0;
+    color: var(--ic-redup);
+    font-size: 0.8125rem;
+}
+
 .ic-panel__judul--baris {
     display: flex;
     flex-wrap: wrap;

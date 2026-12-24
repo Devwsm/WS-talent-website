@@ -9,6 +9,7 @@ use App\Models\ic_pemeriksaan;
 use App\Models\ic_penanda;
 use App\Models\ic_poin;
 use App\Services\InnerCircle\CheckinService;
+use App\Services\InnerCircle\IcAturan;
 use App\Services\InnerCircle\PemeriksaanGagal;
 use App\Services\InnerCircle\PemeriksaanService;
 use App\Services\InnerCircle\PoinService;
@@ -70,14 +71,17 @@ class acaraPemeriksaanController extends Controller
                 ->withQueryString()
                 ->fragment('daftar');
 
-            // Poin yang akan diberikan bila disetujui: sama seperti check-in biasa (poin GL untuk pemenang GL).
-            $pengajuan->getCollection()->each(function (ic_pemeriksaan $p) use ($checkin) {
+            // Poin per pengajuan: yang sudah disetujui memakai angka di buku besar; lainnya dihitung seperti check-in
+            // biasa (poin GL untuk pemenang GL, poin mandiri untuk yang lain).
+            $poinMasuk = ic_poin::query()->whereKey($pengajuan->getCollection()->pluck('poin_id')->filter())->get()->keyBy->getKey();
+
+            $pengajuan->getCollection()->each(function (ic_pemeriksaan $p) use ($checkin, $poinMasuk) {
                 if (! $p->anggota || ! $p->event) {
                     return;
                 }
                 $pemenang = $checkin->pemenangGl($p->anggota, $p->event);
                 $p->setAttribute('pemenang_gl', $pemenang);
-                $p->setAttribute('poin_akan', $checkin->poinUntuk($p->event, $pemenang));
+                $p->setAttribute('poin_akan', $poinMasuk->get($p->poin_id)?->jumlah ?? $checkin->poinUntuk($p->event, $pemenang));
             });
         } else {
             $penanda = (clone $dasarPenanda)
@@ -90,7 +94,11 @@ class acaraPemeriksaanController extends Controller
                 ->fragment('daftar');
         }
 
+        $aturan = app(IcAturan::class);
+
         return $this->tampil('events.review', [
+            'poinGlBawaan' => $aturan->poinGl(),
+            'poinMandiriBawaan' => $aturan->poinMandiri(),
             'tab' => $tab,
             'acara' => $acara,
             'statusPengajuan' => $statusPengajuan,
@@ -108,7 +116,10 @@ class acaraPemeriksaanController extends Controller
         $path = ic_pemeriksaan::query()->findOrFail($id)->foto;
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->response($path, 'foto-kehadiran-' . $id . '.webp', [
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->response($path, 'foto-kehadiran-' . $id . '.webp', [
             'Content-Type' => 'image/webp',
             'Cache-Control' => 'private, no-store',
         ]);

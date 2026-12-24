@@ -69,7 +69,9 @@ class KameraHadirTest extends TestCase
 
         $p = ic_pemeriksaan::firstOrFail();
         $this->assertSame(ic_pemeriksaan::FOTO, $p->alasan);
-        Storage::disk('local')->assertExists($p->foto);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+        $disk->assertExists($p->foto);
         $this->assertSame(0, ic_poin::count());
 
         $admin = $this->withSession(['login' => true, 'user' => 'admin-uji']);
@@ -109,6 +111,19 @@ class KameraHadirTest extends TestCase
         $this->flushSession();
 
         $this->get(route('ic.admin.acara.pemeriksaan.foto', ic_pemeriksaan::firstOrFail()->id_pemeriksaan))->assertRedirect();
+    }
+
+    public function test_poin_gl_dan_mandiri_dibedakan_di_acara_dan_pemeriksaan(): void
+    {
+        [$m, $e] = $this->siapkan();
+        $e->update(['kuota_gl' => 5]);
+
+        $this->actingAs($m, 'member')->get(route('ic.acara.detail', $e->kode))->assertOk()
+            ->assertSeeInOrder(['Pemenang GL', '+1.000', 'Check-in mandiri', '+2.000']);
+
+        $this->kirim($m, $e);
+        $this->withSession(['login' => true, 'user' => 'admin-uji'])->get(route('ic.admin.acara.pemeriksaan'))
+            ->assertOk()->assertSee('Setujui sebagai check-in mandiri?')->assertSee('+2.000 poin');
     }
 
     public function test_tombol_kamera_tampil_di_halaman_acara(): void

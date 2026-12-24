@@ -21,6 +21,15 @@
             'aman' => ['Aman', 'border-emerald-300/30 bg-emerald-300/10 text-emerald-100'],
             'ditindak' => ['Sudah ditindak', 'border-sky-300/30 bg-sky-300/10 text-sky-100'],
         ];
+        // Dua jenis poin, dibedakan warna dan ikon di seluruh halaman: ungu = pemenang GL, biru = check-in mandiri.
+        $jenisPoin = [
+            'gl' => [
+                'Pemenang GL',
+                'bi-ticket-perforated-fill',
+                'border-violet-300/40 bg-violet-300/10 text-violet-200',
+            ],
+            'mandiri' => ['Check-in mandiri', 'bi-geo-alt-fill', 'border-sky-300/40 bg-sky-300/10 text-sky-200'],
+        ];
         $filterStatus =
             $tab === 'pengajuan'
                 ? ['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'semua' => 'Semua']
@@ -95,6 +104,21 @@
                 </ul>
             </section>
 
+            <section aria-label="Dua jenis poin kehadiran" class="grid gap-3 sm:grid-cols-2">
+                @foreach (['gl' => [$poinGlBawaan, 'Menang GL dan punya Kartu GL'], 'mandiri' => [$poinMandiriBawaan, 'Hadir tanpa GL']] as $kunci => [$poin, $siapa])
+                    <div class="flex items-center gap-4 rounded-2xl border p-4 {{ $jenisPoin[$kunci][2] }}">
+                        <i class="bi {{ $jenisPoin[$kunci][1] }} text-2xl shrink-0" aria-hidden="true"></i>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold">{{ $jenisPoin[$kunci][0] }}</p>
+                            <p class="text-xs opacity-70">{{ $siapa }}</p>
+                        </div>
+                        <p class="text-xl font-black whitespace-nowrap">+{{ ic_angka($poin) }}</p>
+                    </div>
+                @endforeach
+                <p class="sm:col-span-2 text-xs text-white/50">Angka di atas bawaan. Kalau acaranya punya poin sendiri,
+                    ikuti angka di tiap pengajuan.</p>
+            </section>
+
             <section id="daftar" aria-labelledby="judul-daftar" class="flex flex-col gap-4 scroll-mt-8">
                 <h2 id="judul-daftar" class="sr-only">Daftar {{ $tab === 'pengajuan' ? 'pengajuan' : 'penanda' }}</h2>
 
@@ -148,6 +172,17 @@
                                     <span
                                         class="rounded-full border px-3 py-1 text-xs font-semibold {{ $kelasStatus }}">{{ $labelStatus }}</span>
                                 </div>
+
+                                @if ($p->anggota)
+                                    @php [$namaJenis, $ikonJenis, $kelasJenis] = $jenisPoin[$p->pemenang_gl ? 'gl' : 'mandiri']; @endphp
+                                    <div
+                                        class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 {{ $kelasJenis }}">
+                                        <p class="flex items-center gap-2 font-bold">
+                                            <i class="bi {{ $ikonJenis }}" aria-hidden="true"></i> {{ $namaJenis }}
+                                        </p>
+                                        <p class="text-lg font-black">+{{ ic_angka($p->poin_akan) }} poin</p>
+                                    </div>
+                                @endif
 
                                 <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                                     <div>
@@ -222,14 +257,11 @@
                                             class="flex flex-col gap-3 rounded-2xl border border-white/10 p-4"
                                             data-swal-confirm data-confirm-icon="question"
                                             data-confirm-loading="Memberi poin..."
-                                            data-confirm-title="Setujui pengajuan ini?"
-                                            data-confirm-message="Anggota langsung mendapat +{{ ic_angka($p->poin_akan) }} poin check-in."
+                                            data-confirm-title="Setujui sebagai {{ $p->pemenang_gl ? 'pemenang GL' : 'check-in mandiri' }}?"
+                                            data-confirm-message="Anggota langsung mendapat +{{ ic_angka($p->poin_akan) }} poin."
                                             data-confirm-button="Ya, setujui">
                                             @csrf
-                                            <p class="text-sm font-semibold">Setujui: +{{ ic_angka($p->poin_akan) }} poin
-                                                <span
-                                                    class="font-normal text-white/50">({{ $p->pemenang_gl ? 'pemenang GL' : 'check-in mandiri' }})</span>
-                                            </p>
+                                            <p class="text-sm font-semibold">Setujui</p>
                                             <label class="sr-only" for="catatan-setuju-{{ $p->id_pemeriksaan }}">Catatan
                                                 (opsional)
                                             </label>
@@ -238,9 +270,8 @@
                                                 class="{{ $kelasIsian }}">
                                             <div>
                                                 <button type="submit" class="{{ $kelasTombolUtama }}"><i
-                                                        class="bi bi-check2-circle" aria-hidden="true"></i> Setujui dan
-                                                    beri
-                                                    poin</button>
+                                                        class="bi bi-check2-circle" aria-hidden="true"></i> Setujui
+                                                    +{{ ic_angka($p->poin_akan) }} poin</button>
                                             </div>
                                         </form>
                                         <form method="POST"
