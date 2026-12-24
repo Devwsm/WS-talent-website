@@ -43,36 +43,81 @@ body.dash-theme form:not(.ws-form) button[type="submit"] {
     text-transform: none;
     letter-spacing: 0;
 }
+/* Popup edit: <dialog> = latar gelap layar penuh, > div = penata posisi, > div > div = kartunya */
 body.dash-theme dialog[id^="update"] {
+    color-scheme: dark;
+    overscroll-behavior: contain;
+}
+body.dash-theme dialog[id^="update"] > div > div {
+    background: #151412;
     border-radius: 28px;
 }
+body.dash-theme dialog[id^="update"] .overflow-y-auto {
+    scrollbar-width: thin;
+    scrollbar-color: #4a463d transparent;
+}
+body.dash-theme dialog[id^="update"] :is(img, video) {
+    object-fit: contain;
+    max-height: 9rem;
+    background: #0b0b0b;
+}
+@media (min-width: 1024px) {
+    body.dash-theme
+        dialog[id^="update"]
+        > div
+        > div:has(form > .overflow-y-auto > :nth-child(4)) {
+        max-width: 48rem;
+    }
+    body.dash-theme
+        dialog[id^="update"]
+        form
+        > .overflow-y-auto:has(> :nth-child(4)) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+    }
+    body.dash-theme
+        dialog[id^="update"]
+        form
+        > .overflow-y-auto
+        > :is(.grid, :has(textarea)) {
+        grid-column: 1 / -1;
+    }
+}
 @media (max-width: 767px) {
-    body.dash-theme dialog[id^="update"][open] {
-        position: fixed;
-        inset: auto 0 0;
-        margin: 0;
-        width: 100%;
+    body.dash-theme dialog[id^="update"] > div {
+        align-items: flex-end;
+        padding: 0;
+    }
+    body.dash-theme dialog[id^="update"] > div > div {
         max-width: 100%;
         max-height: 92dvh;
-        overflow-y: auto;
+        border-width: 1px 0 0;
         border-radius: 28px 28px 0 0;
-        background: #151515;
-        padding-bottom: env(safe-area-inset-bottom);
         animation: ws-sheet 0.28s ease-out;
     }
-    body.dash-theme dialog[id^="update"]::before {
+    body.dash-theme dialog[id^="update"] > div > div::before {
         content: "";
-        display: block;
+        flex: none;
         width: 44px;
         height: 5px;
-        margin: 10px auto 2px;
+        margin: 10px auto 0;
         border-radius: 9px;
         background: #555;
     }
-    body.dash-theme dialog[id^="update"] > * {
-        border-radius: 0;
-        border: 0;
-        max-height: none;
+    body.dash-theme dialog[id^="update"] form > .overflow-y-auto {
+        padding: 18px 20px;
+    }
+    body.dash-theme dialog[id^="update"] form > div:last-child {
+        flex-direction: row;
+        gap: 10px;
+        padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    }
+    body.dash-theme dialog[id^="update"] form > div:last-child > * {
+        flex: 1;
+        width: auto;
+        min-height: 46px;
+        border-radius: 999px;
     }
 }
 @keyframes ws-sheet {
@@ -184,4 +229,65 @@ body.dash-theme dialog[id^="update"] {
     background: #1d1a24;
     color: #fff;
     font-weight: 700;
+}
+
+/* Kepala popup bersih ala lembar WOS */
+body.dash-theme dialog[id^="update"] > div > div {
+    background-image: none;
+}
+body.dash-theme dialog[id^="update"] > div > div > div:first-child {
+    background: transparent;
+    border: 0;
+    padding: 14px 20px 6px;
+}
+body.dash-theme dialog[id^="update"] h3 {
+    text-transform: none;
+    letter-spacing: -0.01em;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+body.dash-theme dialog[id^="update"] > div > div > div:first-child button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1.5px solid rgb(245 245 245 / 0.45);
+    color: #f5f5f5;
+}
+body.dash-theme dialog[id^="update"] form > div:last-child {
+    background: transparent;
+    border-top-color: rgb(245 245 245 / 0.08);
+}
+
+/* HP: tombol edit/hapus punya baris sendiri di kiri, jauh dari tombol melayang di kanan */
+@media (max-width: 767px) {
+    body.dash-theme .rounded-2xl:has(> .min-w-0.flex-1) {
+        flex-wrap: wrap;
+    }
+    body.dash-theme
+        .rounded-2xl:has(> .min-w-0.flex-1)
+        > .min-w-0.flex-1
+        ~ div {
+        flex-basis: 100%;
+        justify-content: flex-start;
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgb(245 245 245 / 0.08);
+    }
+    body.dash-theme
+        .rounded-2xl:has(> .min-w-0.flex-1)
+        > .min-w-0.flex-1
+        ~ div
+        button:not(dialog button) {
+        min-width: 44px;
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: rgb(245 245 245 / 0.08);
+        color: #f5f5f5;
+        font-size: 0.95rem;
+    }
+    body.dash-theme > div:first-child:not(:has(.ws-login)) {
+        padding-bottom: 13rem;
+    }
 }
