@@ -85,6 +85,10 @@ body.dash-theme dialog[id^="update"] :is(img, video) {
     }
 }
 @media (max-width: 767px) {
+    body.dash-theme dialog[id^="update"],
+    body.dash-theme dialog[id^="update"] > div {
+        overflow: clip;
+    }
     body.dash-theme dialog[id^="update"] > div {
         align-items: flex-end;
         padding: 0;
@@ -94,7 +98,7 @@ body.dash-theme dialog[id^="update"] :is(img, video) {
         max-height: 92dvh;
         border-width: 1px 0 0;
         border-radius: 28px 28px 0 0;
-        animation: ws-sheet 0.28s ease-out;
+        animation: ws-sheet 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
     body.dash-theme dialog[id^="update"] > div > div::before {
         content: "";
@@ -131,63 +135,109 @@ body.dash-theme dialog[id^="update"] :is(img, video) {
     min-height: 100dvh;
     display: grid;
     place-items: center;
-    padding: 20px;
+    padding: 16px;
     background:
-        radial-gradient(circle at 15% 20%, #3b2a63, transparent 45%),
-        radial-gradient(circle at 85% 85%, #6b4a16, transparent 45%), #0d0c12;
+        radial-gradient(
+            circle at 12% 10%,
+            rgb(23 105 166 / 0.45),
+            transparent 42%
+        ),
+        radial-gradient(
+            circle at 90% 90%,
+            rgb(124 196 240 / 0.2),
+            transparent 40%
+        ),
+        #05080d;
 }
 .ws-card {
     width: min(100%, 420px);
-    padding: 32px 28px;
-    border-radius: 32px;
-    background: #faf6ee;
-    color: #1d1a24;
-    box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+    display: grid;
+    overflow: hidden;
+    border-radius: 28px;
+    background: #fff;
+    color: #07111d;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
 }
-.ws-card h1 {
-    font-size: 1.8rem;
-    font-weight: 800;
+.ws-brand {
+    position: relative;
+    overflow: hidden;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    color: #fff;
+    background: linear-gradient(145deg, #05080d 20%, #0b4778);
 }
-.ws-card > p {
-    opacity: 0.65;
-    margin-bottom: 24px;
-    font-size: 0.9rem;
+/* Piringan hitam: ciri artis musik */
+.ws-brand::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -70px;
+    bottom: -80px;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle,
+            #7cc4f0 0 16%,
+            #05080d 17% 19%,
+            transparent 20%
+        ),
+        repeating-radial-gradient(
+            circle,
+            rgb(124 196 240 / 0.28) 0 1px,
+            transparent 1px 9px
+        );
 }
 .ws-back {
-    display: inline-block;
     font-size: 0.8rem;
-    margin-bottom: 24px;
-    opacity: 0.65;
+    color: #bfe3f8;
 }
-.ws-eq {
-    display: flex;
-    align-items: end;
-    gap: 4px;
-    height: 28px;
-    margin-bottom: 12px;
+.ws-brand strong {
+    display: block;
+    font-size: 1.7rem;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }
-.ws-eq i {
-    width: 6px;
-    height: 100%;
-    border-radius: 6px;
-    background: #d6a84b;
-    transform-origin: bottom;
+.ws-brand span {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #7cc4f0;
+    color: #05080d;
+    font-size: 0.72rem;
+    font-weight: 700;
 }
-.ws-eq i:nth-child(odd) {
-    height: 55%;
-    background: #6d4fc2;
+.ws-body {
+    padding: 28px 24px;
 }
-@media (prefers-reduced-motion: no-preference) {
-    .ws-eq i {
-        animation: ws-eq 1s ease-in-out infinite alternate;
+.ws-body h1 {
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+.ws-body > p {
+    color: #51606f;
+    margin-bottom: 22px;
+    font-size: 0.88rem;
+}
+@media (min-width: 768px) {
+    .ws-card {
+        width: min(100%, 760px);
+        grid-template-columns: 5fr 6fr;
     }
-    .ws-eq i:nth-child(2n) {
-        animation-delay: -0.6s;
+    .ws-brand {
+        padding: 36px;
     }
-}
-@keyframes ws-eq {
-    to {
-        transform: scaleY(0.35);
+    .ws-brand strong {
+        font-size: 2.3rem;
+    }
+    .ws-body {
+        padding: 48px 40px;
     }
 }
 .ws-form {
@@ -204,13 +254,14 @@ body.dash-theme dialog[id^="update"] :is(img, video) {
     width: 100%;
     padding: 13px 16px;
     border-radius: 16px;
-    background: #fff;
-    border: 1.5px solid #e4dccb;
+    background: #f3f8fc;
+    border: 1.5px solid #cfe3f2;
+    color: #07111d;
     outline: 0;
 }
 .ws-form input:focus {
-    border-color: #6d4fc2;
-    box-shadow: 0 0 0 4px rgb(109 79 194 / 0.15);
+    border-color: #1769a6;
+    box-shadow: 0 0 0 4px rgb(124 196 240 / 0.35);
 }
 .ws-pw {
     position: relative;
@@ -226,7 +277,7 @@ body.dash-theme dialog[id^="update"] :is(img, video) {
 .ws-form button[type="submit"] {
     padding: 14px;
     border-radius: 999px;
-    background: #1d1a24;
+    background: #0b4778;
     color: #fff;
     font-weight: 700;
 }
@@ -243,7 +294,7 @@ body.dash-theme dialog[id^="update"] > div > div > div:first-child {
 body.dash-theme dialog[id^="update"] h3 {
     text-transform: none;
     letter-spacing: -0.01em;
-    font-size: 1.35rem;
+    font-size: 1.2rem;
     font-weight: 800;
 }
 body.dash-theme dialog[id^="update"] > div > div > div:first-child button {
