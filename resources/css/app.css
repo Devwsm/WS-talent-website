@@ -4,6 +4,7 @@
 @import "bootstrap-icons/font/bootstrap-icons.css";
 /* Aturan layar HP area anggota untuk pratinjau CMS Inner Circle; dibuat otomatis oleh vite/buat-kontainer.js. */
 @import "./ic-kontainer.css";
+@import "./cms-artis.css";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

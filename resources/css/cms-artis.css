@@ -1,0 +1,187 @@
+/* Penyegaran CMS Artis + login staff */
+body.dash-theme .rounded-3xl.border {
+    background-image: linear-gradient(
+        150deg,
+        rgb(214 168 75 / 0.09),
+        transparent 45%
+    );
+}
+body.dash-theme form:not(.ws-form) label {
+    text-transform: none;
+    letter-spacing: 0;
+    color: #e8e2d4;
+}
+body.dash-theme
+    form:not(.ws-form)
+    :is(
+        input:not(
+            [type="file"],
+            [type="color"],
+            [type="checkbox"],
+            [type="radio"]
+        ),
+        textarea,
+        select
+    ) {
+    border-radius: 18px;
+    background: #1b1a18;
+    border: 1.5px solid transparent;
+    transition: 0.2s;
+}
+body.dash-theme form:not(.ws-form) :is(input, textarea, select):focus {
+    border-color: #d6a84b;
+    box-shadow: 0 0 0 4px rgb(214 168 75 / 0.15);
+}
+body.dash-theme input[type="file"] {
+    border-radius: 18px;
+}
+body.dash-theme input[type="file"]::file-selector-button {
+    border-radius: 999px;
+}
+body.dash-theme form:not(.ws-form) button[type="submit"] {
+    border-radius: 999px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+body.dash-theme dialog[id^="update"] {
+    border-radius: 28px;
+}
+@media (max-width: 767px) {
+    body.dash-theme dialog[id^="update"][open] {
+        position: fixed;
+        inset: auto 0 0;
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: 92dvh;
+        overflow-y: auto;
+        border-radius: 28px 28px 0 0;
+        background: #151515;
+        padding-bottom: env(safe-area-inset-bottom);
+        animation: ws-sheet 0.28s ease-out;
+    }
+    body.dash-theme dialog[id^="update"]::before {
+        content: "";
+        display: block;
+        width: 44px;
+        height: 5px;
+        margin: 10px auto 2px;
+        border-radius: 9px;
+        background: #555;
+    }
+    body.dash-theme dialog[id^="update"] > * {
+        border-radius: 0;
+        border: 0;
+        max-height: none;
+    }
+}
+@keyframes ws-sheet {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+.ws-login {
+    width: 100%;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background:
+        radial-gradient(circle at 15% 20%, #3b2a63, transparent 45%),
+        radial-gradient(circle at 85% 85%, #6b4a16, transparent 45%), #0d0c12;
+}
+.ws-card {
+    width: min(100%, 420px);
+    padding: 32px 28px;
+    border-radius: 32px;
+    background: #faf6ee;
+    color: #1d1a24;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+}
+.ws-card h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+.ws-card > p {
+    opacity: 0.65;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+}
+.ws-back {
+    display: inline-block;
+    font-size: 0.8rem;
+    margin-bottom: 24px;
+    opacity: 0.65;
+}
+.ws-eq {
+    display: flex;
+    align-items: end;
+    gap: 4px;
+    height: 28px;
+    margin-bottom: 12px;
+}
+.ws-eq i {
+    width: 6px;
+    height: 100%;
+    border-radius: 6px;
+    background: #d6a84b;
+    transform-origin: bottom;
+}
+.ws-eq i:nth-child(odd) {
+    height: 55%;
+    background: #6d4fc2;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .ws-eq i {
+        animation: ws-eq 1s ease-in-out infinite alternate;
+    }
+    .ws-eq i:nth-child(2n) {
+        animation-delay: -0.6s;
+    }
+}
+@keyframes ws-eq {
+    to {
+        transform: scaleY(0.35);
+    }
+}
+.ws-form {
+    display: grid;
+    gap: 16px;
+}
+.ws-form label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+}
+.ws-form input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1.5px solid #e4dccb;
+    outline: 0;
+}
+.ws-form input:focus {
+    border-color: #6d4fc2;
+    box-shadow: 0 0 0 4px rgb(109 79 194 / 0.15);
+}
+.ws-pw {
+    position: relative;
+}
+.ws-pw input {
+    padding-right: 48px;
+}
+.ws-pw button {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 48px;
+}
+.ws-form button[type="submit"] {
+    padding: 14px;
+    border-radius: 999px;
+    background: #1d1a24;
+    color: #fff;
+    font-weight: 700;
+}

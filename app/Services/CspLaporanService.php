@@ -144,7 +144,7 @@ class CspLaporanService
 
         $diblokir = trim((string) ($laporan['blocked-uri'] ?? ''));
         $host = strtolower((string) parse_url($diblokir, PHP_URL_HOST));
-        if ($host !== '' && in_array($host, self::HOST_APLIKASI_BAWAAN, true)) {
+        if ($host !== '' && (in_array($host, self::HOST_APLIKASI_BAWAAN, true) || str_ends_with($host, '.ucweb.com'))) {
             return true;
         }
 
