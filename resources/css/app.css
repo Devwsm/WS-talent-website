@@ -1981,7 +1981,7 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
 }
 
 /* ==========================================================================
-   FOOTER — warna aksen pekat, CTA booking besar, wordmark raksasa
+   FOOTER — warna aksen pekat, pilih-email, pad genre, gelombang suara
    ========================================================================== */
 .pb-footer {
     position: relative;
@@ -1989,37 +1989,99 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     background: color-mix(in srgb, var(--pb-accent) 78%, #000);
     color: #fff;
 }
-.pb-footer h2.pb-foot-label {
-    margin-bottom: 1rem;
+/* Label kecil */
+.pb-foot-label {
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.65);
+}
+
+/* Pilihan keperluan: chip berjajar, panel email di baris bawahnya */
+.pb-foot-pilih {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.pb-foot-pilih label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+.pb-foot-pilih label:hover {
+    border-color: #fff;
+}
+.pb-foot-pilih input:checked + label {
+    background: #fff;
+    border-color: #fff;
+    color: var(--pb-ink);
+}
+.pb-foot-pilih input:focus-visible + label {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+.pb-foot-panel {
+    order: 1;
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    width: 100%;
+    padding-top: 0.75rem;
+}
+.pb-foot-pilih input:checked + label + .pb-foot-panel {
+    display: flex;
+    animation: pb-foot-naik 0.4s var(--pb-ease);
+}
+@keyframes pb-foot-naik {
+    from {
+        opacity: 0;
+        translate: 0 0.6rem;
+    }
 }
 .pb-foot-mail {
-    display: block;
+    min-width: 0;
     padding-block: 0.3rem;
-    font-size: clamp(1.15rem, 3.4vw, 2rem);
+    font-size: clamp(1.25rem, 4.6vw, 2.75rem);
     font-weight: 800;
-    letter-spacing: -0.03em;
-    word-break: break-word;
-    text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.35);
-    text-underline-offset: 6px;
-    transition: text-decoration-color 0.25s ease;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 3px
+        no-repeat;
+    transition: background-size 0.45s var(--pb-ease);
 }
-.pb-foot-mail:hover {
-    text-decoration-color: #fff;
+.pb-foot-mail:hover,
+.pb-foot-mail:focus-visible {
+    background-size: 100% 3px;
 }
-.pb-foot-chip {
+.pb-foot-salin {
     display: inline-flex;
-    padding: 0.35rem 0.8rem;
-    border: 1px solid rgba(255, 255, 255, 0.32);
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
     border-radius: 9999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.pb-foot-salin[hidden] {
+    display: none;
+}
+.pb-foot-salin:hover {
+    background: rgba(255, 255, 255, 0.24);
 }
 .pb-social {
     display: inline-flex;
@@ -2027,28 +2089,113 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     justify-content: center;
     width: 2.9rem;
     height: 2.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.14);
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     transition:
         background-color 0.25s ease,
         color 0.25s ease,
-        translate 0.35s var(--pb-ease);
+        translate 0.35s var(--pb-ease),
+        rotate 0.35s var(--pb-ease);
 }
 .pb-social:hover {
     background: #fff;
     color: var(--pb-ink);
     translate: 0 -4px;
+    rotate: -8deg;
 }
-.pb-wordmark {
-    width: 100%;
-    max-width: 70rem;
-    margin-inline: auto;
-    opacity: 0.16;
-    transition: opacity 0.6s ease;
+
+/* Pad genre */
+.pb-foot-pad {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.5rem;
 }
-.pb-footer:hover .pb-wordmark {
-    opacity: 0.28;
+.pb-foot-pad button {
+    min-height: 3.5rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.8rem;
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        translate 0.15s ease,
+        box-shadow 0.15s ease;
+}
+.pb-foot-pad button:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+.pb-foot-pad button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+.pb-foot-pad button:active,
+.pb-foot-pad button[aria-pressed="true"] {
+    translate: 0 3px;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0.45);
+}
+.pb-foot-pad button[aria-pressed="true"] {
+    background: #fff;
+    color: var(--pb-ink);
+}
+.pb-foot-liput {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    font-size: 0.8rem;
+}
+.pb-foot-liput span {
+    color: rgba(255, 255, 255, 0.6);
+}
+.pb-foot-liput b {
+    font-weight: 700;
+}
+
+/* Gelombang suara penutup footer */
+.pb-foot-gelombang {
+    --tempo: 1.1s;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 5.5rem;
+    touch-action: pan-y;
+}
+.pb-foot-gelombang i {
+    --naik: 1;
+    flex: 1;
+    min-width: 0;
+    height: var(--t);
+    border-radius: 9999px;
+    background: #fff;
+    opacity: 0.35;
+    scale: 1 var(--naik);
+    animation: pb-foot-denyut var(--tempo) ease-in-out var(--j) infinite
+        alternate;
+    transition:
+        height 0.45s var(--pb-ease),
+        scale 0.2s ease,
+        opacity 0.2s ease;
+}
+/* Layar kecil: setengah batang saja supaya tidak rapat. */
+@media (max-width: 639px) {
+    .pb-foot-gelombang i:nth-child(even) {
+        display: none;
+    }
+}
+@keyframes pb-foot-denyut {
+    to {
+        transform: scaleY(0.45);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pb-foot-gelombang i,
+    .pb-foot-pilih input:checked + label + .pb-foot-panel {
+        animation: none;
+    }
 }
 
 /* ==========================================================================
@@ -2278,11 +2425,6 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
             animation-timeline: view();
             animation-range: cover 0% cover 100%;
         }
-        .pb-wordmark {
-            animation: pb-rise linear both;
-            animation-timeline: view();
-            animation-range: entry 0% entry 100%;
-        }
     }
 }
 @keyframes pb-parallax {
@@ -2291,14 +2433,6 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     }
     to {
         transform: scale(1.12) translateY(4%);
-    }
-}
-@keyframes pb-rise {
-    from {
-        translate: 0 40%;
-    }
-    to {
-        translate: 0 0;
     }
 }
 
