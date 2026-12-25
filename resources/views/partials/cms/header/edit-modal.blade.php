@@ -162,6 +162,36 @@
                         <p class="error-el hidden text-xs text-red-400"></p>
                     </div>
 
+
+                    {{-- header_poster --}}
+                    <div class="flex flex-col gap-1.5" data-media-input>
+                        <label class="text-sm font-semibold uppercase tracking-widest text-white/60">
+                            Gambar Cadangan HD
+                        </label>
+
+                        @if ($item->header_poster)
+                            <img src="{{ Storage::url('header/poster/' . $item->header_poster) }}" alt=""
+                                loading="lazy"
+                                class="w-full max-h-32 rounded-lg border border-white/10 object-cover mb-1">
+                        @endif
+
+                        <input type="file" name="header_poster" accept="image/jpeg,image/png"
+                            data-preview-target="edit_header_poster_{{ $item->id_header }}"
+                            class="w-full min-w-0 bg-white/5 border border-white/15 border-dashed text-white/50 p-3 rounded-lg cursor-pointer
+                                file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0
+                                file:text-sm file:font-semibold file:bg-red-950 file:text-white
+                                hover:file:bg-red-900 transition"
+                            data-maks="2" onchange="new MediaPreview(this).handle(event)" />
+                        <p class="text-xs text-white/30">Untuk video. Ideal 1920x1080, maks 2MB. Kosongkan jika tidak
+                            ingin mengganti.</p>
+
+                        <div id="preview-edit_header_poster_{{ $item->id_header }}" class="hidden mt-1">
+                            <p class="text-xs text-white/30 mb-1">Preview baru:</p>
+                            <img class="preview-el max-h-32 rounded-lg border border-white/10 object-cover" />
+                        </div>
+                        <p class="error-el hidden text-xs text-red-400"></p>
+                    </div>
+
                 </div>
                 <!-- Footer -->
                 <div

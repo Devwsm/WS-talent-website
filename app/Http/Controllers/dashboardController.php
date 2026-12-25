@@ -322,7 +322,9 @@ class dashboardController extends Controller
             'header_description' => 'required|string|max:255',
             'link_header' => 'required|url:http,https|max:255',
             'header_background'  => 'required|file|mimes:jpg,jpeg,png,mp4,mov,avi,mkv,webm|max:51200',
+            'header_poster'      => self::ATURAN_POSTER,
         ], [
+            ...self::PESAN_POSTER,
             'header_color.required' => 'Warna Header harus diisi.',
             'header_color.regex' => 'Warna Header tidak valid. Pilih warna lewat pemilih warna.',
             'header_title.required' => 'Judul Header harus diisi.',
@@ -356,8 +358,8 @@ class dashboardController extends Controller
             return back()->withErrors(['header_background' => 'Video Cover Header tidak boleh lebih dari 50MB.'])->withInput();
         }
 
-        // Video butuh ffmpeg. Dicek di awal, sebelum ada berkas yang tersimpan, supaya gagalnya rapi.
-        if ($isVideo && !$this->ffmpegTersedia()) {
+        // Tanpa ffmpeg hanya MP4 yang bisa dipakai (disimpan apa adanya). Dicek sebelum ada berkas tersimpan.
+        if ($isVideo && $bgMime !== 'video/mp4' && !$this->ffmpegTersedia()) {
             return back()->withErrors(['header_background' => self::PESAN_TANPA_FFMPEG])->withInput();
         }
 
@@ -377,10 +379,7 @@ class dashboardController extends Controller
             if ($isVideo) {
                 $bgFilename  = now()->timestamp . '_' . Str::uuid() . '.mp4';
                 $tersimpan[] = 'header/background/' . $bgFilename; // dicatat sebelum konversi: ffmpeg bisa meninggalkan file separuh jadi
-                $this->convertVideoToMp4(
-                    $bgFile->getRealPath(),
-                    Storage::disk('public')->path('header/background/' . $bgFilename)
-                );
+                $this->simpanVideo($bgFile->getRealPath(), 'header/background/' . $bgFilename);
             } else {
                 $bgFilename = now()->timestamp . '_' . Str::uuid() . '.webp';
                 $webpData   = $this->convertToWebP($bgFile->getRealPath(), 82);
@@ -397,6 +396,9 @@ class dashboardController extends Controller
             $data->header_description = $request->header_description;
             $data->link_header = $request->link_header;
             $data->header_background = $bgFilename; // hanya nama file
+            if ($request->hasFile('header_poster')) {
+                $data->header_poster = $this->simpanPoster($request->file('header_poster'), $tersimpan);
+            }
             $data->urutan = header::urutanBerikut();
             $data->save();
         } catch (\Throwable $e) {
@@ -418,7 +420,9 @@ class dashboardController extends Controller
             'header_description' => 'required|string|max:255',
             'link_header'        => 'required|url:http,https|max:255',
             'header_background'  => 'nullable|file|mimes:jpg,jpeg,png,mp4,mov,avi,mkv,webm|max:51200',
+            'header_poster'      => self::ATURAN_POSTER,
         ], [
+            ...self::PESAN_POSTER,
             'header_color.required' => 'Warna Header harus diisi.',
             'header_color.regex' => 'Warna Header tidak valid. Pilih warna lewat pemilih warna.',
             'header_title.required' => 'Judul Header harus diisi.',
@@ -457,7 +461,7 @@ class dashboardController extends Controller
             if ($isVideo && $bgBaru->getSize() > $maxVideoSize) {
                 return back()->withErrors(['header_background' => 'Video Cover Header tidak boleh lebih dari 50MB.'])->withInput();
             }
-            if ($isVideo && !$this->ffmpegTersedia()) {
+            if ($isVideo && $bgBaru->getMimeType() !== 'video/mp4' && !$this->ffmpegTersedia()) {
                 return back()->withErrors(['header_background' => self::PESAN_TANPA_FFMPEG])->withInput();
             }
         }
@@ -486,10 +490,7 @@ class dashboardController extends Controller
                 if ($isVideo) {
                     $bgFilename  = now()->timestamp . '_' . Str::uuid() . '.mp4';
                     $tersimpan[] = 'header/background/' . $bgFilename; // dicatat sebelum konversi: ffmpeg bisa meninggalkan file separuh jadi
-                    $this->convertVideoToMp4(
-                        $bgBaru->getRealPath(),
-                        Storage::disk('public')->path('header/background/' . $bgFilename)
-                    );
+                    $this->simpanVideo($bgBaru->getRealPath(), 'header/background/' . $bgFilename);
                 } else {
                     $bgFilename = now()->timestamp . '_' . Str::uuid() . '.webp';
                     $webpData   = $this->convertToWebP($bgBaru->getRealPath(), 82);
@@ -501,6 +502,14 @@ class dashboardController extends Controller
                     $hapusLama[] = 'header/background/' . $data->header_background;
                 }
                 $data->header_background = $bgFilename;
+            }
+
+            // === update header_poster (kalau ada file baru) ===
+            if ($request->hasFile('header_poster')) {
+                if ($data->header_poster) {
+                    $hapusLama[] = 'header/poster/' . $data->header_poster;
+                }
+                $data->header_poster = $this->simpanPoster($request->file('header_poster'), $tersimpan);
             }
 
             // update field text (selalu diupdate)
@@ -536,6 +545,10 @@ class dashboardController extends Controller
             // Hapus file dari storage jika ada
             if ($data->header_background && Storage::disk('public')->exists('header/background/' . $data->header_background)) {
                 Storage::disk('public')->delete('header/background/' . $data->header_background);
+            }
+
+            if ($data->header_poster) {
+                Storage::disk('public')->delete('header/poster/' . $data->header_poster);
             }
 
             $data->delete();
@@ -953,7 +966,45 @@ class dashboardController extends Controller
         });
     }
 
-    private const PESAN_TANPA_FFMPEG = 'Video belum bisa diproses di server ini karena ffmpeg tidak tersedia. Gunakan gambar (JPG/PNG) sebagai latar header, atau hubungi tim WSM.';
+    private const PESAN_TANPA_FFMPEG = 'Server ini tidak bisa mengubah format video (ffmpeg tidak tersedia). Unggah video berformat MP4, atau gunakan gambar (JPG/PNG).';
+
+    private const ATURAN_POSTER = 'nullable|image|mimes:jpg,jpeg,png|max:2048';
+
+    private const PESAN_POSTER = [
+        'header_poster.image' => 'Gambar cadangan harus berupa gambar.',
+        'header_poster.mimes' => 'Gambar cadangan harus berformat JPG atau PNG.',
+        'header_poster.max' => 'Gambar cadangan tidak boleh lebih dari 2MB.',
+        'header_poster.uploaded' => 'Gambar cadangan gagal diunggah. Coba file yang lebih kecil.',
+    ];
+
+    /** Simpan gambar cadangan video sebagai WebP kualitas tinggi; mengembalikan nama berkasnya. */
+    private function simpanPoster(\Illuminate\Http\UploadedFile $file, array &$tersimpan): string
+    {
+        $nama = now()->timestamp . '_' . Str::uuid() . '.webp';
+        Storage::disk('public')->put('header/poster/' . $nama, $this->convertToWebP($file->getRealPath(), 90));
+        $tersimpan[] = 'header/poster/' . $nama;
+
+        return $nama;
+    }
+
+    /** Video diolah ffmpeg bila ada; tanpa ffmpeg, MP4 disalin apa adanya (kualitas asli tetap). */
+    private function simpanVideo(string $sumber, string $tujuan): void
+    {
+        if ($this->ffmpegTersedia()) {
+            $this->convertVideoToMp4($sumber, Storage::disk('public')->path($tujuan));
+
+            return;
+        }
+
+        $isi = fopen($sumber, 'rb');
+        $berhasil = Storage::disk('public')->put($tujuan, $isi);
+        if (is_resource($isi)) {
+            fclose($isi);
+        }
+        if (! $berhasil) {
+            throw new \RuntimeException('Video header gagal disimpan.');
+        }
+    }
 
     /** Apakah ffmpeg bisa dijalankan dari PHP di server ini (hosting bersama sering tidak menyediakannya). */
     private function ffmpegTersedia(): bool
@@ -1002,7 +1053,7 @@ class dashboardController extends Controller
     }
 
     /**
-     * Convert & compress video jadi MP4 H.264 ringan, tanpa audio,
+     * Convert & compress video jadi MP4 H.264 sampai Full HD, tanpa audio,
      * cocok untuk background video (biasanya di-autoplay + loop + muted).
      */
     private function convertVideoToMp4(string $inputPath, string $outputPath): void
@@ -1011,6 +1062,10 @@ class dashboardController extends Controller
         if (!is_dir(dirname($outputPath))) {
             mkdir(dirname($outputPath), 0755, true);
         }
+
+        // Konversi Full HD bisa lewat batas waktu bawaan PHP (30-60 detik; di Windows waktu ffmpeg ikut dihitung),
+        // dan request mati dengan error 500. Batasnya dilonggarkan khusus untuk proses ini.
+        set_time_limit(360);
 
         $process = new Process([
             'ffmpeg',
@@ -1023,11 +1078,17 @@ class dashboardController extends Controller
             '-vcodec',
             'libx264',
             '-preset',
-            'slow',             // kompresi lebih efisien (proses convert sedikit lebih lama)
+            'veryfast',            // jauh lebih cepat daripada 'slow'; ketajaman dijaga oleh crf
             '-crf',
-            '30',                  // kompresi lebih agresif dari sebelumnya
+            '22',                  // kualitas tinggi (makin kecil angkanya, makin tajam)
+            '-maxrate',
+            '6M',                  // batas bitrate supaya tetap lancar diputar
+            '-bufsize',
+            '12M',
+            '-pix_fmt',
+            'yuv420p',             // bisa diputar di semua browser
             '-vf',
-            'scale=1280:-2,fps=24', // resize + batasi frame rate
+            "scale='trunc(min(1920,iw)/2)*2':-2,fps=30", // maksimal Full HD, tidak pernah dibesarkan
             '-movflags',
             '+faststart',
             $outputPath,

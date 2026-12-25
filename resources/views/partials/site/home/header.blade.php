@@ -29,6 +29,13 @@
                         <video muted loop playsinline data-video="{{ $loop->iteration }}" preload="none"
                             class="bg-video hero-bg absolute w-full h-full object-cover z-0">
                         </video>
+                        @if ($item->header_poster)
+                            {{-- Gambar HD menutupi video selagi dimuat atau tersendat. --}}
+                            <img src="{{ Storage::url('header/poster/' . $item->header_poster) }}" alt=""
+                                loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                                @if ($loop->first) fetchpriority="high" @endif decoding="async"
+                                class="hero-bg hero-poster absolute w-full h-full object-cover z-0">
+                        @endif
                     @else
                         <img src="{{ Storage::url('header/background/' . $item->header_background) }}"
                             alt="{{ $item->header_name }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}"
@@ -42,7 +49,10 @@
                                 loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async">
                             <span>{{ $item->header_title }}</span>
                         </p>
-                        <h2 class="pb-stage-judul">{{ $item->header_name }}</h2>
+                        <h2 @class([
+                            'pb-stage-judul',
+                            'is-panjang' => mb_strlen($item->header_name) > 18,
+                        ])>{{ $item->header_name }}</h2>
                         <div class="pb-stage-aksi">
                             <a href="{{ $item->link_header }}" target="_blank" rel="noopener noreferrer" data-magnetic
                                 class="pb-stage-putar">
@@ -97,6 +107,20 @@
 
         const videos = videosEl.querySelectorAll(".bg-video");
 
+        // Video lancar = gambar cadangan memudar. Tersendat lebih dari 0,4 detik = gambar tampil lagi.
+        videos.forEach(video => {
+            const slide = video.closest(".swiper-slide");
+            let jeda;
+            video.addEventListener("playing", () => {
+                clearTimeout(jeda);
+                slide.classList.add("is-lancar");
+            });
+            video.addEventListener("waiting", () => {
+                clearTimeout(jeda);
+                jeda = setTimeout(() => slide.classList.remove("is-lancar"), 400);
+            });
+        });
+
         function playVideo(index) {
             videos.forEach(video => {
                 video.pause();
@@ -107,6 +131,8 @@
 
             const activeVideo = videosEl.querySelector(`[data-video="${index}"]`);
             if (!activeVideo) return;
+            // mulai dari gambar cadangan lagi sampai video benar-benar berjalan
+            activeVideo.closest(".swiper-slide").classList.remove("is-lancar");
             if (!activeVideo.dataset.loaded && videoSources[index]) {
                 const source = document.createElement("source");
                 source.src = videoSources[index];

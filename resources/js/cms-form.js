@@ -43,8 +43,13 @@ class MediaPreview {
         const video = file.type.startsWith("video/") && this.video !== null;
 
         if (!gambar && !video) return this.gagal("Format file tidak didukung.");
-        if (gambar && file.size > MAKS_GAMBAR)
-            return this.gagal("Ukuran gambar tidak boleh lebih dari 1MB.");
+        const maks = this.input.dataset.maks
+            ? Number(this.input.dataset.maks) * 1024 * 1024
+            : MAKS_GAMBAR;
+        if (gambar && file.size > maks)
+            return this.gagal(
+                `Ukuran gambar tidak boleh lebih dari ${maks / 1024 / 1024}MB.`,
+            );
         if (video && file.size > MAKS_VIDEO)
             return this.gagal("Ukuran video tidak boleh lebih dari 50MB.");
 

@@ -19,6 +19,7 @@ class header extends Model
         'header_description',
         'link_header',
         'header_background',
+        'header_poster',
         'urutan',
     ];
 }

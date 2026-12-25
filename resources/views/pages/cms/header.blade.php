@@ -111,6 +111,21 @@
                             <p id="error_header_background" class="hidden text-xs text-red-400"></p>
                         </div>
 
+                        {{-- header_poster --}}
+                        <div class="flex flex-col gap-1.5">
+                            <label for="header_poster"
+                                class="text-sm font-semibold uppercase tracking-widest text-white/60">
+                                Gambar Cadangan HD (untuk video)
+                            </label>
+                            <input type="file" id="header_poster" name="header_poster" accept="image/jpeg,image/png"
+                                class="w-full bg-white/5 border border-white/15 border-dashed text-white/50 p-3 rounded-lg cursor-pointer
+                                    file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0
+                                    file:text-sm file:font-semibold file:bg-red-950 file:text-white
+                                    hover:file:bg-red-900 transition" />
+                            <p class="text-xs text-white/30">Tampil saat video dimuat atau tersendat. Ideal 1920x1080, maks
+                                2MB.</p>
+                        </div>
+
                         <button type="submit"
                             class="w-full text-white font-bold uppercase tracking-widest p-3 mt-2 bg-red-950 hover:bg-red-900 active:scale-95 transition rounded-lg">
                             Upload Header
@@ -125,44 +140,30 @@
                         <span class="text-xs uppercase tracking-widest text-white/40">Tampilan di homepage (hero)</span>
                     </div>
 
-                    {{-- Replika niru partials/site/home/header.blade.php, dipadatkan jadi 1 slide di panel --}}
-                    <div class="relative w-full aspect-3/4 sm:aspect-video overflow-hidden bg-white/5">
-                        {{-- background --}}
-                        <div id="previewBgEmpty"
-                            class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/20">
+                    {{-- Replika layar pembuka di partials/site/home/header.blade.php. Ukuran memakai cqw
+                         (persen lebar panel), jadi proporsinya sama dengan tampilan desktop. --}}
+                    <div id="previewStage" class="pv-panggung" style="--warna: #5E0006;">
+                        <div id="previewBgEmpty" class="pv-kosong">
                             <i class="bi bi-film text-3xl"></i>
                             <p class="text-xs">Background muncul di sini</p>
                         </div>
-                        <img id="previewBgImg" src="" alt="Preview background"
-                            class="hidden absolute inset-0 w-full h-full object-cover z-0 bg-black">
-                        <video id="previewBgVideo" muted loop playsinline autoplay
-                            class="hidden absolute inset-0 w-full h-full object-cover z-0 bg-black"></video>
+                        <img id="previewBgImg" src="" alt="Preview background" class="hidden pv-latar">
+                        <video id="previewBgVideo" muted loop playsinline autoplay class="hidden pv-latar"></video>
 
-                        {{-- overlay konten, sama kayak partials/site/home/header.blade.php --}}
-                        <div
-                            class="absolute inset-0 z-10 bg-black/50 flex flex-col justify-center items-center text-white text-center gap-3 px-4">
-                            <span id="previewBadge"
-                                class="inline-flex items-center gap-2 w-fit bg-white/15 backdrop-blur border rounded-full px-3 py-1 text-white text-xs"
-                                style="border-color: #5E0006;">
-                                <span id="previewColorDot" class="w-2 h-2 rounded-full"
-                                    style="background-color: #5E0006;"></span>
-                                <span id="previewBadgeTitle">—</span>
-                            </span>
-
-                            <div id="previewImgWrapper" class="hidden">
-                                <img id="previewImg" src="" alt="Preview header image"
-                                    class="object-cover w-28 sm:w-40 rounded-lg">
+                        <div class="pv-isi">
+                            <p class="pv-label">
+                                <span id="previewImgWrapper" class="hidden pv-gambar">
+                                    <img id="previewImg" src="" alt="Preview header image">
+                                </span>
+                                <span id="previewBadgeTitle">Judul badge</span>
+                            </p>
+                            <h3 id="previewName" class="pv-judul">Nama header</h3>
+                            <div class="pv-aksi">
+                                <span class="pv-putar"><i class="bi bi-play-fill" aria-hidden="true"></i> Watch
+                                    Video</span>
+                                <span id="previewDesc">Deskripsi header</span>
                             </div>
-
-                            <div class="flex flex-col gap-1.5">
-                                <h3 id="previewName" class="text-lg sm:text-xl font-semibold text-white">—</h3>
-                                <p id="previewDesc" class="text-xs text-white/70">—</p>
-                                <div class="flex gap-3 justify-center mt-1">
-                                    <span id="previewWatchBtn"
-                                        class="px-4 py-1.5 shadow-sm font-semibold rounded-full text-xs"
-                                        style="background-color: #5E0006;">Watch Video</span>
-                                </div>
-                            </div>
+                            <div class="pv-garis" aria-hidden="true"><i></i><i></i></div>
                         </div>
                     </div>
 
@@ -193,8 +194,8 @@
                             @endphp
                             <div id="item-{{ $item->id_header }}"
                                 class="flex scroll-mt-24 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 transition-colors hover:border-white/20 target:border-white/40 target:bg-white/10 min-w-0">
-                                <x-cms.order-controls modul="headers" :id="$item->id_header" :nama="$item->header_name"
-                                    :posisi="$loop->iteration" :total="$header->count()" :aktif="true" />
+                                <x-cms.order-controls modul="headers" :id="$item->id_header" :nama="$item->header_name" :posisi="$loop->iteration"
+                                    :total="$header->count()" :aktif="true" />
                                 <div
                                     class="relative w-24 h-16 sm:w-28 sm:h-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-black">
                                     @if ($isVideo)
@@ -243,6 +244,123 @@
         </div>
     </div>
 
+    <style>
+        .pv-panggung {
+            position: relative;
+            container-type: inline-size;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            color: #fff;
+            background: radial-gradient(90% 70% at 15% 85%, color-mix(in srgb, var(--warna) 60%, transparent), transparent), #111;
+        }
+
+        .pv-kosong {
+            position: absolute;
+            inset: 0 0 30% 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .pv-latar {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .pv-isi {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-start;
+            gap: 1.6cqw;
+            padding: 4cqw;
+            background: radial-gradient(70% 55% at 0 100%, color-mix(in srgb, var(--warna) 38%, transparent), transparent),
+                linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.85));
+        }
+
+        .pv-label {
+            display: flex;
+            align-items: center;
+            gap: 1.2cqw;
+            font-size: max(9px, 1.4cqw);
+            font-weight: 700;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+        }
+
+        .pv-gambar {
+            padding-right: 1.2cqw;
+            border-right: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .pv-gambar img {
+            height: 4cqw;
+            max-width: 12cqw;
+            object-fit: contain;
+        }
+
+        .pv-judul {
+            max-width: 12ch;
+            font-size: 8cqw;
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.045em;
+            overflow-wrap: anywhere;
+        }
+
+        .pv-judul.is-panjang {
+            max-width: 20ch;
+            font-size: 4.4cqw;
+            line-height: 1.05;
+        }
+
+        .pv-aksi {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2cqw;
+            font-size: max(9px, 1.5cqw);
+        }
+
+        .pv-putar {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6em;
+            padding: 0.8em 1.4em;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .pv-garis {
+            display: flex;
+            gap: 1cqw;
+            width: 45%;
+            margin-top: 1cqw;
+        }
+
+        .pv-garis i {
+            flex: 1;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .pv-garis i:first-child {
+            background: linear-gradient(90deg, #fff 55%, rgba(255, 255, 255, 0.3) 55%);
+        }
+    </style>
+
     <script>
         // ---- field refs ----
         const headerColor = document.getElementById('header_color');
@@ -255,10 +373,8 @@
 
         // ---- preview refs ----
         const colorValueText = document.getElementById('header_color_value');
-        const previewColorDot = document.getElementById('previewColorDot');
-        const previewBadge = document.getElementById('previewBadge');
+        const previewStage = document.getElementById('previewStage');
         const previewBadgeTitle = document.getElementById('previewBadgeTitle');
-        const previewWatchBtn = document.getElementById('previewWatchBtn');
         const previewImgWrapper = document.getElementById('previewImgWrapper');
         const previewImg = document.getElementById('previewImg');
         const previewName = document.getElementById('previewName');
@@ -271,21 +387,20 @@
         headerColor?.addEventListener('input', () => {
             const val = headerColor.value;
             colorValueText.textContent = val;
-            previewColorDot.style.backgroundColor = val;
-            previewBadge.style.borderColor = val + '99';
-            previewWatchBtn.style.backgroundColor = val;
+            previewStage.style.setProperty('--warna', val);
         });
 
         headerTitle?.addEventListener('input', () => {
-            previewBadgeTitle.textContent = headerTitle.value.trim() || '—';
+            previewBadgeTitle.textContent = headerTitle.value.trim() || 'Judul badge';
         });
 
         headerName?.addEventListener('input', () => {
-            previewName.textContent = headerName.value.trim() || '—';
+            previewName.textContent = headerName.value.trim() || 'Nama header';
+            previewName.classList.toggle('is-panjang', previewName.textContent.length > 18);
         });
 
         headerDescription?.addEventListener('input', () => {
-            previewDesc.textContent = headerDescription.value.trim() || '—';
+            previewDesc.textContent = headerDescription.value.trim() || 'Deskripsi header';
         });
 
         linkHeader?.addEventListener('input', () => {
@@ -309,6 +424,13 @@
                 previewImgWrapper.classList.remove('hidden');
             };
             reader.readAsDataURL(file);
+        });
+
+        // Gambar cadangan tampil di pratinjau selagi video belum berjalan.
+        document.getElementById('header_poster')?.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (!file) return previewBgVideo.removeAttribute('poster');
+            previewBgVideo.poster = URL.createObjectURL(file);
         });
 
         headerBackground?.addEventListener('change', (event) => {

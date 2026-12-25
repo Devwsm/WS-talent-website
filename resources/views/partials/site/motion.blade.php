@@ -1,5 +1,5 @@
 {{-- Fase 2 — motion. Inline (bukan bagian bundle Vite / file public) supaya jalan segera dan
-     nggak bergantung ke npm run build atau path asset di hosting. Di-include di akhir <body>. --}}
+    nggak bergantung ke npm run build atau path asset di hosting. Di-include di akhir <body>. --}}
 <script>
     @verbatim
         /**
@@ -492,7 +492,7 @@
                     if (hero) {
                         var h = hero.offsetHeight || vh;
                         if (y < h * 1.1) {
-                            var shift = "translate3d(0," + (y * 0.16).toFixed(1) + "px,0) scale(1.08)";
+                            var shift = "translate3d(0," + (y * 0.16).toFixed(1) + "px,0)";
                             Array.prototype.forEach.call(hero.querySelectorAll(".hero-bg"), function(b) {
                                 b.style.transform = shift;
                             });

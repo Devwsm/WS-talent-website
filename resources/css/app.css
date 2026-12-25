@@ -287,10 +287,7 @@ scroll buat mereka. Autoplay carousel sendiri udah dimatiin lewat JS
     transition-delay: 0.42s;
 }
 
-/* ---- Hero: parallax + zoom pelan ---- */
-.hero-bg {
-    transform: scale(1.08);
-}
+/* ---- Hero: parallax. Tanpa zoom, supaya video tidak makin pecah karena dibesarkan. ---- */
 
 /* Animasi masuk hero: murni CSS, jalan di first paint (nggak nunggu JS apa pun). */
 @keyframes heroIn {
@@ -493,10 +490,6 @@ scroll buat mereka. Autoplay carousel sendiri udah dimatiin lewat JS
     .hero-bg,
     .eq i {
         animation: none !important;
-    }
-
-    .hero-bg {
-        transform: none;
     }
 
     .eq i {
@@ -1324,6 +1317,13 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     text-wrap: balance;
     overflow-wrap: anywhere;
 }
+/* Judul panjang dikecilkan supaya tidak menutupi video. */
+.pb-stage-judul.is-panjang {
+    max-width: 20ch;
+    font-size: clamp(1.9rem, min(4.6vw, 8vh), 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+}
 .pb-stage-aksi {
     display: flex;
     flex-wrap: wrap;
@@ -1376,6 +1376,18 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
 .pb-kartu a:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 3px;
+}
+
+/* Gambar cadangan HD di atas video, memudar begitu video lancar. */
+.hero-poster {
+    transition: opacity 0.6s ease;
+}
+.is-lancar .hero-poster {
+    opacity: 0;
+}
+/* Sedikit penajaman warna supaya video tidak terlihat pudar. */
+.pb-stage .bg-video {
+    filter: contrast(1.06) saturate(1.08);
 }
 
 /* Dek bawah: HP = kartu di atas daftar slide; desktop = daftar kiri, kartu kanan. */
