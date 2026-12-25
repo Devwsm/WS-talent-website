@@ -1,73 +1,80 @@
+{{-- Panggung pembuka: satu layar penuh berisi media header, judul, daftar slide, dan kartu banner.
+     #header + .videosSwiper + .content + .hero-bg dipakai app.js dan motion.blade.php. --}}
 @php
-    // Tanpa banner, hero berada tepat di bawah navbar melayang, jadi isinya perlu ruang atas lebih besar.
-    $adaBanner = isset($banner) && $banner->isNotEmpty();
+    $isVideoFile = fn($file) => in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), ['mp4', 'webm', 'mov']);
 @endphp
-<div id="header" class="videos-cover w-full h-full">
-    <div class="swiper videosSwiper h-full">
+
+{{-- Tirai pembuka, hanya pada kunjungan pertama di tab ini. Tanpa JavaScript tidak pernah muncul. --}}
+<div class="pb-tirai" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<script>
+    (function() {
+        try {
+            if (sessionStorage.getItem("ws-tirai") || matchMedia("(prefers-reduced-motion: reduce)").matches)
+        return;
+            sessionStorage.setItem("ws-tirai", "1");
+            document.documentElement.classList.add("pb-buka");
+            setTimeout(function() {
+                document.documentElement.classList.remove("pb-buka");
+            }, 1800);
+        } catch (e) {}
+    })();
+</script>
+
+<div id="header" class="pb-stage">
+    <div class="swiper videosSwiper">
         <div class="swiper-wrapper">
-
             @foreach ($headers as $item)
-                @php
-                    $bgExtension = strtolower(pathinfo($item->header_background, PATHINFO_EXTENSION));
-                    $isVideo = in_array($bgExtension, ['mp4', 'webm', 'mov']);
-                @endphp
-
-                <div class="swiper-slide relative flex flex-col overflow-hidden">
-                    @if ($isVideo)
+                <div class="swiper-slide relative overflow-hidden" style="--warna: {{ $item->header_color }}">
+                    @if ($isVideoFile($item->header_background))
                         <video muted loop playsinline data-video="{{ $loop->iteration }}" preload="none"
-                            class="bg-video hero-bg absolute w-full h-full object-cover z-0 bg-black">
+                            class="bg-video hero-bg absolute w-full h-full object-cover z-0">
                         </video>
                     @else
                         <img src="{{ Storage::url('header/background/' . $item->header_background) }}"
                             alt="{{ $item->header_name }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}"
                             @if ($loop->first) fetchpriority="high" @endif decoding="async"
-                            class="hero-bg absolute w-full h-full object-cover z-0 bg-black">
+                            class="hero-bg absolute w-full h-full object-cover z-0">
                     @endif
 
-                    <div
-                        class="content pb-hero-veil absolute inset-0 z-10
-                        flex flex-col justify-center items-center text-white text-center gap-3 px-5 pb-24 md:gap-4 md:px-12 {{ $adaBanner ? 'pt-6 md:pt-8' : 'pt-24' }}">
-                        <span style="border-color: {{ $item->header_color }}99;"
-                            class="inline-flex items-center gap-2 w-fit bg-white/15 backdrop-blur border rounded-full px-3 py-1 text-white text-xs">
-                            <span style="background-color: {{ $item->header_color }}99;" aria-hidden="true"
-                                class="w-2 h-2 rounded-full animate-pulse"></span>
-                            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                            {{ $item->header_title }}
-                        </span>
-                        <img src="{{ Storage::url('header/img/' . $item->header_img) }}"
-                            loading="{{ $loop->first ? 'eager' : 'lazy' }}"
-                            @if ($loop->first) fetchpriority="high" @endif decoding="async"
-                            alt="{{ $item->header_name }}"
-                            class="h-auto object-cover w-28 sm:w-40 md:w-52 lg:w-64 xl:w-72 rounded-lg">
-                        <div class="flex flex-col gap-2">
-                            <h2
-                                class="mx-auto max-w-4xl text-balance text-3xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-none">
-                                {{ $item->header_name }}
-                            </h2>
-                            <p class="text-sm md:text-base text-white/80 max-w-xl mx-auto text-pretty">
-                                {{ $item->header_description }}</p>
-                            <div class="flex gap-3 justify-center pt-2">
-                                <a href="{{ $item->link_header }}" target="_blank" rel="noopener noreferrer"
-                                    data-magnetic class="pb-btn pb-btn--cream">
-                                    <i class="bi bi-play-fill text-lg" aria-hidden="true"></i>
-                                    <span>Watch Video</span>
-                                </a>
-                            </div>
+                    <div class="content pb-stage-isi absolute inset-0 z-10">
+                        <p class="pb-stage-label">
+                            <img src="{{ Storage::url('header/img/' . $item->header_img) }}" alt=""
+                                loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async">
+                            <span>{{ $item->header_title }}</span>
+                        </p>
+                        <h2 class="pb-stage-judul">{{ $item->header_name }}</h2>
+                        <div class="pb-stage-aksi">
+                            <a href="{{ $item->link_header }}" target="_blank" rel="noopener noreferrer" data-magnetic
+                                class="pb-stage-putar">
+                                <span><i class="bi bi-play-fill" aria-hidden="true"></i></span>
+                                Watch Video
+                            </a>
+                            <p>{{ $item->header_description }}</p>
                         </div>
                     </div>
                 </div>
             @endforeach
+        </div>
+    </div>
 
-        </div>
-        <div class="swiper-pagination"></div>
-        <div class="swiper-button-next text-white"></div>
-        <div class="swiper-button-prev text-white"></div>
-        {{-- Penghitung slide + petunjuk scroll (dekoratif; angka diperbarui app.js) --}}
-        <div class="pb-hero-meta" aria-hidden="true">
-            <span class="pb-counter"><b data-hero-now>01</b> / <span
-                    data-hero-total>{{ str_pad($headers->count(), 2, '0', STR_PAD_LEFT) }}</span></span>
-            <span class="pb-cue">Scroll</span>
-        </div>
+    <div class="pb-stage-dek">
+        {{-- Daftar slide: garisnya terisi mengikuti waktu putar, bisa ditekan untuk loncat. --}}
+        @if ($headers->count() > 1)
+            <div class="pb-lagu" role="group" aria-label="Pilih sorotan">
+                <button type="button" class="pb-lagu-jeda" data-jeda aria-label="Jeda putaran otomatis">
+                    <i class="bi bi-pause-fill" aria-hidden="true"></i>
+                </button>
+                @foreach ($headers as $item)
+                    <button type="button" class="pb-lagu-item" data-slide="{{ $loop->index }}"
+                        style="--warna: {{ $item->header_color }}"
+                        @if ($loop->first) aria-current="true" @endif>
+                        <span>{{ $item->header_title }}</span>
+                    </button>
+                @endforeach
+            </div>
+        @endif
+
+        @include('partials/site/home/banner')
     </div>
 </div>
 

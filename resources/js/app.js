@@ -21,7 +21,11 @@ import "swiper/css/autoplay";
 function initSwiper(selector, scopeSelector, extraOptions = {}) {
     const el = document.querySelector(selector);
     // autoplayDelay = jeda antar slide (ms), bukan opsi bawaan Swiper — dipisah dulu.
-    const { autoplayDelay = 3000, ...swiperOptions } = extraOptions;
+    const {
+        autoplayDelay = 3000,
+        jedaSaatDisorot = true,
+        ...swiperOptions
+    } = extraOptions;
 
     if (!el) return null;
 
@@ -63,7 +67,7 @@ function initSwiper(selector, scopeSelector, extraOptions = {}) {
             : {
                   delay: autoplayDelay,
                   disableOnInteraction: false,
-                  pauseOnMouseEnter: true,
+                  pauseOnMouseEnter: jedaSaatDisorot,
               },
 
         keyboard: {
@@ -96,32 +100,68 @@ function initSwiper(selector, scopeSelector, extraOptions = {}) {
         el.addEventListener("touchstart", () => swiper.autoplay.stop(), {
             passive: true,
         });
-        el.addEventListener("touchend", () => swiper.autoplay.start(), {
-            passive: true,
-        });
+        el.addEventListener(
+            "touchend",
+            () => el.dataset.dijeda || swiper.autoplay.start(),
+            {
+                passive: true,
+            },
+        );
     }
 
     return swiper;
 }
 
-// Header / Videos
-const heroSwiper = initSwiper(".videosSwiper", "#header");
+// Header / Videos — panggung selebar layar: kursor hampir selalu di atasnya, jadi jeda lewat tombol, bukan sorot.
+const heroSwiper = initSwiper(".videosSwiper", "#header", {
+    navigation: false,
+    pagination: false,
+    spaceBetween: 0,
+    speed: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? 0
+        : 700,
+    autoplayDelay: 7000,
+    jedaSaatDisorot: false,
+});
 
-// Penghitung slide hero ("01 / 03"): dekoratif, hanya menghitung slide asli (bukan duplikat loop).
+// Daftar slide di bawah panggung: penanda aktif, garis waktu putar, loncat, dan jeda.
 if (heroSwiper) {
-    const now = document.querySelector("[data-hero-now]");
-    const total = document.querySelector("[data-hero-total]");
-    const pad = (n) => String(n).padStart(2, "0");
-    if (now && total) {
-        total.textContent = pad(
-            heroSwiper.el.querySelectorAll(
-                ":scope > .swiper-wrapper > .swiper-slide:not(.swiper-slide-duplicate)",
-            ).length,
-        );
-        heroSwiper.on("realIndexChange", () => {
-            now.textContent = pad(heroSwiper.realIndex + 1);
+    const item = [...document.querySelectorAll("#header [data-slide]")];
+    const jeda = document.querySelector("#header [data-jeda]");
+    const tandai = () =>
+        item.forEach((tombol, i) => {
+            if (i === heroSwiper.realIndex)
+                tombol.setAttribute("aria-current", "true");
+            else tombol.removeAttribute("aria-current");
+            tombol.style.removeProperty("--isi");
         });
-    }
+
+    item.forEach((tombol, i) =>
+        tombol.addEventListener("click", () => heroSwiper.slideToLoop(i)),
+    );
+    heroSwiper.on("realIndexChange", tandai);
+    heroSwiper.on("autoplayTimeLeft", (_, __, sisa) => {
+        item[heroSwiper.realIndex]?.style.setProperty(
+            "--isi",
+            Math.min(1, Math.max(0, 1 - sisa)),
+        );
+    });
+
+    // Tanpa putar otomatis (gerak dikurangi), tombol jeda tidak diperlukan.
+    if (!heroSwiper.params.autoplay.enabled) jeda?.remove();
+    jeda?.addEventListener("click", () => {
+        const el = heroSwiper.el;
+        const dijeda = !el.dataset.dijeda;
+        el.dataset.dijeda = dijeda ? "1" : "";
+        heroSwiper.autoplay[dijeda ? "stop" : "start"]();
+        jeda.setAttribute(
+            "aria-label",
+            dijeda ? "Lanjutkan putaran otomatis" : "Jeda putaran otomatis",
+        );
+        jeda.firstElementChild.className = dijeda
+            ? "bi bi-play-fill"
+            : "bi bi-pause-fill";
+    });
 }
 
 // Banner — geser/seret saja (tanpa panah & pagination). Kalau cuma 1 banner,

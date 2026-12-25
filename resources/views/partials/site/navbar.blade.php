@@ -20,7 +20,8 @@
                 </a>
             </div>
             <!-- Menu desktop -->
-            <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-1">
+            <nav aria-label="Navigasi utama" class="pb-nav-menu hidden lg:flex items-center gap-1">
+                <span class="pb-nav-sorot" aria-hidden="true"></span>
                 <a href="{{ route('profile') }}" class="pb-nav-link">Profile</a>
                 <a href="{{ route('home') }}#tour" class="pb-nav-link">Tour</a>
                 @if ($adaBerita)
@@ -31,7 +32,7 @@
                     <a href="{{ route('ic.beranda') }}" class="pb-nav-link">Inner Circle</a>
                 @endif
                 {{-- Khusus tim (login CMS): tombol berbingkai dengan ikon dan label, bukan ikon polos yang tampak nyasar.
-                     Label tampil mulai layar xl; di lg (1024-1279px) tinggal ikon supaya pil navbar tidak sesak. --}}
+                    Label tampil mulai layar xl; di lg (1024-1279px) tinggal ikon supaya pil navbar tidak sesak. --}}
                 @if (session('login'))
                     <a href="{{ route('dashboard') }}" title="Dashboard admin" aria-label="Dashboard admin"
                         class="pb-nav-link ml-1 inline-flex h-11 items-center justify-center gap-2 border border-white/15">
@@ -53,7 +54,7 @@
     <div id="menuOverlay" aria-hidden="true"
         class="fixed inset-0 bg-black/60 z-40 opacity-0 invisible transition-opacity duration-300 lg:hidden"></div>
     <!-- Drawer: 3/4 layar di mobile, 1/2 di tablet, disembunyikan total di desktop. Tersusun tiga bagian: kepala (logo + tutup),
-         daftar menu di tengah, dan kaki untuk tautan Dashboard (khusus tim) supaya sejajar dan tidak bercampur dengan menu publik. -->
+        daftar menu di tengah, dan kaki untuk tautan Dashboard (khusus tim) supaya sejajar dan tidak bercampur dengan menu publik. -->
     <nav id="mobileMenu" aria-label="Navigasi mobile" inert style="background-color: {{ $color }};"
         class="fixed inset-y-0 left-0 w-3/4 md:w-1/2 max-w-sm text-white z-50 border-r border-white/15 shadow-2xl shadow-black
         flex flex-col -translate-x-full transition-transform duration-300 lg:hidden">
@@ -98,6 +99,22 @@
         const mobileMenu = document.getElementById("mobileMenu");
         const menuOverlay = document.getElementById("menuOverlay");
         const menuLinks = document.querySelectorAll("#mobileMenu .menu-link");
+
+        // Sorotan yang meluncur mengikuti tautan yang disentuh kursor atau fokus keyboard.
+        const menu = document.querySelector(".pb-nav-menu");
+        const sorot = menu?.querySelector(".pb-nav-sorot");
+        if (sorot) {
+            const pindah = (e) => {
+                const tautan = e.target.closest(".pb-nav-link");
+                if (!tautan) return;
+                sorot.style.width = tautan.offsetWidth + "px";
+                sorot.style.translate = tautan.offsetLeft + "px";
+                sorot.style.opacity = 1;
+            };
+            menu.addEventListener("pointerover", pindah);
+            menu.addEventListener("focusin", pindah);
+            menu.addEventListener("pointerleave", () => sorot.style.opacity = 0);
+        }
 
         if (!menuBtn || !mobileMenu) return;
 

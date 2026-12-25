@@ -37,19 +37,12 @@
             sudah tampil besar di teaser profil, cuma perlu ada di DOM. --}}
         <h1 class="sr-only">{{ $hero->nama ?? 'Whisnu Santika' }}</h1>
 
-        {{-- Urutan & gaya tiap bagian (Situs publik v2): banner (kartu putih di latar hitam) → hero video (gelap) →
+        {{-- Urutan & gaya tiap bagian (Situs publik v2): panggung pembuka layar penuh (video, judul, kartu banner) →
              profil (lembar krem) → pita genre (aksen) → Inner Circle (tiket gelap) → tour (neo putih) →
              berita (pasir, editorial) → album (hitam, piringan) → merch (tulang, rak) → footer (aksen pekat). --}}
-        <div class="main-section flex flex-col">
-            <div class="relative">
-                @include('partials/site/navbar')
-                @include('partials/site/home/banner')
-            </div>
-            {{-- Slot hero: mengisi sisa tinggi layar di bawah banner (lihat .main-section / .pb-hero-slot di app.css),
-                 jadi banner + hero pas satu layar saat pertama dibuka. --}}
-            <div class="pb-hero-slot">
-                @include('partials/site/home/header')
-            </div>
+        <div class="main-section">
+            @include('partials/site/navbar')
+            @include('partials/site/home/header')
         </div>
         <div id="profile" class="profile flex flex-col w-full">
             @include('partials/site/home/profile-teaser')

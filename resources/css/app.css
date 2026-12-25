@@ -72,47 +72,6 @@ dialog,
     --swiper-pagination-bullet-horizontal-gap: 8px;
 }
 
-/* header */
-
-#header .swiper-pagination-bullet {
-    background: white !important;
-    opacity: 0.5;
-}
-
-/* bullet aktif */
-#header .swiper-pagination-bullet-active {
-    background: white !important;
-    opacity: 1;
-}
-
-#header .swiper-button-next,
-#header .swiper-button-prev {
-    color: white !important; /* warna icon panah */
-    background: black; /* background */
-    width: 44px !important;
-    height: 44px !important;
-    border-radius: 50% !important; /* rounded */
-    padding: 10px !important; /* padding */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-#header .swiper-button-next::after,
-#header .swiper-button-prev::after {
-    font-size: 20px !important;
-    border-radius: 20px !important; /* rounded */
-    /* font-style: bold !important; */
-}
-
-#header .swiper-button-next:hover,
-#header .swiper-button-prev:hover {
-    background: black !important;
-    color: white;
-    transform: scale(1.1);
-    transition: 0.3s;
-}
-
 /* new music */
 
 #new-music .swiper-pagination-bullet {
@@ -508,14 +467,6 @@ scroll buat mereka. Autoplay carousel sendiri udah dimatiin lewat JS
     }
 }
 
-/* ---- Responsive: panah carousel disembunyikan di HP (swipe aja) ---- */
-@media (max-width: 767px) {
-    #header .swiper-button-next,
-    #header .swiper-button-prev {
-        display: none !important;
-    }
-}
-
 /* HP: panah album & merch tetap tampil (ukuran lebih kecil) supaya yang nggak
    terbiasa swipe tetap bisa geser. Panah hero tetap disembunyikan di atas. */
 @media (max-width: 639px) {
@@ -566,7 +517,6 @@ scroll buat mereka. Autoplay carousel sendiri udah dimatiin lewat JS
 /* Panah/bullet carousel yang "dikunci" Swiper (slide sedikit, semua sudah muat)
     harus benar-benar hilang. Tanpa ini, display:flex di aturan panah di atas
     mengalahkan display:none bawaan Swiper. */
-#header .swiper-button-lock,
 #new-music .swiper-button-lock,
 #store .swiper-button-lock {
     display: none !important;
@@ -1300,163 +1250,342 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
 }
 
 /* ==========================================================================
-   BANNER — bingkai kartu di atas krem (animasi: clip-up)
+   PANGGUNG PEMBUKA — satu layar penuh: media, judul besar, daftar slide, kartu banner
    ========================================================================== */
-.pb-banner {
-    /* Latar hitam sama dengan hero di bawahnya, jadi tidak ada lagi pita terang di atas hero.
-       Padding sisi sama dengan navbar dan .pb-wrap supaya tepi kartu sejajar dengan pil navbar. */
-    background: var(--pb-ink);
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: 5.5rem 1.25rem 1rem;
-}
-@media (min-width: 768px) {
-    .pb-banner {
-        padding: 6rem 2.5rem 1.25rem;
-    }
-}
-/* Cahaya latar: gambar banner di-blur, memudar di atas dan bawah supaya menyatu dengan navbar dan hero. */
-.pb-banner-ambient {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0,
-        #000 30%,
-        #000 60%,
-        transparent 100%
-    );
-    mask-image: linear-gradient(
-        to bottom,
-        transparent 0,
-        #000 30%,
-        #000 60%,
-        transparent 100%
-    );
-}
-.pb-banner-glow {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transform: scale(1.35);
-    filter: blur(48px) saturate(1.4) brightness(0.8);
-    transition: opacity 0.8s ease;
-}
-.pb-banner-glow.is-active {
-    opacity: 0.5;
-}
-.pb-banner-frame {
-    position: relative;
-    max-width: 71rem; /* = lebar isi .pb-wrap = lebar pil navbar */
-    margin-inline: auto;
-    overflow: hidden;
-    border-radius: 1.25rem;
-    background: #fff;
-    box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.14),
-        0 24px 48px -28px rgba(0, 0, 0, 0.8);
-}
-@media (min-width: 768px) {
-    .pb-banner-frame {
-        border-radius: 1.75rem;
-    }
-}
-
-/* Layar pertama: navbar + banner + hero harus pas satu layar. Hero mengisi sisa tinggi (minimal 32rem),
-   bukan lagi 100dvh penuh di bawah banner (yang membuat isi hero terpotong dan area atasnya kosong). */
 .main-section {
-    min-height: 100vh;
-    min-height: 100svh;
+    position: relative;
     background: var(--pb-ink);
 }
-.pb-hero-slot {
+.pb-stage {
     position: relative;
-    flex: 1 1 auto;
-    min-height: 32rem;
+    height: 100vh;
+    height: 100svh;
+    min-height: 38rem;
+    overflow: hidden;
+    color: #fff;
 }
-.pb-hero-slot > #header {
-    position: absolute;
-    inset: 0;
+.pb-stage .videosSwiper {
+    height: 100%;
+}
+/* Sebelum video termuat, panggung sudah berwarna sesuai warna header (bukan hitam polos). */
+.pb-stage .swiper-slide {
+    background:
+        radial-gradient(
+            90% 70% at 15% 85%,
+            color-mix(in srgb, var(--warna) 60%, transparent),
+            transparent
+        ),
+        var(--pb-ink);
+}
+.pb-stage-isi {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 6rem clamp(1.25rem, 4vw, 3.5rem) 14.5rem;
+    background:
+        radial-gradient(
+            70% 55% at 0 100%,
+            color-mix(in srgb, var(--warna) 38%, transparent),
+            transparent
+        ),
+        linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.55) 0%,
+            transparent 30%,
+            transparent 45%,
+            rgba(0, 0, 0, 0.85) 100%
+        );
+}
+.pb-stage-label {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+.pb-stage-label img {
+    width: auto;
+    height: 2.5rem;
+    max-width: 7rem;
+    object-fit: contain;
+    padding-right: 0.85rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.4);
+}
+.pb-stage-judul {
+    max-width: 12ch;
+    font-size: clamp(2.75rem, min(9vw, 14vh), 8.5rem);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+.pb-stage-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.5rem;
+}
+.pb-stage-aksi p {
+    max-width: 26rem;
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.82);
+}
+.pb-stage-putar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 1.4rem 0.35rem 0.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+.pb-stage-putar span {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    background: #fff;
+    color: var(--pb-ink);
+    font-size: 1.4rem;
+}
+.pb-stage-putar:hover {
+    background: #fff;
+    color: var(--pb-ink);
+}
+.pb-stage-putar:hover span {
+    background: var(--pb-ink);
+    color: #fff;
+}
+.pb-stage-putar:focus-visible,
+.pb-lagu button:focus-visible,
+.pb-kartu a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
 }
 
-/* ==========================================================================
-   HERO (header video) — veil gradien, penghitung slide, petunjuk scroll
-   ========================================================================== */
-.videosSwiper {
-    --swiper-pagination-bottom: 3.75rem;
-}
-.pb-hero-veil {
-    background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.5) 0%,
-        rgba(0, 0, 0, 0.22) 38%,
-        rgba(0, 0, 0, 0.82) 100%
-    );
-}
-.pb-hero-meta {
+/* Dek bawah: HP = kartu di atas daftar slide; desktop = daftar kiri, kartu kanan. */
+.pb-stage-dek {
     position: absolute;
     inset-inline: 0;
-    bottom: 3.25rem;
+    bottom: 0;
     z-index: 20;
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    padding-inline: clamp(1.25rem, 4vw, 3rem);
-    color: #fff;
+    flex-direction: column-reverse;
+    gap: 0.9rem;
+    padding: 0 clamp(1.25rem, 4vw, 3.5rem) 3.5rem;
     pointer-events: none;
 }
-.pb-counter {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    color: rgba(255, 255, 255, 0.7);
+.pb-lagu {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    pointer-events: auto;
 }
-.pb-counter b {
-    font-size: 1.6rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+.pb-lagu-jeda {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 9999px;
+    cursor: pointer;
+}
+.pb-lagu-item {
+    --isi: 0;
+    flex: 1;
+    min-width: 0;
+    max-width: 14rem;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 0.7rem;
+    background: linear-gradient(
+            rgba(255, 255, 255, 0.28),
+            rgba(255, 255, 255, 0.28)
+        )
+        left bottom / 100% 3px no-repeat;
+    position: relative;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.65);
+    cursor: pointer;
+}
+.pb-lagu-item span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.pb-lagu-item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: #fff;
+    transform: scaleX(var(--isi));
+    transform-origin: left;
+}
+.pb-lagu-item[aria-current] {
     color: #fff;
 }
-.pb-cue {
+.pb-kartu {
+    width: 100%;
+    max-width: 27rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    background: #fff;
+    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.75);
+    pointer-events: auto;
+    transition:
+        rotate 0.4s var(--pb-ease),
+        scale 0.4s var(--pb-ease);
+}
+.pb-kartu .swiper {
+    width: 100%;
+}
+@media (min-width: 1024px) {
+    .pb-stage-isi {
+        padding-bottom: 9rem;
+        padding-right: 34rem;
+    }
+    .pb-stage-dek {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem;
+    }
+    .pb-lagu {
+        flex: 1;
+        max-width: 40rem;
+    }
+    .pb-kartu {
+        flex: none;
+        width: 30rem;
+        max-width: none;
+        margin-left: auto;
+        rotate: -2deg;
+    }
+    .pb-kartu:hover,
+    .pb-kartu:focus-within {
+        rotate: 0deg;
+        scale: 1.04;
+    }
+}
+
+/* Navbar menyatu dengan panggung: selebar layar dan bening di atas, jadi pil setelah digulir. */
+.pb-nav-menu {
+    position: relative;
+    isolation: isolate;
+}
+.pb-nav-sorot {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: -1;
+    height: 2.4rem;
+    margin-top: -1.2rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.16);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        translate 0.35s var(--pb-ease),
+        width 0.35s var(--pb-ease),
+        opacity 0.25s ease;
+}
+.pb-nav-menu .pb-nav-link:hover {
+    background: transparent;
+}
+.pb-nav-pill {
+    transition:
+        max-width 0.45s var(--pb-ease),
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+body:has(.pb-stage) #navbar:not(.is-scrolled) .pb-nav-pill {
+    max-width: 100%;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+@media (min-width: 1024px) {
+    body:has(.pb-stage) #navbar:not(.is-scrolled) .pb-nav-menu {
+        padding: 0.3rem;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 9999px;
+        background: rgba(10, 10, 10, 0.4);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+    }
+}
+
+/* Tirai pembuka: lima bilah naik bergantian, sekali per kunjungan. */
+.pb-tirai {
     display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.75);
 }
-@media (min-width: 768px) {
-    .pb-cue {
-        display: flex;
+.pb-buka .pb-tirai {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    pointer-events: none;
+}
+.pb-tirai i {
+    flex: 1;
+    background: var(--pb-ink);
+    animation: pb-tirai 0.85s cubic-bezier(0.77, 0, 0.18, 1) forwards;
+}
+.pb-tirai i:nth-child(1),
+.pb-tirai i:nth-child(5) {
+    animation-delay: 0.45s;
+}
+.pb-tirai i:nth-child(2),
+.pb-tirai i:nth-child(4) {
+    animation-delay: 0.3s;
+}
+.pb-tirai i:nth-child(3) {
+    animation-delay: 0.15s;
+}
+@keyframes pb-tirai {
+    to {
+        transform: translateY(-101%);
     }
 }
-.pb-cue::after {
-    content: "";
-    width: 1px;
-    height: 2.75rem;
-    background: linear-gradient(#fff, transparent);
-    transform-origin: top;
-    animation: pb-cue 2.2s var(--pb-ease) infinite;
+@media (prefers-reduced-motion: no-preference) {
+    .pb-stage-dek > * {
+        animation: heroIn 0.9s var(--pb-ease) 0.4s backwards;
+    }
+    .pb-buka .videosSwiper .content > *,
+    .pb-buka .pb-stage-dek > * {
+        animation-delay: 0.85s;
+    }
 }
-@keyframes pb-cue {
-    0% {
-        transform: scaleY(0);
-    }
-    55% {
-        transform: scaleY(1);
-    }
-    100% {
-        transform: scaleY(1);
-        opacity: 0;
+/* Layar pendek (HP dimiringkan, laptop kecil): deskripsi disembunyikan supaya judul tidak terdesak. */
+@media (max-height: 700px) {
+    .pb-stage-aksi p {
+        display: none;
     }
 }
 
@@ -2440,8 +2569,7 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     .pb-tape-track,
     .pb-badge svg,
     .pb-pass-seal svg,
-    .pb-live::before,
-    .pb-cue::after {
+    .pb-live::before {
         animation: none !important;
     }
 }
