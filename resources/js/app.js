@@ -140,6 +140,17 @@ if (heroSwiper) {
         tombol.addEventListener("click", () => heroSwiper.slideToLoop(i)),
     );
     heroSwiper.on("realIndexChange", tandai);
+    // Kartu banner dan daftar slide ikut memakai warna aksen slide yang sedang tampil.
+    heroSwiper.on("slideChange", () => {
+        const warna =
+            heroSwiper.slides[heroSwiper.activeIndex]?.style.getPropertyValue(
+                "--warna",
+            );
+        if (warna)
+            document
+                .getElementById("header")
+                .style.setProperty("--aksen", warna);
+    });
     heroSwiper.on("autoplayTimeLeft", (_, __, sisa) => {
         item[heroSwiper.realIndex]?.style.setProperty(
             "--isi",

@@ -35,13 +35,15 @@
                         {{-- header_color --}}
                         <div class="flex flex-col gap-1.5">
                             <label for="header_color" class="text-sm font-semibold uppercase tracking-widest text-white/60">
-                                Warna Badge
+                                Warna Aksen
                             </label>
                             <div class="flex items-center gap-3">
                                 <input id="header_color" type="color" name="header_color" value="#5E0006"
                                     class="h-11 w-16 shrink-0 cursor-pointer rounded-lg border border-white/15 bg-white/5 p-1" />
                                 <span id="header_color_value" class="text-sm font-mono text-white/50">#5E0006</span>
                             </div>
+                            <p class="text-xs text-white/30">Mewarnai tombol putar, garis label, garis waktu, dan cahaya
+                                kartu banner.</p>
                         </div>
 
                         {{-- header_title (teks badge) --}}
@@ -159,7 +161,7 @@
                             </p>
                             <h3 id="previewName" class="pv-judul">Nama header</h3>
                             <div class="pv-aksi">
-                                <span class="pv-putar"><i class="bi bi-play-fill" aria-hidden="true"></i> Watch
+                                <span class="pv-putar"><b><i class="bi bi-play-fill" aria-hidden="true"></i></b> Watch
                                     Video</span>
                                 <span id="previewDesc">Deskripsi header</span>
                             </div>
@@ -334,13 +336,33 @@
             display: inline-flex;
             align-items: center;
             gap: 0.6em;
-            padding: 0.8em 1.4em;
+            padding: 0.35em 1.4em 0.35em 0.35em;
             border-radius: 9999px;
             border: 1px solid rgba(255, 255, 255, 0.3);
             background: rgba(255, 255, 255, 0.12);
             font-weight: 800;
             letter-spacing: 0.14em;
             text-transform: uppercase;
+        }
+
+        .pv-label::before {
+            content: "";
+            width: 0.4cqw;
+            height: 4cqw;
+            border-radius: 9999px;
+            background: var(--warna);
+            box-shadow: 0 0 1.4cqw var(--warna);
+        }
+
+        .pv-putar b {
+            display: grid;
+            place-items: center;
+            width: 2.2em;
+            height: 2.2em;
+            border-radius: 9999px;
+            background: var(--warna);
+            color: var(--tinta, #fff);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 1.6cqw var(--warna);
         }
 
         .pv-garis {
@@ -357,7 +379,7 @@
         }
 
         .pv-garis i:first-child {
-            background: linear-gradient(90deg, #fff 55%, rgba(255, 255, 255, 0.3) 55%);
+            background: linear-gradient(90deg, color-mix(in srgb, var(--warna) 65%, #fff) 55%, rgba(255, 255, 255, 0.3) 55%);
         }
     </style>
 
@@ -388,6 +410,8 @@
             const val = headerColor.value;
             colorValueText.textContent = val;
             previewStage.style.setProperty('--warna', val);
+            const [r, g, b] = [1, 3, 5].map((i) => parseInt(val.slice(i, i + 2), 16));
+            previewStage.style.setProperty('--tinta', 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#111' : '#fff');
         });
 
         headerTitle?.addEventListener('input', () => {

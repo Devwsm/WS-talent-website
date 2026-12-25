@@ -2,6 +2,13 @@
      #header + .videosSwiper + .content + .hero-bg dipakai app.js dan motion.blade.php. --}}
 @php
     $isVideoFile = fn($file) => in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), ['mp4', 'webm', 'mov']);
+    // Warna teks/ikon di atas warna aksen: gelap untuk warna terang, putih untuk warna gelap.
+    $tinta = function (?string $hex) {
+        [$r, $g, $b] = sscanf((string) $hex, '#%02x%02x%02x') + [0, 0, 0];
+
+        return 0.299 * $r + 0.587 * $g + 0.114 * $b > 150 ? '#111111' : '#ffffff';
+    };
+    $pertama = $headers->first();
 @endphp
 
 {{-- Tirai pembuka, hanya pada kunjungan pertama di tab ini. Tanpa JavaScript tidak pernah muncul. --}}
@@ -20,11 +27,12 @@
     })();
 </script>
 
-<div id="header" class="pb-stage">
+<div id="header" class="pb-stage" style="--aksen: {{ $pertama?->header_color ?? '#ffffff' }}">
     <div class="swiper videosSwiper">
         <div class="swiper-wrapper">
             @foreach ($headers as $item)
-                <div class="swiper-slide relative overflow-hidden" style="--warna: {{ $item->header_color }}">
+                <div class="swiper-slide relative overflow-hidden"
+                    style="--warna: {{ $item->header_color }}; --tinta: {{ $tinta($item->header_color) }}">
                     @if ($isVideoFile($item->header_background))
                         <video muted loop playsinline data-video="{{ $loop->iteration }}" preload="none"
                             class="bg-video hero-bg absolute w-full h-full object-cover z-0">

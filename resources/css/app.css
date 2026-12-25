@@ -1280,7 +1280,7 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
     background:
         radial-gradient(
             70% 55% at 0 100%,
-            color-mix(in srgb, var(--warna) 38%, transparent),
+            color-mix(in srgb, var(--warna) 55%, transparent),
             transparent
         ),
         linear-gradient(
@@ -1388,6 +1388,45 @@ body.cms-ic .ic-app:not(.ic-replika--tampilan) {
 /* Sedikit penajaman warna supaya video tidak terlihat pudar. */
 .pb-stage .bg-video {
     filter: contrast(1.06) saturate(1.08);
+}
+
+/* Warna aksen dari CMS: garis label, tombol putar, garis waktu, dan cahaya kartu banner. */
+.pb-stage-label::before {
+    content: "";
+    width: 4px;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: var(--warna);
+    box-shadow: 0 0 18px 3px var(--warna);
+}
+.pb-stage-putar span {
+    background: var(--warna);
+    color: var(--tinta);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.55),
+        0 0 26px var(--warna);
+}
+.pb-stage-putar:hover {
+    background: var(--warna);
+    border-color: var(--warna);
+    color: var(--tinta);
+}
+.pb-stage-putar:hover span {
+    background: #fff;
+    color: #111;
+}
+/* Dicampur putih supaya warna gelap tetap terlihat di atas video. */
+.pb-lagu-item::after {
+    height: 4px;
+    background: color-mix(in srgb, var(--aksen) 65%, #fff);
+    box-shadow: 0 0 12px var(--aksen);
+}
+.pb-lagu-jeda {
+    border-color: color-mix(in srgb, var(--aksen) 65%, #fff);
+}
+.pb-stage .pb-kartu {
+    border-color: color-mix(in srgb, var(--aksen) 55%, #fff);
+    box-shadow: 0 22px 60px -14px var(--aksen);
 }
 
 /* Dek bawah: HP = kartu di atas daftar slide; desktop = daftar kiri, kartu kanan. */

@@ -29,7 +29,7 @@
                     <div class="flex flex-col gap-1.5">
                         <label for="header_color-{{ $item->id_header }}"
                             class="text-sm font-semibold uppercase tracking-widest text-white/60">
-                            Header Color
+                            Warna Aksen
                         </label>
 
                         <input id="header_color-{{ $item->id_header }}" type="color" name="header_color"
