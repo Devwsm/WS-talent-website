@@ -891,20 +891,111 @@ a.ic-komentar-pintas {
     text-decoration: none;
 }
 
-/* Detail kenangan dan komentar */
-.ic-kenangan--detail {
+/* Detail kenangan ala feed: HP satu kolom, tab dan desktop dua kolom */
+.ic-pos {
+    display: flex;
+    flex-direction: column;
     max-width: 520px;
     margin: 0 auto;
+}
+.ic-pos__panggung {
+    position: relative;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+}
+.ic-pos__latar {
+    display: none;
+}
+.ic-pos__hati {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 84px;
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+    transform: translate(-50%, -50%);
+}
+.ic-pos__hati.is-muncul {
+    animation: ic-hati 0.8s ease-out;
+}
+@keyframes ic-hati {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+    }
+    30%,
+    70% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+}
+.ic-pos__sisi {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 16px;
+}
+.ic-pos__kepala {
+    padding: 14px 0 0;
+}
+.ic-pos__kepala > div {
+    flex: 1;
+}
+/* HP: isi utas ikut alur kartu supaya tombol suka tepat di bawah cerita. */
+.ic-pos__utas {
+    display: contents;
+}
+.ic-pos__cerita {
+    order: 1;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+.ic-pos__aksi {
+    order: 2;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ic-garis);
+}
+.ic-pos__komentar {
+    order: 3;
+    scroll-margin-top: 16px;
+    padding-top: 6px;
+}
+.ic-pos__sisi > .ic-tulis {
+    order: 4;
+}
+.ic-pos__tombol {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ic-pos__tombol label {
+    cursor: pointer;
+}
+.ic-pos__tombol .ic-kenangan__tag {
+    margin-left: auto;
+}
+.ic-pos__judul {
+    margin: 8px 0 2px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ic-redup);
+}
+.ic-pos__kosong {
+    padding: 10px 0 14px;
 }
 .ic-komentar__baris {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px dashed var(--ic-garis-kartu);
-}
-.ic-komentar__baris:last-child {
-    border-bottom: 0;
+    padding: 8px 0;
 }
 .ic-komentar__isi {
     min-width: 0;
@@ -912,16 +1003,141 @@ a.ic-komentar-pintas {
     overflow-wrap: anywhere;
 }
 .ic-komentar__isi p {
-    margin: 0 0 2px;
-    font-size: 14px;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.45;
 }
-.ic-komentar__isi small {
-    margin-left: 6px;
+.ic-komentar__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 24px;
     font-size: 11px;
     color: var(--ic-redup);
 }
-.ic-komentar__form {
-    margin-top: 16px;
+.ic-komentar__meta .ic-hapus {
+    min-height: 24px;
+    padding: 0 4px;
+    text-decoration: none;
+}
+
+/* Kolom komentar satu baris yang ikut meninggi saat teksnya bertambah */
+.ic-tulis {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 0 14px;
+    border-top: 1px solid var(--ic-garis);
+}
+.ic-tulis .ic-avatar {
+    margin-bottom: 2px;
+}
+.ic-tulis textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 126px;
+    min-height: 44px;
+    padding: 11px 16px;
+    border: 1px solid var(--ic-garis-kartu);
+    border-radius: 22px;
+    background: var(--ic-krem);
+    color: var(--ic-tinta);
+    font: inherit;
+    font-size: 16px; /* di bawah 16px iPhone memperbesar layar saat kolom disentuh */
+    line-height: 20px;
+    resize: none;
+    overflow-y: auto;
+    field-sizing: content;
+}
+/* Saat kosong tetap satu baris walau teks contohnya panjang. */
+.ic-tulis textarea:placeholder-shown {
+    height: 44px;
+    white-space: nowrap;
+    overflow: hidden;
+    field-sizing: fixed;
+}
+.ic-tulis textarea[aria-invalid="true"] {
+    border-color: #b3261e;
+}
+.ic-tulis__kirim {
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--ic-navy);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.ic-tulis__kirim:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.ic-tulis__hitung,
+.ic-tulis .ic-galat {
+    width: 100%;
+    margin: 0;
+    text-align: right;
+    font-size: 11px;
+}
+
+@media (min-width: 720px) {
+    .ic-pos {
+        --ic-pos-tinggi: clamp(480px, calc(100dvh - 285px), 760px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(280px, 40%, 390px);
+        grid-template-rows: var(--ic-pos-tinggi);
+        max-width: none;
+    }
+    .ic-pos__panggung {
+        display: grid;
+        place-items: center;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        container-type: size;
+    }
+    .ic-pos__latar {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(32px) brightness(0.7) saturate(1.2);
+        transform: scale(1.2);
+    }
+    .ic-pos__panggung .ic-kenangan__sampul {
+        width: min(100cqw, 80cqh); /* terbesar yang muat, tetap 4:5 */
+    }
+    .ic-pos__sisi {
+        border-left: 1px solid var(--ic-garis);
+    }
+    .ic-pos__utas {
+        display: block;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+    .ic-pos__kepala {
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--ic-garis);
+    }
+    .ic-pos__aksi {
+        padding-top: 8px;
+        border-top: 1px solid var(--ic-garis);
+        border-bottom: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ic-pos__hati.is-muncul {
+        animation: none;
+    }
 }
 
 /* Pratinjau foto kenangan 4:5 saat unggah */

@@ -1339,5 +1339,56 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     });
 }
 
+// ---------- Detail kenangan: tulis komentar dan ketuk dua kali untuk suka ----------
+const formTulis = document.querySelector("[data-ic-tulis]");
+if (formTulis) {
+    const isi = formTulis.querySelector("textarea");
+    const kirim = formTulis.querySelector('button[type="submit"]');
+    const hitung = formTulis.querySelector("[data-ic-hitung]");
+    const rapikan = () => {
+        // Cadangan untuk browser yang belum mendukung `field-sizing: content`.
+        if (!CSS.supports("field-sizing", "content")) {
+            isi.style.height = "auto";
+            isi.style.height = `${isi.scrollHeight + 2}px`;
+        }
+        kirim.disabled = isi.value.trim() === "";
+        const sisa = isi.maxLength - isi.value.length;
+        hitung.hidden = sisa > 60;
+        hitung.textContent = `Sisa ${sisa} karakter`;
+    };
+    isi.addEventListener("input", rapikan);
+    // Keyboard fisik: Enter mengirim, Shift+Enter baris baru. Di HP, Enter tetap baris baru.
+    isi.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+        if (!matchMedia("(pointer: fine)").matches) return;
+        e.preventDefault();
+        if (!e.repeat && !kirim.disabled) formTulis.requestSubmit(kirim);
+    });
+    window.addEventListener("pageshow", rapikan);
+    rapikan();
+}
+
+// Sesudah mengirim komentar, daftar di panel kanan digulir ke komentar terbaru.
+const utas = document.querySelector("[data-ic-utas]");
+if (utas && location.hash === "#komentar" && document.body.dataset.icToast) {
+    utas.scrollTop = utas.scrollHeight;
+}
+
+// Ketuk dua kali pada foto = suka (tidak pernah membatalkan suka).
+document
+    .querySelector("[data-ic-ketuk-suka]")
+    ?.addEventListener("dblclick", (e) => {
+        const panggung = e.currentTarget;
+        const tombol = panggung
+            .closest(".ic-kenangan")
+            ?.querySelector("[data-ic-suka]");
+        if (!tombol) return;
+        if (!tombol.classList.contains("is-suka")) tombol.click();
+        const hati = panggung.querySelector(".ic-pos__hati");
+        hati?.classList.remove("is-muncul");
+        void hati?.offsetWidth; // mulai ulang animasi
+        hati?.classList.add("is-muncul");
+    });
+
 // ---------- Kamera kehadiran (halaman detail acara) ----------
 pasangKameraHadir((opsi) => ic.fire(opsi));
