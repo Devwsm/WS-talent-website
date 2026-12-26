@@ -41,6 +41,7 @@ return [
         'gl' => 1000,
         'mandiri' => 2000,
         'manual_maks' => 10000,
+        'massal_maks' => 100, // jumlah anggota dalam sekali tambah poin massal
         'koreksi_maks' => 100000,
     ],
 

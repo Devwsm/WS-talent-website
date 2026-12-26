@@ -159,6 +159,11 @@ return [
             'nama' => ['{nama}'],
             'sumber' => ['model' => \App\Models\member::class, 'param' => 'id', 'kolom' => 'id_member'],
         ],
+        'ic.admin.anggota.poin-massal' => [
+            'judul' => 'Poin ditambahkan ke banyak anggota',
+            'ket' => 'Menambah {input.jumlah} poin ke beberapa anggota sekaligus.',
+            'gagal' => 'Poin massal gagal ditambahkan',
+        ],
         'ic.admin.anggota.kurangi' => [
             'judul' => 'Poin dikurangi',
             'ket' => 'Mengurangi {input.jumlah} poin dari {nama} (koreksi).',

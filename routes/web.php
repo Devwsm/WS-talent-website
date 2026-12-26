@@ -29,6 +29,7 @@ use App\Http\Controllers\InnerCircle\kenanganController;
 use App\Http\Controllers\InnerCircle\lupaSandiController;
 use App\Http\Controllers\InnerCircle\memberController;
 use App\Http\Controllers\InnerCircle\pengaduanAdminController;
+use App\Http\Controllers\InnerCircle\poinMassalController;
 use App\Http\Controllers\InnerCircle\pengaduanController;
 use App\Http\Controllers\InnerCircle\tentangController;
 use App\Http\Controllers\InnerCircle\undanganGameController;
@@ -186,6 +187,9 @@ Route::prefix('/dashboard')->middleware(['cekLogin', 'catatAktivitas'])->group(f
         Route::get('/anggota', [adminController::class, 'anggota'])->name('anggota');
         Route::get('/anggota/analisis', [analisisAnggotaController::class, 'index'])->name('anggota.analisis');
         Route::get('/anggota/ekspor', [adminController::class, 'eksporAnggota'])->name('anggota.ekspor')->middleware('throttle:admin-aksi-kecil');
+        // Tambah poin ke banyak anggota sekaligus: cari (JSON) lalu kirim.
+        Route::get('/anggota/cari', [poinMassalController::class, 'cari'])->name('anggota.cari')->middleware('throttle:90,1,ic-cari-anggota');
+        Route::post('/anggota/poin-massal', [poinMassalController::class, 'simpan'])->name('anggota.poin-massal')->middleware('throttle:admin-tulis');
         Route::get('/anggota/{id}', [adminController::class, 'detailAnggota'])->whereNumber('id')->name('anggota.detail');
         Route::post('/anggota/{id}/poin', [adminController::class, 'tambahPoin'])->whereNumber('id')->name('anggota.poin')->middleware('throttle:admin-tulis');
         Route::post('/anggota/{id}/poin/kurangi', [adminController::class, 'kurangiPoin'])->whereNumber('id')->name('anggota.kurangi')->middleware('throttle:admin-tulis');

@@ -32,6 +32,8 @@
                 </p>
             @endif
 
+            @include('partials.ic-cms.bulk-points')
+
             {{-- Cari dan filter: GET, jadi bisa dibagikan dan jalan tanpa JavaScript --}}
             <form method="GET" action="{{ route('ic.admin.anggota') }}" role="search"
                 class="flex flex-col lg:flex-row gap-3 rounded-3xl border border-white/10 bg-white/5 p-4 md:p-5">

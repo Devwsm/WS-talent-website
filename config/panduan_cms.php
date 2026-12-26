@@ -187,6 +187,7 @@ return [
             'langkah' => [
                 'Cari anggota, atau saring berdasarkan status email, cara daftar, dan status akun.',
                 'Tekan anggota untuk membuka profilnya.',
+                'Buka “Tambah poin ke banyak anggota”, cari dan pilih anggotanya, isi poin dan alasan, lalu tekan Tambah poin.',
                 'Tombol ekspor mengunduh daftar sesuai filter yang sedang dipilih.',
             ],
             'ingat' => [
