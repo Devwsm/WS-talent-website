@@ -14,14 +14,27 @@
         'bg-white/5 border border-white/15 text-white placeholder-white/30 p-3 rounded-lg focus:outline-none focus:border-red-900 focus:ring-1 focus:ring-red-900 transition';
 @endphp
 
-<details id="poinMassal" class="group rounded-3xl border border-white/10 bg-white/5"
+<details id="poinMassal" class="group overflow-hidden rounded-3xl border-2 border-red-950 bg-white/5"
     @if ($lama->isNotEmpty()) open @endif>
-    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 p-4 md:p-5">
-        <span class="flex items-center gap-2 text-sm font-bold uppercase tracking-wide">
-            <i class="bi bi-plus-circle-fill text-white/50" aria-hidden="true"></i>
-            Tambah poin ke banyak anggota
+    <summary
+        class="flex cursor-pointer list-none flex-col gap-3 bg-red-950/10 p-4 transition-colors hover:bg-red-950/20 sm:flex-row sm:items-center sm:justify-between md:p-5">
+        <span class="flex items-center gap-4 min-w-0">
+            <span aria-hidden="true"
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-950 text-xl">
+                <i class="bi bi-people-fill"></i>
+            </span>
+            <span class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-base font-bold uppercase tracking-wide">Tambah poin ke banyak anggota</span>
+                <span class="text-sm text-white/60">Pilih beberapa anggota lalu beri poin sekaligus, tidak perlu satu per
+                    satu.</span>
+            </span>
         </span>
-        <i class="bi bi-chevron-down transition-transform group-open:rotate-180" aria-hidden="true"></i>
+        <span
+            class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-red-950 px-5 text-sm font-bold">
+            <span class="group-open:hidden">Buka</span>
+            <span class="hidden group-open:inline">Tutup</span>
+            <i class="bi bi-chevron-down transition-transform group-open:rotate-180" aria-hidden="true"></i>
+        </span>
     </summary>
 
     <form method="POST" action="{{ route('ic.admin.anggota.poin-massal') }}" id="formPoinMassal"
